@@ -1003,10 +1003,10 @@ async function cloudSave(){
       }
     };
     const {error}=await supa.from('players').upsert(payload,{onConflict:'user_id'});
-    showSyncDot(!error);
-    // Also keep localStorage as fallback
+    if(error){showToast('⚠ Sync error: '+( error.message||error.code));showSyncDot(false);}
+    else{showSyncDot(true);}
     localStorage.setItem('ms5',JSON.stringify(payload.data));
-  }catch(e){showSyncDot(false);}
+  }catch(e){showToast('⚠ Network: '+e.message);showSyncDot(false);}
 }
 
 async function cloudLoad(){
@@ -2348,7 +2348,14 @@ async function buildLeaderboard(){
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
   try{
     const {data,error}=await supa.from('players').select('username,seal,user_id').order('seal',{ascending:false}).limit(20);
-    if(error||!data){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Could not load leaderboard</div>';return;}
+    if(error){
+      el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px;letter-spacing:1px;line-height:1.8">Error: ${error.message||error.code||JSON.stringify(error)}</div>`;
+      return;
+    }
+    if(!data||data.length===0){
+      el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet — you\'ll be first!</div>';
+      return;
+    }
     const medals=['🥇','🥈','🥉'];
     el.innerHTML='';
     data.forEach((e,i)=>{
@@ -2364,7 +2371,9 @@ async function buildLeaderboard(){
       row.innerHTML=`<div class="lb-rank">—</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${currentUsername}" alt="${currentUsername}"/></div><div class="lb-name">${currentUsername} (You)</div><div class="lb-score">${parseFloat(seal||0).toFixed(3)} $SEAL</div>`;
       el.appendChild(row);
     }
-  }catch(e){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Could not load leaderboard</div>';}
+  }catch(e){
+    el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px;letter-spacing:1px;line-height:1.8">Network error:<br>${e.message}</div>`;
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
