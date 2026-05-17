@@ -1002,7 +1002,7 @@ async function cloudSave(){
         lastSeen:Date.now()
       }
     };
-    const {error}=await supa.from('players').upsert(payload,{onConflict:'user_id'});
+    const {error}=await supa.from('Players').upsert(payload,{onConflict:'user_id'});
     if(error){showToast('⚠ Sync error: '+( error.message||error.code));showSyncDot(false);}
     else{showSyncDot(true);}
     localStorage.setItem('ms5',JSON.stringify(payload.data));
@@ -1011,7 +1011,7 @@ async function cloudSave(){
 
 async function cloudLoad(){
   try{
-    const {data,error}=await supa.from('players').select('*').eq('user_id',currentUserId).single();
+    const {data,error}=await supa.from('Players').select('*').eq('user_id',currentUserId).single();
     if(error||!data)return false;
     currentUsername=data.username||currentUsername;
     applyLoadedData(data.data);
@@ -2347,7 +2347,7 @@ async function buildLeaderboard(){
   const el=document.getElementById('lb-list');
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
   try{
-    const {data,error}=await supa.from('players').select('username,seal,user_id').order('seal',{ascending:false}).limit(20);
+    const {data,error}=await supa.from('Players').select('username,seal,user_id').order('seal',{ascending:false}).limit(20);
     if(error){
       el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px;letter-spacing:1px;line-height:1.8">Error: ${error.message||error.code||JSON.stringify(error)}</div>`;
       return;
