@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
 <title>Magical Seal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet"/>
 <style>
@@ -99,7 +100,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @keyframes particleFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-75px) scale(0.4)}}
 
 /* COMBO */
-#combo-display{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:55;text-align:center;opacity:0;transition:opacity 0.2s}
+#combo-display{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:55;text-align:center;opacity:0;transition:opacity 0.2s;width:max-content;max-width:90vw}
 #combo-display.show{opacity:1}
 .rf-bg{position:absolute;inset:-40px -60px;border-radius:50%;filter:blur(40px);opacity:0.12;pointer-events:none}
 #combo-text{font-family:'Cinzel Decorative',serif;font-size:clamp(14px,4vw,22px);font-weight:700;letter-spacing:2px;animation:comboPop 0.35s ease;position:relative}
@@ -107,10 +108,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #combo-sub{font-size:10px;letter-spacing:2px;opacity:0.65;margin-top:4px;position:relative}
 
 /* RARITY FLASH */
-#rarity-flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:65;text-align:center;opacity:0;transition:opacity 0.3s}
+#rarity-flash{position:fixed;top:58px;left:0;right:0;pointer-events:none;z-index:65;text-align:center;opacity:0;transition:opacity 0.25s;display:flex;align-items:center;justify-content:center;height:38px}
 #rarity-flash.show{opacity:1}
-.rf-title{font-family:'Cinzel Decorative',serif;font-size:clamp(16px,5vw,26px);font-weight:700;letter-spacing:2px;text-shadow:0 0 30px currentColor;animation:rfScale 0.4s ease;position:relative}
-.rf-sub{font-size:10px;letter-spacing:3px;opacity:0.65;margin-top:5px;position:relative}
+.rf-title{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,6vw,36px);font-weight:700;letter-spacing:4px;text-shadow:0 0 40px currentColor,0 0 80px currentColor;animation:rfScale 0.35s ease;white-space:nowrap;line-height:1}
+.rf-sub{display:none}
 @keyframes rfScale{0%{transform:scale(0.4);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 
 /* BOTTOM NAV */
@@ -426,9 +427,22 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #profile-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px}
 #profile-header img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px rgba(200,169,110,0.3)}
 
-::-webkit-scrollbar{width:3px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+/* LOGIN OVERLAY */
+#login-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+#login-overlay.hidden{display:none}
+.login-box{width:290px;text-align:center;padding:32px 24px;background:var(--surface);border:1px solid rgba(200,169,110,0.25);border-radius:20px;animation:modalPop 0.4s ease}
+.login-logo{font-size:52px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(200,169,110,0.5))}
+.login-title{font-family:'Cinzel Decorative',serif;font-size:18px;letter-spacing:3px;color:var(--gold);margin-bottom:6px}
+.login-sub{font-size:10px;color:var(--text-dim);letter-spacing:1px;margin-bottom:24px}
+.login-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px;outline:none;box-sizing:border-box;margin-bottom:10px;transition:border-color 0.2s}
+.login-input:focus{border-color:rgba(200,169,110,0.5)}
+.login-btn{width:100%;background:linear-gradient(135deg,rgba(200,169,110,0.18),rgba(200,169,110,0.06));border:1px solid rgba(200,169,110,0.4);color:var(--gold);font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:10px;cursor:pointer;transition:all 0.2s;text-transform:uppercase}
+.login-btn:hover{background:rgba(200,169,110,0.28);box-shadow:0 0 20px rgba(200,169,110,0.2)}
+.login-btn:disabled{opacity:0.4;cursor:default}
+.login-status{font-size:10px;color:var(--text-dim);margin-top:10px;letter-spacing:1px;min-height:16px}
+#sync-indicator{position:fixed;bottom:84px;right:12px;z-index:96;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);opacity:0;transition:opacity 0.3s}
+#sync-indicator.show{opacity:1}
+#sync-indicator.error{background:var(--red);box-shadow:0 0 8px var(--red)}
 </style>
 </head>
 <body>
@@ -497,6 +511,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   <button class="nav-btn" onclick="openPanel('shop-panel')"><span class="nav-icon">🛒</span>Shop</button>
   <button class="nav-btn" onclick="openPanel('quests-panel')"><span class="nav-icon">📜</span>Quests<div class="nav-badge" id="quest-badge"></div></button>
   <button class="nav-btn" onclick="openPanel('profile-panel')"><span class="nav-icon">👤</span>Profile</button>
+  <button class="nav-btn" onclick="openPanel('lb-panel')"><span class="nav-icon">🏆</span>Ranks</button>
   <button class="nav-btn" onclick="openPanel('runes-panel')"><span class="nav-icon">ᚠ</span>Runes</button>
   <button class="nav-btn" onclick="openPanel('figures-panel')"><span class="nav-icon">◈</span>Figures<div class="nav-badge" id="figures-badge"></div></button>
   <button class="nav-btn" onclick="openPanel('chest-panel')"><span class="nav-icon">📦</span>Chests<div class="nav-badge" id="chest-badge"></div></button>
@@ -727,6 +742,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">⬡</div>
+    <div class="login-title">Magical Seal</div>
+    <div class="login-sub">Enter your name to begin</div>
+    <input class="login-input" id="login-username" type="text" maxlength="18" placeholder="Your name..." autocomplete="off" spellcheck="false"/>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Enter the Seal</button>
+    <div class="login-status" id="login-status"></div>
+  </div>
+</div>
+<div id="sync-indicator"></div>
+
 <div id="toast"></div>
 
 <script>
@@ -761,9 +789,9 @@ const RARITY_COLORS={Common:'#88aacc',Rare:'#ffd700',Epic:'#a855f7'};
 const RARITY_ORDER={Common:0,Rare:1,Epic:2};
 
 // ─── ALL 8 SHAPE TYPES ────────────────────────────────────────
-const ALL_SHAPES=['circle','triangle','square','star','pentagon','ring','crescent','trefoil','vesica'];
-const SHAPE_LABELS={circle:'Circle',triangle:'Triangle',square:'Square',star:'Star',pentagon:'Pentagon',ring:'Ring',crescent:'Crescent',trefoil:'Trefoil',vesica:'Vesica'};
-const SHAPE_ICONS={circle:'○',triangle:'△',square:'□',star:'★',pentagon:'⬠',ring:'◎',crescent:'☽',trefoil:'☘',vesica:'◇'};
+const ALL_SHAPES=['circle','triangle','square','star','pentagon','ring','trefoil','diamond'];
+const SHAPE_LABELS={circle:'Circle',triangle:'Triangle',square:'Square',star:'Star',pentagon:'Pentagon',ring:'Ring',trefoil:'Trefoil',diamond:'Diamond'};
+const SHAPE_ICONS={circle:'○',triangle:'△',square:'□',star:'★',pentagon:'⬠',ring:'◎',trefoil:'☘',diamond:'✦'};
 
 // Figure colors — richer expanded palette
 const FIG_COLORS=[
@@ -823,7 +851,7 @@ const CODEX_ENTRIES=[
   {id:'cx_runes9',icon:'ᛟ',name:'Rune Sage',desc:'Own 9 or more runes.',color:'#ffd700',reward:'+60 XP',check:(s,ur)=>ur.length>=9,countKey:null,goal:9},
   {id:'cx_allslots',icon:'⭕',name:'Fully Attuned',desc:'All three rune slots equipped.',color:'#00fff7',reward:'+40 XP',check:(s,ur,rs)=>rs.filter(Boolean).length===3,countKey:null,goal:3},
   {id:'cx_figs4',icon:'◈',name:'Four Elements',desc:'Own 4 different figure types.',color:'#ff80ab',reward:'+40 XP',check:s=>s.uniqueShapesOwned>=4,countKey:'uniqueShapesOwned',goal:4},
-  {id:'cx_figs8',icon:'✦',name:'Master Collector',desc:'Own all 9 figure types.',color:'#00fff7',reward:'+200 XP',check:s=>s.uniqueShapesOwned>=9,countKey:'uniqueShapesOwned',goal:9},
+  {id:'cx_figs8',icon:'✦',name:'Master Collector',desc:'Own all 8 figure types.',color:'#00fff7',reward:'+200 XP',check:s=>s.uniqueShapesOwned>=8,countKey:'uniqueShapesOwned',goal:8},
 ];
 
 const ACHIEVEMENTS=[
@@ -840,11 +868,8 @@ const ACHIEVEMENTS=[
   {id:'ach_mine10',icon:'⛏',name:'Deep Miner',desc:'Mined 10 times.',color:'#77cc99',check:s=>s.totalMines>=10},
   {id:'ach_gallery5',icon:'🖼',name:'Curator',desc:'5 seals saved to gallery.',color:'#cc99cc',check:s=>s.gallerySaves>=5},
   {id:'ach_fig4',icon:'◈',name:'Shape Master',desc:'Own 4 different figure types.',color:'#ff80ab',check:s=>s.uniqueShapesOwned>=4},
-  {id:'ach_fig8',icon:'✦',name:'Architect',desc:'Own all 9 figure types.',color:'#00fff7',check:s=>s.uniqueShapesOwned>=9},
+  {id:'ach_fig8',icon:'✦',name:'Architect',desc:'Own all 8 figure types.',color:'#00fff7',check:s=>s.uniqueShapesOwned>=8},
 ];
-
-const LEADERBOARD_NAMES=['ArcaneVoid','MysticFlame','RuneSeeker','StarForger','EtherWalker','ShadowMage','IronSeal','CrystalEye','DawnRune','SilverGlyph'];
-const LEADERBOARD_SCORES=[4.821,3.944,3.201,2.876,2.541,1.998,1.654,1.320,0.987,0.654];
 
 const MINING_CD=8*3600*1000;
 const OFFLINE_CAP=4*3600*1000;
@@ -913,75 +938,168 @@ function updateUniqueShapesOwned(){
 }
 
 // ═══════════════════════════════════════════════════════════════
-// SAVE / LOAD
+// SUPABASE
 // ═══════════════════════════════════════════════════════════════
-function save(){
+const SUPA_URL='https://quucqtpuvqsahsidnzmz.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1dWNxdHB1dnFzYWhzaWRuem16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTY2MjYsImV4cCI6MjA5NDU5MjYyNn0.xS83alNtEqfvC3tvVN0O15sAIYaEbuov8J44fySVZY4';
+const supa=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+
+let currentUserId=null;
+let currentUsername=null;
+let saveDebounceTimer=null;
+
+// Generate or retrieve a stable device ID
+function getDeviceId(){
+  let id=localStorage.getItem('ms_device_id');
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():'uid_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ms_device_id',id);}
+  return id;
+}
+
+function showSyncDot(ok){
+  const el=document.getElementById('sync-indicator');
+  el.classList.remove('error');
+  if(!ok)el.classList.add('error');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1500);
+}
+
+window.doLogin=async function(){
+  const input=document.getElementById('login-username');
+  const name=input.value.trim().replace(/[^a-zA-Z0-9_\- ]/g,'').slice(0,18);
+  if(name.length<2){document.getElementById('login-status').textContent='Name must be at least 2 characters';return;}
+  const btn=document.getElementById('login-btn');
+  btn.disabled=true;
+  document.getElementById('login-status').textContent='Connecting...';
+  currentUserId=getDeviceId();
+  currentUsername=name;
+  // Try to load existing save from cloud
+  const loaded=await cloudLoad();
+  if(!loaded){
+    // New player — save initial state
+    await cloudSave();
+  }
+  localStorage.setItem('ms_username',name);
+  document.getElementById('login-overlay').classList.add('hidden');
+  // Refresh all UI after load
+  afterLoad();
+};
+
+async function cloudSave(){
+  if(!currentUserId)return;
   try{
-    localStorage.setItem('ms5',JSON.stringify({
-      spheres,xp,level,seal,stats,
-      userRunes,userRuneSlots,userChests,userFigChests,
-      questProgress,questClaimed,activeBoosters,currentStreak,
-      loginStreak,lastLoginDate,dailyClaimed,
-      achievementsUnlocked,codexDiscovered,sealGallery,
-      figureCollection,activeSealConfig,figUidCounter,
-      lastSeen:Date.now()
-    }));
-  }catch(e){}
+    const payload={
+      user_id:currentUserId,
+      username:currentUsername,
+      seal:parseFloat(seal.toFixed(4)),
+      updated_at:new Date().toISOString(),
+      data:{
+        spheres,xp,level,seal,stats,
+        userRunes,userRuneSlots,userChests,userFigChests,
+        questProgress,questClaimed,activeBoosters,currentStreak,
+        loginStreak,lastLoginDate,dailyClaimed,
+        achievementsUnlocked,codexDiscovered,sealGallery,
+        figureCollection,activeSealConfig,figUidCounter,
+        lastSeen:Date.now()
+      }
+    };
+    const {error}=await supa.from('players').upsert(payload,{onConflict:'user_id'});
+    showSyncDot(!error);
+    // Also keep localStorage as fallback
+    localStorage.setItem('ms5',JSON.stringify(payload.data));
+  }catch(e){showSyncDot(false);}
+}
+
+async function cloudLoad(){
+  try{
+    const {data,error}=await supa.from('players').select('*').eq('user_id',currentUserId).single();
+    if(error||!data)return false;
+    currentUsername=data.username||currentUsername;
+    applyLoadedData(data.data);
+    return true;
+  }catch(e){return false;}
+}
+
+function applyLoadedData(d){
+  if(!d)return;
+  spheres=d.spheres??100; xp=d.xp??0; level=d.level??1; seal=d.seal??0;
+  stats=Object.assign({total:0,rare:0,mythic:0,legendary:0,ethereal:0,chestsOpened:0,runesEquipped:0,maxStreak:0,totalMines:0,gallerySaves:0,figChestsOpened:0,uniqueShapesOwned:0},d.stats);
+  userRunes=d.userRunes??[];
+  userRuneSlots=d.userRuneSlots??[null,null,null];
+  userChests=d.userChests??{rune:0};
+  userFigChests=d.userFigChests??{figure_case:0};
+  questProgress=d.questProgress??{}; questClaimed=d.questClaimed??{};
+  const now=Date.now();
+  activeBoosters=d.activeBoosters??{};
+  Object.keys(activeBoosters).forEach(k=>{if(activeBoosters[k].end<now)delete activeBoosters[k];});
+  currentStreak=d.currentStreak??0;
+  loginStreak=d.loginStreak??0; lastLoginDate=d.lastLoginDate??''; dailyClaimed=d.dailyClaimed??false;
+  achievementsUnlocked=d.achievementsUnlocked??{};
+  codexDiscovered=d.codexDiscovered??{};
+  sealGallery=d.sealGallery??[];
+  figureCollection=d.figureCollection??[];
+  activeSealConfig=d.activeSealConfig??[null,null,null,null];
+  figUidCounter=d.figUidCounter??figureCollection.length;
+  if(d.lastSeen){
+    const away=Math.min(now-d.lastSeen,OFFLINE_CAP);
+    if(away>120000){
+      const earned=(away/3600000)*0.05;
+      seal+=earned;
+      const mins=Math.round(away/60000);
+      document.getElementById('offline-val').textContent=`+${earned.toFixed(4)} $SEAL`;
+      document.getElementById('offline-sub').textContent=`Away for ${mins} minute${mins!==1?'s':''}. Your seal kept working.`;
+      setTimeout(()=>document.getElementById('offline-overlay').classList.add('open'),800);
+    }
+  }
+}
+
+// Debounced save — waits 3s after last action before saving to avoid hammering DB
+function save(){
+  // Always save to localStorage immediately as backup
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,figureCollection,activeSealConfig,figUidCounter,lastSeen:Date.now()}));}catch(e){}
+  // Cloud save debounced
+  clearTimeout(saveDebounceTimer);
+  saveDebounceTimer=setTimeout(()=>cloudSave(),3000);
 }
 
 function load(){
+  // Load from localStorage as initial state (will be overwritten by cloud after login)
   try{
     const d=JSON.parse(localStorage.getItem('ms5'));
-    if(!d)return;
-    spheres=d.spheres??100; xp=d.xp??0; level=d.level??1; seal=d.seal??0;
-    stats=Object.assign({
-      total:0,rare:0,mythic:0,legendary:0,ethereal:0,
-      chestsOpened:0,runesEquipped:0,maxStreak:0,totalMines:0,
-      gallerySaves:0,figChestsOpened:0,uniqueShapesOwned:0
-    },d.stats);
-    userRunes=d.userRunes??[];
-    userRuneSlots=d.userRuneSlots??[null,null,null];
-    userChests=d.userChests??{rune:0};
-    userFigChests=d.userFigChests??{figure_case:0};
-    questProgress=d.questProgress??{}; questClaimed=d.questClaimed??{};
-    const now=Date.now();
-    activeBoosters=d.activeBoosters??{};
-    Object.keys(activeBoosters).forEach(k=>{if(activeBoosters[k].end<now)delete activeBoosters[k];});
-    currentStreak=d.currentStreak??0;
-    loginStreak=d.loginStreak??0; lastLoginDate=d.lastLoginDate??''; dailyClaimed=d.dailyClaimed??false;
-    achievementsUnlocked=d.achievementsUnlocked??{};
-    codexDiscovered=d.codexDiscovered??{};
-    sealGallery=d.sealGallery??[];
-    figureCollection=d.figureCollection??[];
-    activeSealConfig=d.activeSealConfig??[null,null,null,null];
-    figUidCounter=d.figUidCounter??figureCollection.length;
-    if(d.lastSeen){
-      const away=Math.min(now-d.lastSeen,OFFLINE_CAP);
-      if(away>120000){
-        const earned=(away/3600000)*0.05;
-        seal+=earned;
-        const mins=Math.round(away/60000);
-        document.getElementById('offline-val').textContent=`+${earned.toFixed(4)} $SEAL`;
-        document.getElementById('offline-sub').textContent=`Away for ${mins} minute${mins!==1?'s':''}. Your seal kept working.`;
-        setTimeout(()=>document.getElementById('offline-overlay').classList.add('open'),400);
-      }
-    }
+    if(d)applyLoadedData(d);
   }catch(e){}
 }
 
-load();
-
-// Ensure starter figure exists
-if(figureCollection.length===0){
-  figUidCounter=0;
-  const starter=getStarterFigure();
-  figureCollection.push(starter);
-  activeSealConfig=[starter.uid,null,null,null];
+function afterLoad(){
+  // Re-run all UI init after cloud data is loaded
+  if(figureCollection.length===0){
+    figUidCounter=0;
+    const starter=getStarterFigure();
+    figureCollection.push(starter);
+    activeSealConfig=[starter.uid,null,null,null];
+    updateUniqueShapesOwned();
+  }
+  checkLoginStreak();
+  buildRuneSlotsRing();
+  buildShop();
+  buildChestList();
+  buildFigChestList();
+  checkDailyReset();
+  buildQuestList('daily');
+  checkQuests();
+  checkAchievements();
+  checkCodex();
+  updateCodexBadge();
+  updateBadgeCount();
+  updateFigChestBadge();
   updateUniqueShapesOwned();
+  updateSpheres(); updateSeal();
+  gainXP(0);
+  buildSealFiguresFromConfig();
+  // Update username display
+  document.querySelector('.info-val')&&(document.querySelector('.info-label').textContent=`${currentUsername} · Lv.${level}`);
 }
 
-setInterval(save,12000);
-window.addEventListener('beforeunload',save);
+
 
 // ═══════════════════════════════════════════════════════════════
 // LOGIN STREAK
@@ -1024,7 +1142,8 @@ window.claimDailyReward=function(){
 };
 function updateDailySection(){
   const idx=((loginStreak-1)%7+7)%7;
-  document.getElementById('login-streak-count').textContent=loginStreak;
+  const lsc=document.getElementById('login-streak-count');
+  if(lsc)lsc.textContent=loginStreak;
   const row=document.getElementById('daily-days-row');
   if(!row)return;
   row.innerHTML='';
@@ -1041,7 +1160,6 @@ function updateDailySection(){
   const btn=document.getElementById('daily-claim-btn');
   if(btn){btn.disabled=dailyClaimed;btn.textContent=dailyClaimed?'Claimed Today ✓':'Claim Today\'s Reward';}
 }
-checkLoginStreak();
 
 // ═══════════════════════════════════════════════════════════════
 // CANVAS & DRAWING
@@ -1087,25 +1205,6 @@ function drawShape(ctx2,type,x,y,size,color,rot,glow,dpr,lw){
     ctx2.arc(0,0,r,0,Math.PI*2);
     ctx2.stroke(); ctx2.beginPath();
     ctx2.arc(0,0,r*0.55,0,Math.PI*2);
-  } else if(type==='crescent'){
-    // PERFECT SYMMETRIC CRESCENT — exact intersection geometry
-    // Outer circle: radius R at origin. Inner circle: radius ir at (dx,0).
-    // Intersection at (hx,±hy): solve x²+y²=R², (x-dx)²+y²=ir²
-    const R=r, ir=r*0.82, dx=r*0.38;
-    const hx=(R*R-ir*ir+dx*dx)/(2*dx);
-    const hy=Math.sqrt(Math.max(0,R*R-hx*hx));
-    const outerTop=Math.atan2(hy,hx), outerBot=Math.atan2(-hy,hx);
-    const innerTop=Math.atan2(hy,hx-dx), innerBot=Math.atan2(-hy,hx-dx);
-    const cx2=(R-hx)/2; // shift so bbox is centred
-    ctx2.restore();
-    ctx2.save();
-    ctx2.translate(x,y); ctx2.rotate(rot); ctx2.translate(cx2,0);
-    ctx2.lineWidth=(lw||5)*dpr; ctx2.strokeStyle=color;
-    ctx2.shadowColor=color; ctx2.shadowBlur=22*glow*(dpr||1);
-    ctx2.beginPath();
-    ctx2.arc(0,0,R,outerTop,outerBot,true);    // outer: top→bot going left (long moon back)
-    ctx2.arc(dx,0,ir,innerBot,innerTop,false); // inner: bot→top going right (concave bite)
-    ctx2.closePath();
   } else if(type==='trefoil'){
     // Trefoil outer contour — exactly three lobe arcs joined at intersection points.
     // Each lobe: circle radius lr, centres on ring radius cr.
@@ -1147,43 +1246,23 @@ function drawShape(ctx2,type,x,y,size,color,rot,glow,dpr,lw){
       ctx2.arc(ci[0],ci[1],lr,arcStart,arcEnd,false);
     }
     ctx2.closePath();
-  } else if(type==='vesica'){
-    // 4-POINTED CONCAVE DIAMOND — sides curve INWARD like the reference image.
-    // Tips at top(0,-r), right(r,0), bottom(0,r), left(-r,0).
-    // Each side is an arc whose centre is pushed INWARD (toward origin),
-    // so the arc bows toward the centre, creating sharp points at all 4 tips.
-    //
-    // Geometry: tips are distance r√2 apart. We want arc radius ra > r√2/2
-    // so circles can intersect. Place arc centre INWARD along the inward normal
-    // (toward origin from midpoint of each edge).
-    //   midpoint of top→right edge: (r/2, -r/2), inward normal: (-1/√2, 1/√2)
-    //   halfChord = r√2/2 = r/√2
-    //   sagitta (centre distance from midpoint) = √(ra²−halfChord²)
-    //   centre = midpoint − sagitta*(outward normal) = midpoint + sagitta*(inward normal)
-    const tips=[[0,-r],[r,0],[0,r],[-r,0]];
-    const ra=r*1.05; // arc radius — larger = more concave curve
-    const halfChord=r*Math.SQRT2/2; // = r/√2
-    const sagitta=Math.sqrt(Math.max(0,ra*ra-halfChord*halfChord));
+  } else if(type==='diamond'){
+    // 4-pointed sparkle star — sharp tips on axes, strongly concave sides
+    // Uses quadratic bezier: tip → (control near centre) → next tip
+    // Control points pulled deep toward origin for strong concavity
+    const pull=r*0.18; // how close to centre the control point sits
     ctx2.restore();
     ctx2.save();
     ctx2.translate(x,y); ctx2.rotate(rot);
     ctx2.lineWidth=(lw||5)*dpr; ctx2.strokeStyle=color;
     ctx2.shadowColor=color; ctx2.shadowBlur=22*glow*(dpr||1);
     ctx2.beginPath();
-    for(let i=0;i<4;i++){
-      const t1=tips[i], t2=tips[(i+1)%4];
-      const mx=(t1[0]+t2[0])/2, my=(t1[1]+t2[1])/2;
-      const mLen=Math.sqrt(mx*mx+my*my);
-      // inward normal = toward origin = -midpoint/|midpoint|
-      const inx=-mx/mLen, iny=-my/mLen;
-      // arc centre pushed inward from midpoint
-      const acx=mx+sagitta*inx, acy=my+sagitta*iny;
-      const a1=Math.atan2(t1[1]-acy,t1[0]-acx);
-      const a2=Math.atan2(t2[1]-acy,t2[0]-acx);
-      if(i===0) ctx2.moveTo(t1[0],t1[1]);
-      // arc goes clockwise (anticlockwise=false) — centre is inside, so CW gives concave side
-      ctx2.arc(acx,acy,ra,a1,a2,false);
-    }
+    // tips: top, right, bottom, left — on exact axes for perfect symmetry
+    ctx2.moveTo(0,-r);
+    ctx2.quadraticCurveTo( pull, -pull,  r, 0);   // top → right
+    ctx2.quadraticCurveTo( pull,  pull,  0, r);   // right → bottom
+    ctx2.quadraticCurveTo(-pull,  pull, -r, 0);   // bottom → left
+    ctx2.quadraticCurveTo(-pull, -pull,  0,-r);   // left → top
     ctx2.closePath();
   }
   ctx2.stroke();
@@ -1254,19 +1333,19 @@ function render(){
 // ═══════════════════════════════════════════════════════════════
 
 function buildSealFiguresFromConfig(){
-  // Randomly pick up to 4 figures from the full collection on each seal generation
-  // If collection has ≤4 figures, use all of them. If >4, pick 4 at random.
-  const pool=[...figureCollection];
-  let picked=[];
-  if(pool.length<=4){
-    picked=pool;
+  // Always pick exactly 4 figures. If collection has fewer than 4, sample with replacement.
+  const pool=figureCollection;
+  if(pool.length===0)return;
+  const picked=[];
+  if(pool.length>=4){
+    // Shuffle copy and take 4 (no repeats when enough figures exist)
+    const shuffled=[...pool];
+    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    picked.push(...shuffled.slice(0,4));
   } else {
-    // Shuffle and take 4
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    picked=pool.slice(0,4);
+    // Sample with replacement to always get 4
+    for(let i=0;i<4;i++) picked.push(pool[Math.floor(Math.random()*pool.length)]);
   }
-  // Fallback
-  if(picked.length===0&&figureCollection.length>0) picked=[figureCollection[0]];
   sealFigures=picked.map(f=>({...f}));
 }
 
@@ -1465,19 +1544,74 @@ function generateSeal(){
   updateHUD();
 }
 
-function cMax(key){const m={};sealFigures.forEach(f=>m[f[key]]=(m[f[key]]||0)+1);return Math.max(...Object.values(m),0);}
-
 function checkRarity(){
+  const sb=getBonus('sealBonus'), smult=boosterActive('double_seal')?2:1;
   const luckMult=boosterActive('lucky_tap')?2:1;
-  const cm=cMax('color'),tm=cMax('type');
-  const sb=getBonus('sealBonus'),smult=boosterActive('double_seal')?2:1;
+  const figs=sealFigures; // always 4
+
+  // topCount: highest frequency of any single value for a given param across 4 figures
+  // e.g. [circle,circle,star,circle] → 3
+  function topCount(key){
+    const m={};
+    figs.forEach(f=>m[f[key]]=(m[f[key]]||0)+1);
+    return Math.max(...Object.values(m));
+  }
+  function topCountSpeed(){
+    const m={};
+    figs.forEach(f=>{const k=Math.round(f.speed*10000);m[k]=(m[k]||0)+1;});
+    return Math.max(...Object.values(m));
+  }
+
+  // Each param scores: 4-of-a-kind=3pts, 3-of-a-kind=1pt, pair=0pt
+  // Direction excluded (only 2 values, always trivially 2+2 or 3+1)
+  function pts(v){ return v===4?3 : v===3?1 : 0; }
+
+  const shapeM = topCount('type');
+  const colorM = topCount('color');
+  const sizeM  = topCount('size');
+  const speedM = topCountSpeed();
+
+  // Score system: each of 4 params (shape, color, size, speed) scores:
+  //   4-of-a-kind = 3pts, 3-of-a-kind = 1pt, pair or less = 0pts. Max = 12.
+  // With replacement sampling from small collections, identical figures push score up naturally.
+  // Thresholds tuned so players feel progression without it being trivial.
+
+  const score = pts(shapeM) + pts(colorM) + pts(sizeM) + pts(speedM);
+  const luckBonus = luckMult > 1 ? 2 : 0;
+  const total = score + luckBonus;
+
   let rarity='common';
-  // Need 4 active figures for top rarities
-  const figCount=sealFigures.length;
-  if(figCount>=4&&cm===4&&tm===4){stats.ethereal++;seal+=1*(1+sb)*smult;flashRarity('✦ ETHEREAL SEAL ✦','#b0e0ff','All matches · 0.02%');spawnParticles('✦','#b0e0ff',6);rarity='ethereal';}
-  else if(figCount>=3&&cm>=3&&tm>=3){stats.legendary++;seal+=0.1*(1+sb)*smult;flashRarity('⊛ LEGENDARY ⊛','#ffd700','Triple match · 0.2%');spawnParticles('★','#ffd700',4);rarity='legendary';}
-  else if(figCount>=3&&(cm>=4||tm>=4)&&Math.random()<0.005*luckMult){stats.mythic++;seal+=0.01*(1+sb)*smult;flashRarity('◈ MYTHIC ◈','#c084fc','Quad form · 0.5%');spawnParticles('◈','#c084fc',3);rarity='mythic';}
-  else if(figCount>=2&&(cm>=3||tm>=3)&&Math.random()<0.02*luckMult){stats.rare++;seal+=0.001*(1+sb)*smult;flashRarity('✧ RARE ✧','#00d4ff','Shape match · 2%');spawnParticles('✧','#00d4ff',2);rarity='rare';}
+
+  // ETHEREAL  — score 12: all 4 params perfectly match (very rare, near-impossible randomly)
+  if(total >= 12){
+    stats.ethereal++; seal+=1*(1+sb)*smult;
+    flashRarity('ETHEREAL','#b0e0ff');
+    spawnParticles('✦','#b0e0ff',8); rarity='ethereal';
+  }
+  // LEGENDARY — score 6+: two params all-match (e.g. same shape + same color across all 4)
+  else if(total >= 6){
+    stats.legendary++; seal+=0.1*(1+sb)*smult;
+    flashRarity('LEGENDARY','#ffd700');
+    spawnParticles('★','#ffd700',5); rarity='legendary';
+  }
+  // MYTHIC    — score 3+: one param all-match OR two triples
+  else if(total >= 3){
+    stats.mythic++; seal+=0.01*(1+sb)*smult;
+    flashRarity('MYTHIC','#c084fc');
+    spawnParticles('◈','#c084fc',4); rarity='mythic';
+  }
+  // RARE      — score 2: two triples, or score 1 with luck roll
+  else if(total >= 2){
+    stats.rare++; seal+=0.001*(1+sb)*smult;
+    flashRarity('RARE','#00d4ff');
+    spawnParticles('✧','#00d4ff',3); rarity='rare';
+  }
+  else if(total >= 1 && Math.random() < 0.5 * luckMult){
+    stats.rare++; seal+=0.0005*(1+sb)*smult;
+    flashRarity('RARE','#00d4ff');
+    spawnParticles('✧','#00d4ff',2); rarity='rare';
+  }
+
   updateSeal();
   return rarity;
 }
@@ -1550,6 +1684,12 @@ function buildGallery(){
     if(type==='square'){const s=r*0.7;return `<rect x="${r-s/2}" y="${r-s/2}" width="${s}" height="${s}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
     if(type==='star'){const outer=r*0.46,inner=outer/2.2,pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2===0?outer:inner;pts.push(`${r+rr*Math.cos(a)},${r+rr*Math.sin(a)}`);}return `<polygon points="${pts.join(' ')}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
     if(type==='pentagon'){const pts=[];for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2,rad=r*0.46;pts.push(`${r+rad*Math.cos(a)},${r+rad*Math.sin(a)}`);}return `<polygon points="${pts.join(' ')}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
+    if(type==='diamond'){
+      // Match main canvas: tips on axes, quadratic bezier control points near centre
+      const cx=r, cy=r, rad=r*0.86, pull=rad*0.18;
+      const d=`M ${cx} ${cy-rad} Q ${cx+pull} ${cy-pull} ${cx+rad} ${cy} Q ${cx+pull} ${cy+pull} ${cx} ${cy+rad} Q ${cx-pull} ${cy+pull} ${cx-rad} ${cy} Q ${cx-pull} ${cy-pull} ${cx} ${cy-rad} Z`;
+      return `<path d="${d}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;
+    }
     return `<circle cx="${r}" cy="${r}" r="${r*0.44}" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>`;
   }
   sealGallery.forEach(entry=>{
@@ -1645,7 +1785,8 @@ function checkAchievements(){
   });
 }
 function updateBadgeCount(){
-  document.getElementById('profile-badge-count').textContent=Object.keys(achievementsUnlocked).length;
+  const el=document.getElementById('profile-badge-count');
+  if(el)el.textContent=Object.keys(achievementsUnlocked).length;
 }
 function buildAchievements(){
   const el=document.getElementById('tab-ach-q');
@@ -1765,13 +1906,13 @@ function gainXP(amount){
   xp+=amount;
   const needed=level*100;
   if(xp>=needed){xp-=needed;level++;showToast(`⬆ Level ${level}!`);}
-  document.getElementById('level-val').textContent=level;
-  document.getElementById('xp-val').textContent=Math.floor(xp);
-  document.getElementById('xp-max').textContent=level*100;
-  document.getElementById('xp-bar-fill').style.width=(xp/(level*100)*100)+'%';
-  document.getElementById('profile-level').textContent=level;
-  document.getElementById('profile-xp').textContent=Math.floor(xp);
-  document.getElementById('profile-xp-max').textContent=level*100;
+  const lv=document.getElementById('level-val'); if(lv)lv.textContent=level;
+  const xv=document.getElementById('xp-val'); if(xv)xv.textContent=Math.floor(xp);
+  const xm=document.getElementById('xp-max'); if(xm)xm.textContent=level*100;
+  const xb=document.getElementById('xp-bar-fill'); if(xb)xb.style.width=(xp/(level*100)*100)+'%';
+  const pl=document.getElementById('profile-level'); if(pl)pl.textContent=level;
+  const px=document.getElementById('profile-xp'); if(px)px.textContent=Math.floor(xp);
+  const pm=document.getElementById('profile-xp-max'); if(pm)pm.textContent=level*100;
 }
 function updateSpheres(){document.getElementById('sphere-count').textContent=spheres;}
 function updateSeal(){document.getElementById('seal-amount').textContent=seal.toFixed(3);}
@@ -1781,15 +1922,21 @@ function updateHUD(){updateSpheres();updateSeal();}
 // RARITY FLASH
 // ═══════════════════════════════════════════════════════════════
 let rfTimer;
-function flashRarity(title,color,sub){
+function flashRarity(word,color){
   clearTimeout(rfTimer);
   const rfEl=document.getElementById('rarity-flash');
-  document.getElementById('rf-title').textContent=title;
-  document.getElementById('rf-title').style.color=color;
-  document.getElementById('rf-sub').textContent=sub;
+  const titleEl=document.getElementById('rf-title');
+  rfEl.classList.remove('show');
+  titleEl.textContent=word;
+  titleEl.style.color=color;
+  void rfEl.offsetWidth;
+  titleEl.style.animation='none';
+  void titleEl.offsetWidth;
+  titleEl.style.animation='';
+  document.getElementById('rf-sub').textContent='';
   document.getElementById('rf-bg').style.background=color;
   rfEl.classList.add('show');
-  rfTimer=setTimeout(()=>rfEl.classList.remove('show'),2200);
+  rfTimer=setTimeout(()=>rfEl.classList.remove('show'),2000);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1947,17 +2094,20 @@ function buildFigChestList(){
   el.innerHTML='';
   FIG_CHEST_TYPES.forEach(ct=>{
     const cnt=userFigChests[ct.type]||0;
+    const disc=getDiscount();
+    const price=Math.round(ct.price*(1-disc));
     const row=document.createElement('div');
     row.className='chest-row';
-    row.style.borderColor=cnt>0?ct.color+44:undefined;
+    row.style.borderColor=cnt>0?ct.color+'44':undefined;
     row.innerHTML=`<div class="chest-icon">${ct.icon}</div>
       <div class="chest-info">
         <div class="chest-name">${ct.label}</div>
         <div class="chest-rarity" style="color:${ct.color}">${ct.pool.slice(0,3).map(s=>SHAPE_LABELS[s]).join(' · ')}${ct.pool.length>3?' · …':''}</div>
-        <div class="chest-count">Owned: ${cnt}</div>
+        <div class="chest-count">Owned: ${cnt} · ${price}⚡${disc>0?` <span style="color:var(--green);font-size:8px">-${Math.round(disc*100)}%</span>`:''}</div>
       </div>
       <div class="chest-btns">
         <button class="chest-open-btn" ${cnt===0?'disabled':''} onclick="openFigChest('${ct.type}')">Open</button>
+        <button class="chest-buy-btn" onclick="buyFigChest('${ct.type}',${price})">Buy</button>
       </div>`;
     el.appendChild(row);
   });
@@ -2017,7 +2167,8 @@ function buildRuneGrid(){
     if(owned)cell.addEventListener('click',()=>openRuneDetail(rune));
     grid.appendChild(cell);
   });
-  document.getElementById('profile-rune-count').textContent=userRunes.length;
+  const prc=document.getElementById('profile-rune-count');
+  if(prc)prc.textContent=userRunes.length;
 }
 window.setRuneFilter=function(btn,filter){
   runeFilter=filter;
@@ -2192,19 +2343,28 @@ window.buyBooster=function(id,price){
 // ═══════════════════════════════════════════════════════════════
 // LEADERBOARD
 // ═══════════════════════════════════════════════════════════════
-function buildLeaderboard(){
+async function buildLeaderboard(){
   const el=document.getElementById('lb-list');
-  const my=parseFloat(seal.toFixed(3));
-  const entries=[...LEADERBOARD_NAMES.map((n,i)=>({name:n,score:LEADERBOARD_SCORES[i],me:false})),{name:'You',score:my,me:true}];
-  entries.sort((a,b)=>b.score-a.score);
-  const medals=['🥇','🥈','🥉'];
-  el.innerHTML='';
-  entries.forEach((e,i)=>{
-    const row=document.createElement('div');
-    row.className='lb-row'+(e.me?' is-me':'');
-    row.innerHTML=`<div class="lb-rank${i<3?' gold-rank':''}">${medals[i]||i+1}</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${e.name}" alt="${e.name}"/></div><div class="lb-name">${e.name}${e.me?' (You)':''}</div><div class="lb-score">${e.score.toFixed(3)} $SEAL</div>`;
-    el.appendChild(row);
-  });
+  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
+  try{
+    const {data,error}=await supa.from('players').select('username,seal,user_id').order('seal',{ascending:false}).limit(20);
+    if(error||!data){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Could not load leaderboard</div>';return;}
+    const medals=['🥇','🥈','🥉'];
+    el.innerHTML='';
+    data.forEach((e,i)=>{
+      const isMe=e.user_id===currentUserId;
+      const row=document.createElement('div');
+      row.className='lb-row'+(isMe?' is-me':'');
+      row.innerHTML=`<div class="lb-rank${i<3?' gold-rank':''}">${medals[i]||i+1}</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${e.username}" alt="${e.username}"/></div><div class="lb-name">${e.username}${isMe?' (You)':''}</div><div class="lb-score">${parseFloat(e.seal||0).toFixed(3)} $SEAL</div>`;
+      el.appendChild(row);
+    });
+    if(!data.find(e=>e.user_id===currentUserId)){
+      const row=document.createElement('div');
+      row.className='lb-row is-me';
+      row.innerHTML=`<div class="lb-rank">—</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${currentUsername}" alt="${currentUsername}"/></div><div class="lb-name">${currentUsername} (You)</div><div class="lb-score">${parseFloat(seal||0).toFixed(3)} $SEAL</div>`;
+      el.appendChild(row);
+    }
+  }catch(e){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Could not load leaderboard</div>';}
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2280,25 +2440,49 @@ function showToast(msg){
 // ═══════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════
-buildRuneSlotsRing();
-buildShop();
-buildChestList();
-buildFigChestList();
-checkDailyReset();
-buildQuestList('daily');
-checkQuests();
-checkAchievements();
-checkCodex();
-updateCodexBadge();
-updateBadgeCount();
-updateFigChestBadge();
-updateUniqueShapesOwned();
-updateSpheres(); updateSeal();
-gainXP(0);
 
-// Initialize active seal from collection
+// Load localStorage first so UI isn't blank while login loads
+load();
+
+// Ensure starter figure exists
+if(figureCollection.length===0){
+  figUidCounter=0;
+  const starter=getStarterFigure();
+  figureCollection.push(starter);
+  activeSealConfig=[starter.uid,null,null,null];
+  updateUniqueShapesOwned();
+}
+
+// Start render loop immediately so canvas isn't blank
 buildSealFiguresFromConfig();
 render();
+
+// Check if returning player
+const savedUsername=localStorage.getItem('ms_username');
+if(savedUsername){
+  // Auto-login returning player
+  currentUserId=getDeviceId();
+  currentUsername=savedUsername;
+  document.getElementById('login-username').value=savedUsername;
+  document.getElementById('login-status').textContent='Restoring your progress...';
+  cloudLoad().then(loaded=>{
+    document.getElementById('login-overlay').classList.add('hidden');
+    afterLoad();
+  }).catch(()=>{
+    document.getElementById('login-overlay').classList.add('hidden');
+    afterLoad();
+  });
+} else {
+  // New player — show login
+  afterLoad(); // init UI behind login screen
+}
+
+// Auto-save to cloud every 30s
+setInterval(()=>{if(currentUserId)cloudSave();},30000);
+window.addEventListener('beforeunload',()=>{if(currentUserId)cloudSave();});
+
+// Enter key on login input
+document.getElementById('login-username').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 
 })();
 </script>
