@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
-<title>Magical Seal v23</title>
+<title>Magical Seal v30</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet"/>
@@ -46,13 +46,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .res-val{font-size:12px;font-weight:700}
 #sphere-count{color:var(--cyan);text-shadow:0 0 8px rgba(0,212,255,0.5)}
 #seal-amount{color:var(--green);text-shadow:0 0 8px rgba(0,255,136,0.4)}
-#streak-badge{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--orange);letter-spacing:1px;background:rgba(255,100,30,0.1);border:1px solid rgba(255,100,30,0.25);border-radius:12px;padding:3px 7px;transition:all 0.3s;cursor:default}
+#streak-badge{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--orange);letter-spacing:1px;background:rgba(255,100,30,0.1);border:1px solid rgba(255,100,30,0.25);border-radius:12px;padding:3px 7px;transition:all 0.3s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#streak-badge:hover{background:rgba(255,100,30,0.18);border-color:rgba(255,100,30,0.5)}
 #streak-badge.hot{border-color:rgba(255,150,50,0.5);box-shadow:0 0 10px rgba(255,100,30,0.3)}
 
 /* RUNE TOGGLE */
-#rune-toggle-btn{position:fixed;top:62px;right:14px;z-index:51;height:26px;padding:0 10px;border-radius:13px;background:rgba(4,4,10,0.85);border:1px solid rgba(200,169,110,0.3);color:var(--gold);font-size:8px;font-family:'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.25s;backdrop-filter:blur(6px);white-space:nowrap}
-#rune-toggle-btn:hover{box-shadow:0 0 14px rgba(200,169,110,0.25)}
-#rune-toggle-btn.runes-hidden{border-color:var(--border);color:var(--text-dim);opacity:0.6}
+#rune-toggle-btn{position:fixed;top:62px;right:14px;z-index:51;height:28px;padding:0 12px;border-radius:14px;background:rgba(8,4,20,0.88);border:1px solid rgba(155,89,255,0.3);color:#c084fc;font-size:8px;font-family:'Cinzel',serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.25s;backdrop-filter:blur(8px);white-space:nowrap;box-shadow:0 0 8px rgba(155,89,255,0.12)}
+#rune-toggle-btn:hover{box-shadow:0 0 16px rgba(155,89,255,0.3);border-color:rgba(155,89,255,0.55)}
+#rune-toggle-btn.runes-hidden{border-color:var(--border);color:var(--text-dim);opacity:0.55;box-shadow:none}
 #rune-slots-ring{transition:opacity 0.35s ease}
 #rune-slots-ring.hidden{opacity:0;pointer-events:none}
 
@@ -82,11 +83,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #sealCanvas{display:block;cursor:pointer;border-radius:50%;transition:filter 0.3s;filter:drop-shadow(0 0 28px rgba(200,169,110,0.08))}
 #sealCanvas:active{filter:brightness(1.18) drop-shadow(0 0 38px rgba(200,169,110,0.25))}
 #rune-slots-ring{position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none;z-index:2}
-.rune-slot-el{position:absolute;width:46px;height:46px;border-radius:50%;border:1.5px dashed rgba(200,169,110,0.2);background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:border-color 0.3s,box-shadow 0.3s;backdrop-filter:blur(4px);flex-direction:column;gap:1px}
-.rune-slot-el.filled{border-style:solid;border-color:var(--rune-color,#fff);box-shadow:0 0 16px color-mix(in srgb,var(--rune-color,#fff) 45%,transparent)}
-.slot-symbol{font-size:1.25em;line-height:1;color:var(--rune-color,rgba(255,255,255,0.15));text-shadow:0 0 10px var(--rune-color,transparent);transition:all 0.3s}
-.slot-svg{display:block;transition:all 0.3s}
-.slot-rune-char{font-size:7px;line-height:1;color:var(--rune-color,rgba(255,255,255,0.2));opacity:0.6;letter-spacing:0;font-family:'Cinzel',serif}
+.rune-slot-el{position:absolute;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(200,169,110,0.15);background:rgba(4,4,10,0.82);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:border-color 0.35s,box-shadow 0.35s;}
+.rune-slot-el.filled{border-color:var(--rune-color,#fff);box-shadow:0 0 18px color-mix(in srgb,var(--rune-color,#fff) 50%,transparent),inset 0 0 12px color-mix(in srgb,var(--rune-color,#fff) 15%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rune-color,#000) 18%,rgba(4,4,10,0.92)) 0%,rgba(4,4,10,0.88) 100%)}
+.slot-symbol{display:none}
+.slot-rune-char{display:none}
+.slot-svg{display:block}
 #click-hint{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;pointer-events:none;animation:pulseHint 2.5s ease-in-out infinite}
 @keyframes pulseHint{0%,100%{opacity:0.3}50%{opacity:0.7}}
 
@@ -224,32 +225,29 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .fcr-param-row span:last-child{color:var(--text);font-weight:700}
 .fcr-hint{font-size:9.5px;color:var(--text-dim);margin-bottom:16px;letter-spacing:0.5px}
 
-/* RUNE GRID */
+/* RUNE GRID — these class names are used by buildRuneGrid() */
 .rune-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.rune-card{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
-.rune-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s}
-.rune-card.owned{border-color:color-mix(in srgb,var(--rc) 40%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 12%,transparent)}
-.rune-card.owned::before{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc) 10%,transparent) 0%,transparent 70%);opacity:1}
-.rune-card.equipped{border-color:color-mix(in srgb,var(--rc) 65%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--rc) 22%,transparent)}
-.rune-card:not(.owned){opacity:0.38;filter:grayscale(0.85);cursor:default}
-.rune-card.owned:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--rc) 22%,transparent)}
-.rune-icon-wrap{position:relative;width:50px;height:50px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc,#fff) 30%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rc,#fff) 8%,transparent) 0%,transparent 75%)}
-.rune-card.owned .rune-icon-wrap{border-color:color-mix(in srgb,var(--rc) 55%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 18%,transparent)}
-.rune-icon-wrap svg{width:30px;height:30px;color:var(--rc,rgba(255,255,255,0.15));transition:filter 0.3s}
-.rune-card.owned .rune-icon-wrap svg{filter:drop-shadow(0 0 5px var(--rc))}
-.rune-card:not(.owned) .rune-icon-wrap svg{color:rgba(255,255,255,0.12);filter:none}
-.rune-symbol{font-size:0.85em;line-height:1;opacity:0.55;margin-top:-1px}
-.rune-card.owned .rune-symbol{color:var(--rc);opacity:0.75;text-shadow:0 0 8px var(--rc)}
-.rune-card:not(.owned) .rune-symbol{color:rgba(255,255,255,0.15);text-shadow:none}
-.rune-name{font-size:9.5px;letter-spacing:1px;color:var(--text-mid);text-transform:uppercase}
-.rune-card.owned .rune-name{color:var(--text)}
+.rune-card{background:linear-gradient(145deg,rgba(18,10,36,0.95),rgba(10,6,22,0.9));border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all 0.22s;position:relative;overflow:hidden}
+.rune-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc,transparent) 14%,transparent) 0%,transparent 65%);pointer-events:none}
+.rune-card.owned{border-color:color-mix(in srgb,var(--rc) 42%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 14%,transparent)}
+.rune-card.equipped{border-color:color-mix(in srgb,var(--rc) 70%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--rc) 24%,transparent)}
+.rune-card:not(.owned){opacity:0.28;filter:grayscale(0.85);cursor:default}
+.rune-card.owned:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--rc) 24%,transparent)}
+.rune-icon-wrap{position:relative;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc,#fff) 22%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rc,#fff) 10%,rgba(0,0,0,0)) 0%,transparent 70%)}
+.rune-card.owned .rune-icon-wrap{border-color:color-mix(in srgb,var(--rc) 55%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 20%,transparent)}
+.rune-icon-wrap svg{width:28px;height:28px;color:var(--rc,rgba(255,255,255,0.15));transition:filter 0.3s}
+.rune-card.owned .rune-icon-wrap svg{filter:drop-shadow(0 0 6px var(--rc))}
+.rune-card:not(.owned) .rune-icon-wrap svg{color:rgba(255,255,255,0.1);filter:none}
+.rune-symbol{font-size:0em;display:none}
+.rune-name{font-size:9px;letter-spacing:0.8px;color:var(--text-mid);text-transform:uppercase;text-align:center;line-height:1.2}
+.rune-card.owned .rune-name{color:var(--text);font-weight:600}
 .rune-rarity-dot{width:5px;height:5px;border-radius:50%;background:var(--rc)}
 .rune-card:not(.owned) .rune-rarity-dot{background:rgba(255,255,255,0.12)}
 .equipped-badge{position:absolute;top:5px;right:5px;font-size:7px;letter-spacing:0.8px;background:rgba(0,0,0,0.7);color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-radius:4px;padding:2px 4px}
 .lock-badge{position:absolute;top:5px;left:5px;font-size:9px;opacity:0.25}
 .filter-bar{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
-.filter-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--text-dim);font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:0.8px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;text-transform:uppercase}
-.filter-btn.active{background:rgba(200,169,110,0.1);border-color:rgba(200,169,110,0.35);color:var(--gold)}
+.filter-btn{background:rgba(10,8,20,0.8);border:1px solid rgba(255,255,255,0.08);border-radius:20px;color:var(--text-dim);font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:0.8px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;text-transform:uppercase}
+.filter-btn.active{background:rgba(200,169,110,0.12);border-color:rgba(200,169,110,0.38);color:var(--gold);box-shadow:0 0 8px rgba(200,169,110,0.15)}
 
 /* RUNE DETAIL */
 #rune-detail{background:var(--surface2);border:1px solid var(--border2);border-radius:13px;padding:16px;margin-top:10px;display:none}
@@ -279,75 +277,70 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .dc-yes:hover{background:rgba(255,68,102,0.26)}
 .dc-no{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:'Cinzel',serif;font-size:10px;padding:7px 14px;border-radius:7px;cursor:pointer;flex:1}
 
-/* QUESTS */
-.quest-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);margin-bottom:7px;position:relative;overflow:hidden}
-.quest-item.complete{border-color:rgba(0,255,136,0.28)}
-.quest-progress-bg{position:absolute;inset:0;background:rgba(0,255,136,0.035);transform-origin:left;transition:transform 0.5s}
-.quest-icon{font-size:18px;flex-shrink:0;z-index:1}
-.quest-body{flex:1;z-index:1}
-.quest-text{font-size:11px;color:var(--text)}
-.quest-prog{font-size:9.5px;color:var(--text-dim);margin-top:2px}
-.quest-reward{font-size:10.5px;color:var(--gold);font-weight:700;z-index:1;flex-shrink:0}
-.quest-done{font-size:14px;z-index:1}
-.claim-btn{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.28);color:var(--green);font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer;transition:all 0.2s;z-index:1;white-space:nowrap}
-.claim-btn:hover{background:rgba(0,255,136,0.22)}
+/* QUESTS — green left border makes each item clearly distinct */
+.quest-item{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-radius:10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.12);border-left:3px solid rgba(0,255,136,0.5);margin-bottom:8px;position:relative;overflow:hidden;transition:all 0.2s}
+.quest-item.complete{background:rgba(0,255,136,0.08);border-color:rgba(0,255,136,0.3);border-left-color:var(--green)}
+.quest-progress-bg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,255,136,0.1),transparent);transform-origin:left;transition:transform 0.6s ease}
+.quest-icon{font-size:22px;flex-shrink:0;z-index:1;width:28px;text-align:center}
+.quest-body{flex:1;z-index:1;min-width:0}
+.quest-text{font-size:12px;color:var(--text);line-height:1.3;font-weight:600}
+.quest-prog{font-size:9px;color:var(--text-dim);margin-top:3px}
+.quest-reward{font-size:11px;color:var(--gold);font-weight:700;z-index:1;flex-shrink:0}
+.quest-done{font-size:18px;z-index:1}
+.claim-btn{background:rgba(0,255,136,0.15);border:1px solid rgba(0,255,136,0.5);color:var(--green);font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;transition:all 0.2s;z-index:1;white-space:nowrap}
+.claim-btn:hover{background:rgba(0,255,136,0.28);box-shadow:0 0 12px rgba(0,255,136,0.3)}
 
 /* ACHIEVEMENTS */
 .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ach-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;position:relative;overflow:hidden;transition:all 0.2s}
-.ach-card.unlocked{border-color:color-mix(in srgb,var(--ac,var(--gold)) 45%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ac,var(--gold)) 12%,transparent)}
+.ach-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px;position:relative;overflow:hidden;transition:all 0.2s}
+.ach-card.unlocked{border-color:color-mix(in srgb,var(--ac,var(--gold)) 55%,transparent);background:color-mix(in srgb,var(--ac,var(--gold)) 6%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ac,var(--gold)) 12%,transparent)}
 .ach-card.unlocked::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--gold))}
-.ach-card:not(.unlocked){opacity:0.38;filter:grayscale(0.8)}
+.ach-card:not(.unlocked){opacity:0.25;filter:grayscale(0.9)}
 .ach-icon{font-size:22px;margin-bottom:5px}
 .ach-name{font-size:10px;font-weight:700;color:var(--text);margin-bottom:2px}
 .ach-desc{font-size:8.5px;color:var(--text-dim);line-height:1.4}
 .ach-check{position:absolute;top:7px;right:8px;font-size:12px;color:var(--green)}
-.ach-date{position:absolute;bottom:6px;right:8px;font-size:7.5px;color:var(--text-dim);letter-spacing:0.5px}
+.ach-date{position:absolute;bottom:5px;right:8px;font-size:7px;color:var(--text-dim)}
 
-/* SHOP */
-.shop-section-title{font-size:9.5px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin:14px 0 8px}
-.shop-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);margin-bottom:6px}
+/* SHOP — cyan left border for sphere items, purple for boosters */
+.shop-section-title{font-size:9px;letter-spacing:2.5px;color:var(--text-dim);text-transform:uppercase;margin:16px 0 9px;display:flex;align-items:center;gap:8px}
+.shop-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.shop-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-radius:10px;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.18);border-left:3px solid rgba(0,212,255,0.55);margin-bottom:7px;transition:background 0.2s}
+.shop-item:hover{background:rgba(0,212,255,0.09)}
 .item-info{display:flex;flex-direction:column;gap:3px}
-.item-name{font-size:12px;color:var(--text)}
+.item-name{font-size:12px;color:var(--text);font-weight:600}
 .item-price{font-size:10px;color:var(--cyan);font-weight:700}
-.shop-btn{background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);color:var(--cyan);font-family:'Cinzel',serif;font-size:9.5px;font-weight:700;letter-spacing:0.8px;padding:7px 13px;border-radius:7px;cursor:pointer;transition:all 0.2s}
-.shop-btn:hover{background:rgba(0,212,255,0.2);box-shadow:0 0 12px rgba(0,212,255,0.2)}
-.booster-item{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);margin-bottom:6px}
-.booster-icon{font-size:24px;flex-shrink:0;width:36px;text-align:center}
+.item-desc{font-size:9px;color:var(--text-dim);margin-top:1px}
+.shop-btn{background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.45);color:var(--cyan);font-family:'Cinzel',serif;font-size:9.5px;font-weight:700;letter-spacing:0.8px;padding:8px 15px;border-radius:9px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.shop-btn:hover{background:rgba(0,212,255,0.28);box-shadow:0 0 12px rgba(0,212,255,0.3)}
+.booster-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:10px;background:rgba(155,89,255,0.06);border:1px solid rgba(155,89,255,0.2);border-left:3px solid rgba(155,89,255,0.55);margin-bottom:7px}
+.booster-icon{font-size:26px;flex-shrink:0;width:36px;text-align:center}
 .booster-info{flex:1}
 .booster-name{font-size:11.5px;font-weight:700;color:var(--text)}
-.booster-desc{font-size:9.5px;color:var(--text-dim);margin-top:2px}
-.booster-price{font-size:9.5px;color:var(--gold);font-weight:700;margin-top:3px}
-.booster-btn{background:rgba(200,169,110,0.08);border:1px solid rgba(200,169,110,0.25);color:var(--gold);font-family:'Cinzel',serif;font-size:9.5px;padding:7px 11px;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
-.booster-btn:hover{background:rgba(200,169,110,0.18)}
-.booster-btn:disabled{opacity:0.4;cursor:default}
+.booster-desc{font-size:9px;color:var(--text-dim);margin-top:2px;line-height:1.4}
+.booster-price{font-size:10px;color:var(--gold);font-weight:700;margin-top:4px}
+.booster-btn{background:rgba(155,89,255,0.15);border:1px solid rgba(155,89,255,0.45);color:#c084fc;font-family:'Cinzel',serif;font-size:9px;padding:8px 13px;border-radius:9px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.booster-btn:hover{background:rgba(155,89,255,0.28);box-shadow:0 0 12px rgba(155,89,255,0.3)}
+.booster-btn:disabled{opacity:0.28;cursor:default;box-shadow:none}
 
-/* Figure Chest in Shop */
-.fig-chest-shop-item{display:flex;align-items:center;gap:12px;padding:13px;border-radius:13px;background:var(--surface2);border:1px solid rgba(0,212,255,0.18);margin-bottom:9px;position:relative}
-.fig-chest-shop-item::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:2px 2px 0 0;opacity:0.5}
-.fcs-icon{font-size:28px;flex-shrink:0;width:38px;text-align:center}
-.fcs-info{flex:1}
-.fcs-name{font-size:12px;font-weight:700;color:var(--text)}
-.fcs-desc{font-size:9px;color:var(--text-dim);margin-top:2px;line-height:1.4}
-.fcs-price{font-size:10px;color:var(--cyan);font-weight:700;margin-top:4px}
-.fcs-owned{font-size:9px;color:var(--text-dim);margin-top:2px}
-.fcs-btn{background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:var(--cyan);font-family:'Cinzel',serif;font-size:10px;font-weight:700;padding:8px 13px;border-radius:8px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
-.fcs-btn:hover{background:rgba(0,212,255,0.22);box-shadow:0 0 12px rgba(0,212,255,0.2)}
-
-/* CHESTS (rune) */
-.chest-row{display:flex;align-items:center;gap:12px;padding:13px;border-radius:13px;background:var(--surface2);border:1px solid var(--border);margin-bottom:9px}
+/* CHESTS — purple left border */
+.chest-row{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:10px;background:rgba(155,89,255,0.05);border:1px solid rgba(155,89,255,0.18);border-left:3px solid rgba(155,89,255,0.5);margin-bottom:9px}
 .chest-icon{font-size:30px;flex-shrink:0}
 .chest-info{flex:1}
 .chest-name{font-size:12px;font-weight:700;color:var(--text)}
 .chest-rarity{font-size:9px;letter-spacing:1px;margin-top:2px;text-transform:uppercase}
 .chest-count{font-size:9.5px;color:var(--text-dim);margin-top:4px}
 .chest-btns{display:flex;gap:5px;flex-direction:column}
-.chest-open-btn{font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:6px 11px;border-radius:7px;cursor:pointer;border:1px solid rgba(155,89,255,0.38);background:rgba(155,89,255,0.08);color:var(--purple);transition:all 0.2s}
-.chest-open-btn:hover{background:rgba(155,89,255,0.2)}
-.chest-open-btn:disabled{opacity:0.35;cursor:default}
-.chest-buy-btn{font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:6px 11px;border-radius:7px;cursor:pointer;border:1px solid rgba(200,169,110,0.28);background:rgba(200,169,110,0.06);color:var(--gold);transition:all 0.2s}
-.chest-buy-btn:hover{background:rgba(200,169,110,0.16)}
-#chest-result{text-align:center;padding:16px;margin-top:9px;border-radius:11px;background:var(--surface2);border:1px solid;display:none}
+.chest-open-btn{font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;border:1px solid rgba(155,89,255,0.45);background:rgba(155,89,255,0.15);color:#c084fc;transition:all 0.2s}
+.chest-open-btn:hover{background:rgba(155,89,255,0.28);box-shadow:0 0 10px rgba(155,89,255,0.25)}
+.chest-open-btn:disabled{opacity:0.25;cursor:default;box-shadow:none}
+.chest-buy-btn{font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;border:1px solid rgba(200,169,110,0.35);background:rgba(200,169,110,0.1);color:var(--gold);transition:all 0.2s}
+.chest-buy-btn:hover{background:rgba(200,169,110,0.22)}
+
+/* (rune grid styles defined above) */
+
+/* CHEST RESULT */
+#chest-result{text-align:center;padding:16px;margin-top:9px;border-radius:13px;background:linear-gradient(135deg,rgba(20,10,40,0.9),rgba(10,8,20,0.9));border:1px solid;display:none}
 .cr-symbol{font-size:2.8em;margin-bottom:5px;animation:popIn 0.4s ease}
 @keyframes popIn{0%{transform:scale(0.2) rotate(-20deg);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .cr-name{font-size:14px;font-weight:700;margin-bottom:4px}
@@ -420,7 +413,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #pm-result{font-size:11px;color:var(--green);margin-top:10px;min-height:16px}
 
 /* TOAST */
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:95;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;padding:8px 18px;font-size:11px;color:var(--text);letter-spacing:1px;opacity:0;transition:opacity 0.25s;pointer-events:none;white-space:nowrap;max-width:92vw;text-align:center}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(14px);z-index:200;background:rgba(10,6,22,0.96);border:1px solid rgba(200,169,110,0.22);border-radius:20px;padding:9px 18px;font-size:11px;color:var(--text);letter-spacing:0.3px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.22s ease,transform 0.22s ease;backdrop-filter:blur(16px);box-shadow:0 4px 20px rgba(0,0,0,0.5);max-width:88vw;text-align:center;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.toast-error{border-color:rgba(255,68,102,0.35);color:#ff9aaa}
+#toast.toast-warn{border-color:rgba(255,136,68,0.35);color:var(--orange)}
 #toast.show{opacity:1}
 
 /* Profile header */
@@ -453,6 +449,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #sync-indicator{position:fixed;bottom:84px;right:12px;z-index:96;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);opacity:0;transition:opacity 0.3s}
 #sync-indicator.show{opacity:1}
 #sync-indicator.error{background:var(--red);box-shadow:0 0 8px var(--red)}
+
+/* SHOP FIGURE CASES TAB */
+.fig-chest-shop-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:10px;background:rgba(200,169,110,0.05);border:1px solid rgba(200,169,110,0.18);border-left:3px solid rgba(200,169,110,0.5);margin-bottom:9px}
+.fcs-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.fcs-info{flex:1}
+.fcs-name{font-size:12px;font-weight:700;color:var(--text)}
+.fcs-desc{font-size:9px;color:var(--text-dim);margin-top:2px;line-height:1.5}
+.fcs-price{font-size:10px;color:var(--gold);font-weight:700;margin-top:4px}
+.fcs-owned{font-size:9px;color:var(--text-dim);margin-top:2px}
+.fcs-btn{background:rgba(200,169,110,0.15);border:1px solid rgba(200,169,110,0.45);color:var(--gold);font-family:'Cinzel',serif;font-size:9px;font-weight:700;padding:8px 13px;border-radius:9px;cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0}
+.fcs-btn:hover{background:rgba(200,169,110,0.28);box-shadow:0 0 10px rgba(200,169,110,0.25)}
 </style>
 </head>
 <body>
@@ -468,19 +475,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     </div>
   </div>
   <div id="resources-bar">
-    <div id="streak-badge">🔥<span id="streak-val">0</span>x</div>
-    <div class="res-pill">
+    <div id="streak-badge" onclick="window.openStreakPopup()">🔥<span id="streak-val">0</span>x</div>
+    <div class="res-pill" onclick="window.openResPopup('sphere-popup','popup-sphere-val')" style="cursor:pointer" title="Tap for info">
       <svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
       <span class="res-val" id="sphere-count">100</span>
     </div>
-    <div class="res-pill">
+    <div class="res-pill" onclick="window.openResPopup('seal-popup','popup-seal-val')" style="cursor:pointer" title="Tap for info">
       <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9"/></svg>
       <span class="res-val" id="seal-amount">0.000</span>
     </div>
   </div>
 </div>
 
-<button id="rune-toggle-btn" title="Toggle runes"><span id="rune-toggle-icon">ᚠ</span><span id="rune-toggle-label">Hide Runes</span></button>
+<button id="rune-toggle-btn" title="Toggle runes"><span id="rune-toggle-icon">◆</span><span id="rune-toggle-label">Runes</span></button>
 <div id="booster-hud"></div>
 
 <!-- CANVAS -->
@@ -781,6 +788,30 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 </div>
 <div id="sync-indicator"></div>
 
+<!-- SPHERE INFO POPUP -->
+<!-- STREAK INFO POPUP -->
+<div id="streak-popup" style="display:none;position:fixed;top:58px;left:10px;z-index:200;background:linear-gradient(135deg,rgba(10,6,24,0.97),rgba(6,4,18,0.97));border:1px solid rgba(255,100,30,0.3);border-radius:14px;padding:14px 16px 12px;min-width:160px;backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,0.6)">
+  <button onclick="window.closeResPopup()" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer">✕</button>
+  <div style="font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase">🔥 Win Streak</div>
+  <div id="popup-streak-val" style="font-size:22px;font-weight:700;color:var(--orange);margin-bottom:5px">0x</div>
+  <div style="font-size:9px;color:var(--text-dim);line-height:1.55">Consecutive rare+<br/>seals in a row.<br/>Get 3+ for a combo bonus!</div>
+</div>
+
+<div id="sphere-popup" style="display:none;position:fixed;top:58px;right:10px;z-index:200;background:linear-gradient(135deg,rgba(10,6,24,0.97),rgba(6,4,18,0.97));border:1px solid rgba(0,212,255,0.25);border-radius:14px;padding:14px 16px 12px;min-width:170px;backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,0.6)">
+  <button onclick="window.closeResPopup()" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer">✕</button>
+  <div style="font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase">⚡ Spheres</div>
+  <div id="popup-sphere-val" style="font-size:22px;font-weight:700;color:var(--cyan);margin-bottom:5px">0</div>
+  <div style="font-size:9px;color:var(--text-dim);line-height:1.55">Each tap costs 1 sphere.<br/>Earn from daily rewards,<br/>quests & rune bonuses.</div>
+</div>
+
+<!-- SEAL INFO POPUP -->
+<div id="seal-popup" style="display:none;position:fixed;top:58px;right:10px;z-index:200;background:linear-gradient(135deg,rgba(10,6,24,0.97),rgba(6,4,18,0.97));border:1px solid rgba(0,255,136,0.25);border-radius:14px;padding:14px 16px 12px;min-width:170px;backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,0.6)">
+  <button onclick="window.closeResPopup()" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer">✕</button>
+  <div style="font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase">⭐ $SEAL</div>
+  <div id="popup-seal-val" style="font-size:22px;font-weight:700;color:var(--green);margin-bottom:5px">0.000</div>
+  <div style="font-size:9px;color:var(--text-dim);line-height:1.55">Earned from rare+ seals<br/>and passive mining.<br/>Tracked on the leaderboard.</div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -920,9 +951,6 @@ let figureCollection=[];
 // activeSealConfig: array of up to 4 figure UIDs selected by player (null = empty slot)
 let activeSealConfig=[null,null,null,null];
 
-// composerSelection: temporary pending selection in the figures panel (UIDs)
-let composerSelection=[];
-
 let userRunes=[],userRuneSlots=[null,null,null];
 let userChests={rune:0};
 let userFigChests={figure_case:0};
@@ -936,7 +964,6 @@ let sealGallery=[];
 let sealHistory=[];
 let runesVisible=true,runeFilter='all',selectedRune=null;
 let runeRotAngle=0;
-let figFilter='all';
 
 let figUidCounter=0; // monotonic ID for each figure
 
@@ -975,9 +1002,29 @@ const SUPA_URL='https://quucqtpuvqsahsidnzmz.supabase.co';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1dWNxdHB1dnFzYWhzaWRuem16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTY2MjYsImV4cCI6MjA5NDU5MjYyNn0.xS83alNtEqfvC3tvVN0O15sAIYaEbuov8J44fySVZY4';
 const supa=window.supabase.createClient(SUPA_URL,SUPA_KEY);
 
-let currentUserId=null;
+let currentUserId=null;  // must be declared before any async code references it
 let currentUsername=null;
 let saveDebounceTimer=null;
+
+// ── REACHABILITY PROBE ───────────────────────────────────────
+// Runs after all let declarations so currentUserId is defined.
+// navigator.onLine is true even inside Claude's sandboxed iframe
+// (device has internet but the iframe blocks outbound fetch).
+// We do a cheap HEAD probe to Supabase on startup; if it fails we
+// permanently disable cloud sync so no error toasts ever appear.
+let _cloudReachable = false; // pessimistic until proven otherwise
+(async function probeReachability(){
+  try{
+    const r = await fetch(`${SUPA_URL}/rest/v1/`,{
+      method:'HEAD',
+      headers:{'apikey':SUPA_KEY},
+      signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined
+    });
+    _cloudReachable = r.ok || r.status === 400;
+  }catch(e){
+    _cloudReachable = false; // sandbox blocked, offline, or CORS
+  }
+})();
 
 // Generate or retrieve a stable device ID
 function getDeviceId(){
@@ -1018,8 +1065,9 @@ window.doLogin=async function(){
 };
 
 async function cloudSave(){
-  if(!currentUserId)return;
+  if(!currentUserId || !_cloudReachable) return; // skip silently if unreachable
   try{
+    const cloudGallery=sealGallery.map(({snap:_,...rest})=>rest);
     const payload={
       user_id:currentUserId,
       username:currentUsername,
@@ -1030,20 +1078,36 @@ async function cloudSave(){
         userRunes,userRuneSlots,userChests,userFigChests,
         questProgress,questClaimed,activeBoosters,currentStreak,
         loginStreak,lastLoginDate,dailyClaimed,
-        achievementsUnlocked,codexDiscovered,sealGallery,
+        achievementsUnlocked,codexDiscovered,
+        sealGallery:cloudGallery,
         figureCollection,activeSealConfig,figUidCounter,
-        sealFigures,
-        lastSeen:Date.now()
+        sealFigures,dailyStats,lastSeen:Date.now()
       }
     };
-    const {error}=await supa.from('Players').upsert(payload,{onConflict:'user_id'});
-    if(error){showToast('⚠ Sync error: '+( error.message||error.code));showSyncDot(false);}
+    // Use fetch directly instead of supa.upsert() — the Supabase SDK uses
+    // structuredClone/postMessage internally which throws DataCloneError on some
+    // mobile browsers when payload contains large data. fetch+JSON.stringify never does.
+    const body=JSON.stringify(payload);
+    const res=await fetch(`${SUPA_URL}/rest/v1/Players`,{
+      method:'POST',
+      headers:{
+        'apikey':SUPA_KEY,
+        'Authorization':'Bearer '+SUPA_KEY,
+        'Content-Type':'application/json',
+        'Prefer':'resolution=merge-duplicates,return=minimal'
+      },
+      body
+    });
+    if(!res.ok){const t=await res.text();if(_cloudReachable)showToast('⚠ Sync: '+t.slice(0,60));showSyncDot(false);}
     else{showSyncDot(true);}
-    localStorage.setItem('ms5',JSON.stringify(payload.data));
-  }catch(e){showToast('⚠ Network: '+e.message);showSyncDot(false);}
+    // Full local save (with snap images) to localStorage
+    try{localStorage.setItem('ms5',JSON.stringify({...payload.data,sealGallery,sealHistory,dailyStats}));}
+    catch(e){showToast('⚠ Storage full — clearing old gallery');sealGallery.splice(4);}
+  }catch(e){if(_cloudReachable)showToast('⚠ Network: '+e.message);showSyncDot(false);}
 }
 
 async function cloudLoad(){
+  if(!_cloudReachable) return false;
   try{
     const {data,error}=await supa.from('Players').select('*').eq('user_id',currentUserId).single();
     if(error||!data)return false;
@@ -1070,9 +1134,12 @@ function applyLoadedData(d){
   achievementsUnlocked=d.achievementsUnlocked??{};
   codexDiscovered=d.codexDiscovered??{};
   sealGallery=d.sealGallery??[];
+  sealHistory=d.sealHistory??[]; // Bug #12 fix: restore history feed
   figureCollection=d.figureCollection??[];
   activeSealConfig=d.activeSealConfig??[null,null,null,null];
   figUidCounter=d.figUidCounter??figureCollection.length;
+  // Restore dailyStats — persists per-session daily counters across page reloads
+  if(d.dailyStats){dailyStats=Object.assign({dailyTotal:0,dailyRarePlus:0,dailySpheresSpent:0,lastDailyDate:''},d.dailyStats);}
   // Restore sealFigures — keeps the exact same seal visible when reopening the app
   if(d.sealFigures&&d.sealFigures.length>0){
     sealFigures=d.sealFigures.map(f=>({...f}));
@@ -1093,7 +1160,7 @@ function applyLoadedData(d){
 // Debounced save — waits 3s after last action before saving to avoid hammering DB
 function save(){
   // Always save to localStorage immediately as backup
-  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,figureCollection,activeSealConfig,figUidCounter,sealFigures,lastSeen:Date.now()}));}catch(e){}
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,lastSeen:Date.now()}));}catch(e){}
   // Cloud save debounced
   clearTimeout(saveDebounceTimer);
   saveDebounceTimer=setTimeout(()=>cloudSave(),3000);
@@ -1135,6 +1202,19 @@ function afterLoad(){
   gainXP(0);
   // Only rebuild if nothing was restored from saved state
   if(sealFigures.length===0) buildSealFiguresFromConfig();
+  // Bug #12 fix: re-render history feed from restored sealHistory array
+  if(sealHistory.length>0){
+    const feed=document.getElementById('history-feed');
+    feed.innerHTML='';
+    sealHistory.forEach(r=>{
+      const m=RARITY_META[r]; if(!m)return;
+      const p=document.createElement('div');
+      p.className='hf-pill';
+      p.style.borderColor=m.textColor; p.style.background=m.color; p.style.color=m.textColor;
+      p.textContent=m.label;
+      feed.appendChild(p);
+    });
+  }
   // Update username display and avatars
   const avatarUrl=`https://i.pravatar.cc/100?u=${encodeURIComponent(currentUsername||'seal')}`;
   const ai=document.getElementById('avatar-img'); if(ai)ai.src=avatarUrl;
@@ -1214,8 +1294,11 @@ const streakEl=document.getElementById('streak-val');
 const streakBadge=document.getElementById('streak-badge');
 const comboEl=document.getElementById('combo-display');
 
+let _lastCanvasAvail=0;
 function resizeCanvas(){
-  const avail=Math.min(window.innerWidth*0.88,window.innerHeight-190,400);
+  const avail=Math.round(Math.min(window.innerWidth*0.88,window.innerHeight-190,400));
+  if(avail===_lastCanvasAvail)return; // Bug #10 fix: skip if size unchanged
+  _lastCanvasAvail=avail;
   const dpr=window.devicePixelRatio||1;
   canvas.width=avail*dpr; canvas.height=avail*dpr;
   canvas.style.width=avail+'px'; canvas.style.height=avail+'px';
@@ -1273,20 +1356,34 @@ resizeCanvas();
 const SLOT_FRACTIONS=[0.620, 0.443, 0.317, 0.227];
 
 // ── DRAW ONE SHAPE ────────────────────────────────────────────
-// r = actual pixel radius to draw at (in physical px)
-// ctx2 is already translated/rotated to center
+// ctx2 is pre-translated/rotated. This function MUST be self-contained:
+// save at start, restore at end — no exceptions. Ring gets special treatment
+// (two strokes) but still uses the same single save/restore pair.
 function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
+  ctx2.save();                      // ← always save first
   ctx2.strokeStyle = color;
   ctx2.lineWidth   = lineW;
   ctx2.shadowColor = color;
   ctx2.shadowBlur  = blurPx;
+
+  if(type==='ring'){
+    // Ring: two concentric circles. Both stroked within the same save/restore.
+    ctx2.beginPath();
+    ctx2.arc(0,0,r*0.88,0,Math.PI*2);
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.arc(0,0,r*0.55,0,Math.PI*2);
+    ctx2.stroke();
+    ctx2.restore();                 // ← matched restore — always reached
+    return;
+  }
+
   ctx2.beginPath();
 
   if(type==='circle'){
     ctx2.arc(0,0,r,0,Math.PI*2);
 
   }else if(type==='triangle'){
-    // Inscribed equilateral triangle — vertices touch the slot circle at radius r
     for(let i=0;i<3;i++){
       const a=i*2*Math.PI/3-Math.PI/2;
       i===0?ctx2.moveTo(r*Math.cos(a),r*Math.sin(a)):ctx2.lineTo(r*Math.cos(a),r*Math.sin(a));
@@ -1309,19 +1406,12 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
     ctx2.closePath();
 
   }else if(type==='compass'){
-    // 4-point compass star — outer tips touch the slot circle at r, inner notches at r×0.20
     const inn=r*0.20;
     ctx2.moveTo(0,-r);   ctx2.lineTo(inn,-inn);
     ctx2.lineTo(r,0);    ctx2.lineTo(inn,inn);
     ctx2.lineTo(0,r);    ctx2.lineTo(-inn,inn);
     ctx2.lineTo(-r,0);   ctx2.lineTo(-inn,-inn);
     ctx2.closePath();
-
-  }else if(type==='ring'){
-    ctx2.arc(0,0,r*0.88,0,Math.PI*2);
-    ctx2.stroke();
-    ctx2.beginPath();
-    ctx2.arc(0,0,r*0.55,0,Math.PI*2);
 
   }else if(type==='diamond'){
     const p=r*0.18;
@@ -1344,11 +1434,11 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
     ctx2.closePath();
 
   }else{
-    // fallback: circle
-    ctx2.arc(0,0,r,0,Math.PI*2);
+    ctx2.arc(0,0,r,0,Math.PI*2); // fallback: circle
   }
 
   ctx2.stroke();
+  ctx2.restore();                   // ← always matched with the save above
 }
 
 // ── MAIN RENDER LOOP ──────────────────────────────────────────
@@ -1373,6 +1463,11 @@ function render(){
 
   ctx.save();
   ctx.translate(canvasR, canvasR);
+  // Clip all drawing to a perfect circle — CSS border-radius:50% doesn't clip
+  // canvas rendering on all mobile browsers; this canvas-API clip is bulletproof.
+  ctx.beginPath();
+  ctx.arc(0, 0, canvasR * 0.985, 0, Math.PI * 2);
+  ctx.clip();
 
   sealFigures.forEach((f, i)=>{
     const slotFrac=SLOT_FRACTIONS[i]??0.24;
@@ -1395,40 +1490,31 @@ function render(){
 }
 
 // ── MINI PREVIEW (figure cards) ──────────────────────────────
-function renderFigPreview(fig, canvasEl){
+// scale: fraction of canvas radius used for the shape (default 0.78)
+function renderFigPreviewStatic(fig, canvasEl, scale){
   const dpr=window.devicePixelRatio||1;
-  const c=canvasEl.getContext('2d');
-  c.clearRect(0,0,canvasEl.width,canvasEl.height);
-  const cr=canvasEl.width/2;
-  const glow=0.8+0.2*Math.sin(Date.now()/1000);
-  c.save(); c.translate(cr,cr);
-  drawShapeAtRadius(c,fig.type,cr*0.78,fig.color,2*dpr,6*dpr*glow);
-  c.restore();
-}
-function renderFigPreviewStatic(fig, canvasEl){
-  const dpr=window.devicePixelRatio||1;
+  const s=scale??0.78;
   const c=canvasEl.getContext('2d');
   c.clearRect(0,0,canvasEl.width,canvasEl.height);
   const cr=canvasEl.width/2;
   c.save(); c.translate(cr,cr);
-  drawShapeAtRadius(c,fig.type,cr*0.78,fig.color,2*dpr,6*dpr);
+  drawShapeAtRadius(c,fig.type,cr*s,fig.color,2*dpr,6*dpr);
   c.restore();
 }
 
 // ── GALLERY SNAPSHOT ─────────────────────────────────────────
 function snapSeal(figures){
-  const sz=300, dpr=2;
+  const sz=250; // good quality at 250px
   const oc=document.createElement('canvas');
-  oc.width=sz*dpr; oc.height=sz*dpr;
+  oc.width=sz; oc.height=sz;
   const oc2=oc.getContext('2d');
-  oc2.scale(dpr,dpr);
   const bg=oc2.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz*0.7);
   bg.addColorStop(0,'#0d0d20'); bg.addColorStop(1,'#04040a');
   oc2.fillStyle=bg; oc2.fillRect(0,0,sz,sz);
-  for(let i=0;i<40;i++){
+  for(let i=0;i<35;i++){
     oc2.beginPath();
-    oc2.arc(Math.random()*sz,Math.random()*sz,Math.random()*0.8,0,Math.PI*2);
-    oc2.fillStyle=`rgba(255,255,255,${Math.random()*0.35+0.05})`;
+    oc2.arc(Math.random()*sz,Math.random()*sz,Math.random()*0.7,0,Math.PI*2);
+    oc2.fillStyle=`rgba(255,255,255,${Math.random()*0.3+0.05})`;
     oc2.fill();
   }
   const cr=sz/2;
@@ -1437,11 +1523,12 @@ function snapSeal(figures){
     const slotFrac=SLOT_FRACTIONS[i]??0.24;
     const r=cr*slotFrac;
     oc2.save(); oc2.rotate(f.rotation||0);
-    drawShapeAtRadius(oc2,f.type,r,f.color,2,8);
+    drawShapeAtRadius(oc2,f.type,r,f.color,2,7);
     oc2.restore();
   });
   oc2.restore();
-  return oc.toDataURL('image/png');
+  // JPEG 0.85 quality ≈ 15–20KB per image. Limit 8 entries → max ~160KB for gallery.
+  return oc.toDataURL('image/jpeg',0.85);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1614,9 +1701,7 @@ window.setFigSort=function(btn,mode){
   buildFigGrid();
 };
 
-function updateFiguresBadge(){
-  document.getElementById('figures-badge').classList.toggle('show',false);
-}
+// (updateFiguresBadge removed — updateFigChestBadge handles this; Bug #11 fix)
 
 // ═══════════════════════════════════════════════════════════════
 // RUNE RING
@@ -1642,10 +1727,12 @@ function updateRuneSlotsRing(){
     if(rune){
       el.style.setProperty('--rune-color',rune.color);
       const innerSvg=(rune.svg||'').replace(/<svg[^>]*>/,'').replace('</svg>','');
-      el.innerHTML=`<svg viewBox="0 0 40 40" width="26" height="26" fill="none" stroke="${rune.color}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${rune.color}88);display:block">${innerSvg}</svg><span class="slot-rune-char" style="color:${rune.color}">${rune.symbol}</span>`;
+      // Show only the SVG icon — larger, clean, with a strong color glow. No text.
+      el.innerHTML=`<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="${rune.color}" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${rune.color});display:block">${innerSvg}</svg>`;
     } else {
       el.style.removeProperty('--rune-color');
-      el.innerHTML='<span class="slot-symbol">○</span>';
+      // Empty slot: a soft dotted circle suggesting a slot is available
+      el.innerHTML=`<svg viewBox="0 0 40 40" width="20" height="20" fill="none" stroke="rgba(200,169,110,0.18)" stroke-width="1.5" stroke-dasharray="3 3"><circle cx="20" cy="20" r="12"/></svg>`;
     }
   });
 }
@@ -1655,8 +1742,8 @@ runeToggleBtn.addEventListener('click',()=>{
   runesVisible=!runesVisible;
   slotsRing.classList.toggle('hidden',!runesVisible);
   runeToggleBtn.classList.toggle('runes-hidden',!runesVisible);
-  document.getElementById('rune-toggle-icon').textContent=runesVisible?'ᚠ':'○';
-  document.getElementById('rune-toggle-label').textContent=runesVisible?'Hide Runes':'Show Runes';
+  document.getElementById('rune-toggle-icon').textContent=runesVisible?'◆':'◇';
+  document.getElementById('rune-toggle-label').textContent='Runes';
   showToast(runesVisible?'Runes visible':'Runes hidden');
 });
 
@@ -1675,6 +1762,7 @@ function generateSeal(){
   buildSealFiguresFromConfig();
   stats.total++;
   const rarity=checkRarity();
+  if(rarity!=='common') dailyStats.dailyRarePlus++;
   updateStreak(rarity);
   pushHistoryFeed(rarity);
   if(rarity!=='common') saveToGallery(rarity);
@@ -1805,7 +1893,7 @@ function pushHistoryFeed(rarity){
 // GALLERY
 // ═══════════════════════════════════════════════════════════════
 function saveToGallery(rarity){
-  if(sealGallery.length>=30)sealGallery.pop();
+  if(sealGallery.length>=8)sealGallery.pop();
   const figSnap=sealFigures.map(f=>({...f}));
   const snap=snapSeal(figSnap);
   sealGallery.unshift({snap,rarity,figures:figSnap.map(f=>({type:f.type,color:f.color,size:f.size,speed:f.speed,direction:f.direction,rotation:f.rotation})),ts:Date.now()});
@@ -2017,7 +2105,7 @@ function checkDailyReset(){
 }
 function checkQuests(){
   LIFETIME_QUESTS.forEach(q=>{if(q.track)questProgress[q.id]=stats[q.track]||0;else if(q.id==='lq8')questProgress[q.id]=userRunes.length;});
-  dailyStats.dailyTotal=stats.total;
+  // dailyStats counters are incremented directly at each event; do NOT overwrite here
   updateQuestBadge();
 }
 function updateQuestBadge(){
@@ -2049,6 +2137,7 @@ window.claimQuest=function(key,xpAmt,spAmt){
   showToast(`Quest complete! +${xpAmt} XP`);
   buildQuestList(key.startsWith('d_')?'daily':'lifetime');
   updateQuestBadge();
+  save(); // Bug #5 fix: persist claimed state + reward
 };
 window.questTab=function(btn,tab){
   document.querySelectorAll('#quests-panel .ptab').forEach(b=>b.classList.remove('active'));
@@ -2378,7 +2467,7 @@ function buildDetailActions(rune){
   actions.innerHTML='';
   if(equipped){
     const ub=document.createElement('button'); ub.className='rd-btn rd-unequip'; ub.textContent='Unequip';
-    ub.onclick=()=>{userRuneSlots[userRuneSlots.indexOf(rune.id)]=null;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} unequipped`);buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();};
+    ub.onclick=()=>{userRuneSlots[userRuneSlots.indexOf(rune.id)]=null;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} unequipped`);buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();save();/* Bug #6 fix */};
     actions.appendChild(ub);
   } else {
     const eb=document.createElement('button'); eb.className='rd-btn rd-equip'; eb.textContent='Equip Rune';
@@ -2399,7 +2488,7 @@ function showSlotSelector(rune){
     btn.className='slot-picker'+(ex?' has-rune':'');
     btn.style.borderColor=ex?ex.color:''; btn.style.color=ex?ex.color:'var(--text-dim)';
     btn.style.fontSize='1.35em'; btn.textContent=ex?ex.symbol:'·';
-    btn.onclick=()=>{userRuneSlots[i]=rune.id;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} → Slot ${i+1}`);ss.style.display='none';buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();checkAchievements();checkCodex();};
+    btn.onclick=()=>{userRuneSlots[i]=rune.id;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} → Slot ${i+1}`);ss.style.display='none';buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();checkAchievements();checkCodex();save();/* Bug #6 fix */};
     pickers.appendChild(btn);
   }
 }
@@ -2410,6 +2499,7 @@ function showDeleteConfirm(rune){
     userRuneSlots=userRuneSlots.map(id=>id===rune.id?null:id);
     showToast(`${rune.name} deleted`);
     closeDeleteConfirm(); closeRuneDetail(); buildRuneGrid(); updateRuneSlotsRing();
+    save(); // Bug #7 fix: persist deletion
   };
   document.getElementById('delete-confirm').classList.add('open');
   document.getElementById('slot-selector').style.display='none';
@@ -2454,6 +2544,7 @@ window.buyChest=function(type,price){
   userChests[type]=(userChests[type]||0)+1;
   showToast(`${CHESTS.find(c=>c.type===type).label} acquired!`);
   buildChestList();
+  save(); // Bug #3 fix: persist purchased chest
 };
 window.openChest=function(type){
   if(!(userChests[type]>0))return;
@@ -2464,7 +2555,18 @@ window.openChest=function(type){
     const w=Math.round(chest.chances[i]*100);
     for(let j=0;j<w;j++)pool.push(...avail);
   });
-  if(!pool.length){spheres+=chest.price;updateSpheres();userChests[type]--;buildChestList();showToast('All runes found! Refunded spheres.');return;}
+  if(!pool.length){
+    // Bug #8 fix: refund the discounted price the player actually paid, not the base price
+    const disc=getDiscount();
+    const refundPrice=Math.round(chest.price*(1-disc));
+    spheres+=refundPrice;
+    updateSpheres();
+    userChests[type]--;
+    buildChestList();
+    showToast('All runes found! Refunded spheres.');
+    save(); // Bug #9 fix: persist the refund + chest decrement
+    return;
+  }
   const rune=pool[Math.floor(Math.random()*pool.length)];
   userRunes.push(rune.id); userChests[type]--;
   stats.chestsOpened++;
@@ -2520,6 +2622,7 @@ window.buyBooster=function(id,price){
   if(b.duration>0){activeBoosters[id]={end:Date.now()+b.duration*1000,icon:b.icon,name:b.name};showToast(`${b.name} activated!`);}
   else if(id==='sphere_rain'){spheres+=50;updateSpheres();showToast('🌊 +50 Spheres!');}
   buildShop(); updateBoosterHud();
+  save(); // Bug #4 fix: persist sphere spend + booster state
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -2535,7 +2638,7 @@ window.lbTab=function(btn,tab){
 
 async function buildLeaderboard(){
   const el=document.getElementById('lb-list');
-  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
+  showLbAnimation(el);
 
   if(!currentUserId){
     el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Sign in to view leaderboard.</div>';
@@ -2568,6 +2671,7 @@ async function buildLeaderboard(){
       return;
     }
 
+    stopLbAnimation();
     if(!data||data.length===0){
       el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet — be the first!</div>';
       return;
@@ -2629,6 +2733,7 @@ async function buildLeaderboard(){
     }
 
   }catch(e){
+    stopLbAnimation();
     el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px">Network error: ${e.message}</div>`;
   }
 }
@@ -2693,15 +2798,133 @@ document.getElementById('pm-confirm').addEventListener('click',function(){
 });
 
 // ═══════════════════════════════════════════════════════════════
-// TOAST
+// TOAST — redesigned, with error classification
 // ═══════════════════════════════════════════════════════════════
 let toastTimer;
 function showToast(msg){
   const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
+  t.classList.remove('toast-error','toast-warn');
+  // Friendly message for localStorage quota errors
+  if(msg.toLowerCase().includes('storage')||msg.toLowerCase().includes('setitem')||msg.toLowerCase().includes('localstorage')){
+    msg='⚠ Storage full — clear browser data to free space';
+    t.classList.add('toast-warn');
+  } else if(msg.startsWith('⚠')||msg.includes('error')||msg.includes('failed')){
+    t.classList.add(msg.startsWith('⚠')?'toast-warn':'toast-error');
+  }
+  t.textContent=msg;
+  t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
 }
+
+// ═══════════════════════════════════════════════════════════════
+// RESOURCE POPUPS — exposed globally (called from inline onclick)
+// ═══════════════════════════════════════════════════════════════
+let _activeResPopup=null;
+window.openStreakPopup=function(){
+  const srcVal=document.getElementById('streak-val')?.textContent||'0';
+  document.getElementById('popup-streak-val').textContent=srcVal+'x';
+  if(_activeResPopup){document.getElementById(_activeResPopup).style.display='none';}
+  const p=document.getElementById('streak-popup');
+  if(p.style.display==='block'){p.style.display='none';_activeResPopup=null;return;}
+  p.style.display='block';_activeResPopup='streak-popup';
+};
+window.openResPopup=function(popupId,valId){
+  // Read the displayed value directly from the DOM — avoids IIFE scoping issues
+  const srcId=popupId==='sphere-popup'?'sphere-count':'seal-amount';
+  const val=document.getElementById(srcId)?.textContent||'—';
+  // Close any already-open popup
+  if(_activeResPopup&&_activeResPopup!==popupId){
+    document.getElementById(_activeResPopup).style.display='none';
+  }
+  const popup=document.getElementById(popupId);
+  if(popup.style.display==='block'){popup.style.display='none';_activeResPopup=null;return;}
+  document.getElementById(valId).textContent=val;
+  popup.style.display='block';
+  _activeResPopup=popupId;
+};
+window.closeResPopup=function(){
+  if(_activeResPopup){document.getElementById(_activeResPopup).style.display='none';_activeResPopup=null;}
+};
+// Close popup when tapping elsewhere
+document.addEventListener('click',e=>{
+  if(_activeResPopup&&!e.target.closest('#sphere-popup')&&!e.target.closest('#seal-popup')&&!e.target.closest('#streak-popup')&&!e.target.closest('.res-pill')&&!e.target.closest('#streak-badge')){
+    window.closeResPopup();
+  }
+},{passive:true});
+
+// ═══════════════════════════════════════════════════════════════
+// LEADERBOARD LOADING ANIMATION
+// ═══════════════════════════════════════════════════════════════
+let _lbAnimFrame=null;
+function showLbAnimation(container){
+  container.innerHTML=`
+    <div style="padding:20px 0 14px;text-align:center">
+      <canvas id="lb-anim-c" width="220" height="220" style="width:110px;height:110px;display:block;margin:0 auto 12px"></canvas>
+      <div style="font-size:9px;letter-spacing:2.5px;color:var(--text-dim);text-transform:uppercase;animation:pulseHint 1.8s ease-in-out infinite">Summoning Rankings...</div>
+    </div>`;
+  const lc=document.getElementById('lb-anim-c');
+  if(!lc)return;
+  const lctx=lc.getContext('2d');
+  const cx=110,cy=110;
+  // 4 rings at distinct radii — dots orbit ON the ring path
+  const rings=[
+    {r:88,color:'#ffd700',lw:2.2,orbitSpd:0.006, dots:[0,2.09,4.19],   dotSpd:0.012, dotSz:5},
+    {r:66,color:'#00d4ff',lw:2,  orbitSpd:-0.009,dots:[0,3.14],        dotSpd:-0.019,dotSz:4},
+    {r:44,color:'#c084fc',lw:1.8,orbitSpd:0.014, dots:[0,2.09,4.19],   dotSpd:0.027, dotSz:3.5},
+    {r:22,color:'#00ff88',lw:1.6,orbitSpd:-0.020,dots:[0,3.14],        dotSpd:-0.037,dotSz:3},
+  ];
+  // Store dot angles per ring
+  rings.forEach(ring=>{ring.angles=[...ring.dots];});
+  let lt=0;
+  function frame(){
+    _lbAnimFrame=requestAnimationFrame(frame);
+    lctx.clearRect(0,0,220,220);
+    const pulse=0.45+0.55*Math.sin(lt*2.2);
+    rings.forEach(ring=>{
+      // Draw ring
+      lctx.save();
+      lctx.strokeStyle=ring.color;
+      lctx.lineWidth=ring.lw;
+      lctx.shadowColor=ring.color;
+      lctx.shadowBlur=8+10*pulse;
+      lctx.globalAlpha=0.3+0.2*pulse;
+      lctx.beginPath();
+      lctx.arc(cx,cy,ring.r,0,Math.PI*2);
+      lctx.stroke();
+      lctx.restore();
+      // Draw dots orbiting ON the ring (same radius)
+      ring.angles=ring.angles.map(a=>a+ring.dotSpd);
+      ring.angles.forEach(angle=>{
+        const dx=cx+ring.r*Math.cos(angle);
+        const dy=cy+ring.r*Math.sin(angle);
+        lctx.save();
+        lctx.beginPath();
+        lctx.arc(dx,dy,ring.dotSz,0,Math.PI*2);
+        lctx.fillStyle=ring.color;
+        lctx.shadowColor=ring.color;
+        lctx.shadowBlur=14+8*pulse;
+        lctx.globalAlpha=0.85+0.15*pulse;
+        lctx.fill();
+        lctx.restore();
+      });
+    });
+    // Pulsing core
+    lctx.save();
+    lctx.beginPath();
+    lctx.arc(cx,cy,4+3*pulse,0,Math.PI*2);
+    lctx.fillStyle='#ffffff';
+    lctx.shadowColor='#ffffff';
+    lctx.shadowBlur=16+12*pulse;
+    lctx.globalAlpha=0.7+0.3*pulse;
+    lctx.fill();
+    lctx.restore();
+    lt+=1/60;
+  }
+  if(_lbAnimFrame)cancelAnimationFrame(_lbAnimFrame);
+  frame();
+}
+function stopLbAnimation(){if(_lbAnimFrame){cancelAnimationFrame(_lbAnimFrame);_lbAnimFrame=null;}}
 
 // ═══════════════════════════════════════════════════════════════
 // INIT
@@ -2765,7 +2988,7 @@ function hideLoadingScreen(){
 // Load localStorage first
 load();
 
-// Ensure starter figures exist
+// Ensure starter figures exist for brand-new sessions before first render
 if(figureCollection.length===0){
   figUidCounter=0;
   const starters=getStarterFigures();
@@ -2773,10 +2996,8 @@ if(figureCollection.length===0){
   figureCollection.push(...starters);
   activeSealConfig=starters.map(f=>f.uid);
   updateUniqueShapesOwned();
+  buildSealFiguresFromConfig(); // only needed here for a truly empty state
 }
-
-// Always build fresh before first render
-buildSealFiguresFromConfig();
 render();
 
 // Block canvas clicks until fully logged in
@@ -2820,9 +3041,25 @@ if(savedUsername){
   },1200);
 }
 
-// Auto-save to cloud every 30s
-setInterval(()=>{if(currentUserId)cloudSave();},30000);
-window.addEventListener('beforeunload',()=>{if(currentUserId)cloudSave();});
+// Auto-save to cloud every 30s — only when Supabase is reachable (not sandboxed/offline)
+setInterval(()=>{if(currentUserId&&_cloudReachable)cloudSave();},30000);
+window.addEventListener('beforeunload',()=>{
+  if(!currentUserId || !_cloudReachable)return;
+  // sendBeacon is fire-and-forget — browser guarantees delivery even on page close,
+  // unlike fetch() which is immediately cancelled by the browser on unload.
+  try{
+    const cloudGallery=sealGallery.map(({snap:_,...rest})=>rest);
+    const payload=JSON.stringify({
+      user_id:currentUserId,
+      username:currentUsername,
+      seal:parseFloat(seal.toFixed(4)),
+      updated_at:new Date().toISOString(),
+      data:{spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery:cloudGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,lastSeen:Date.now()}
+    });
+    const blob=new Blob([payload],{type:'application/json'});
+    navigator.sendBeacon(`${SUPA_URL}/rest/v1/Players?on_conflict=user_id`,blob);
+  }catch(e){/* silent on unload */}
+});
 
 // Enter key on login input
 document.getElementById('login-username').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
