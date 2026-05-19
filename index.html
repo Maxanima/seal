@@ -2536,37 +2536,98 @@ window.lbTab=function(btn,tab){
 async function buildLeaderboard(){
   const el=document.getElementById('lb-list');
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
+
+  if(!currentUserId){
+    el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">Sign in to view leaderboard.</div>';
+    return;
+  }
+
   try{
-    const {data,error}=await supa.from('Players').select('username,seal,user_id,data').order('seal',{ascending:false}).limit(50);
-    if(error){el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px">${error.message||JSON.stringify(error)}</div>`;return;}
-    if(!data||data.length===0){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet!</div>';return;}
+    // Select all columns we need for every tab
+    const {data,error}=await supa
+      .from('Players')
+      .select('username,seal,user_id,data')
+      .order('seal',{ascending:false})
+      .limit(50);
+
+    if(error){
+      // Common cause: Row Level Security is blocking public reads.
+      // Fix in Supabase → Authentication → Policies → Players table:
+      // Add policy: "Enable read access for all users" → using: true
+      el.innerHTML=`
+        <div style="padding:16px;text-align:center">
+          <div style="color:var(--red);font-size:10px;margin-bottom:8px">⚠ Leaderboard unavailable</div>
+          <div style="color:var(--text-dim);font-size:9px;line-height:1.6">
+            Supabase Row Level Security is blocking public reads.<br/>
+            <strong style="color:var(--text-mid)">To fix:</strong> Go to Supabase → Table Editor → Players → RLS Policies → Add policy:<br/>
+            <span style="color:var(--gold);font-family:monospace">FOR SELECT USING (true)</span><br/>
+            This allows all users to read the leaderboard.
+          </div>
+          <div style="color:var(--text-dim);font-size:8px;margin-top:8px;opacity:0.6">${error.message||JSON.stringify(error)}</div>
+        </div>`;
+      return;
+    }
+
+    if(!data||data.length===0){
+      el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet — be the first!</div>';
+      return;
+    }
+
+    // Sort by the active tab's metric
     const sorted=[...data].sort((a,b)=>{
-      if(currentLbTab==='lb-seal') return parseFloat(b.seal||0)-parseFloat(a.seal||0);
-      if(currentLbTab==='lb-figs') return (b.data?.figureCollection?.length||0)-(a.data?.figureCollection?.length||0);
+      if(currentLbTab==='lb-seal')  return parseFloat(b.seal||0)-parseFloat(a.seal||0);
+      if(currentLbTab==='lb-figs')  return (b.data?.figureCollection?.length||0)-(a.data?.figureCollection?.length||0);
       if(currentLbTab==='lb-total') return (b.data?.stats?.total||0)-(a.data?.stats?.total||0);
       return 0;
     });
+
     const medals=['🥇','🥈','🥉'];
     el.innerHTML='';
+    let myRank=-1;
+
     sorted.slice(0,20).forEach((e,i)=>{
       const isMe=e.user_id===currentUserId;
-      const dispVal=currentLbTab==='lb-seal'
-        ? parseFloat(e.seal||0).toFixed(3)+' $SEAL'
-        : currentLbTab==='lb-figs'
-          ? (e.data?.figureCollection?.length||0)+' figures'
-          : (e.data?.stats?.total||0)+' seals';
+      if(isMe) myRank=i+1;
+
+      let val='—';
+      if(currentLbTab==='lb-seal')       val=parseFloat(e.seal||0).toFixed(4)+' $SEAL';
+      else if(currentLbTab==='lb-figs')  val=(e.data?.figureCollection?.length||0)+' figures';
+      else if(currentLbTab==='lb-total') val=(e.data?.stats?.total||0)+' seals';
+
+      const rankLabel=medals[i]||(i+1);
       const row=document.createElement('div');
       row.className='lb-row'+(isMe?' is-me':'');
-      row.innerHTML=`<div class="lb-rank${i<3?' gold-rank':''}">${medals[i]||i+1}</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(e.username)}" alt="${e.username}"/></div><div class="lb-name">${e.username}${isMe?' (You)':''}</div><div class="lb-score">${dispVal}</div>`;
+      row.innerHTML=`
+        <div class="lb-rank${i<3?' gold-rank':''}">${rankLabel}</div>
+        <div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(e.username||'anon')}" alt="" loading="lazy"/></div>
+        <div class="lb-name">${e.username||'Unknown'}${isMe?' <span style="color:var(--gold);font-size:8px">(You)</span>':''}</div>
+        <div class="lb-score">${val}</div>`;
       el.appendChild(row);
     });
-    if(!sorted.find(e=>e.user_id===currentUserId)){
-      const dispVal=currentLbTab==='lb-seal'?parseFloat(seal||0).toFixed(3)+' $SEAL':currentLbTab==='lb-figs'?figureCollection.length+' figures':stats.total+' seals';
+
+    // If current user is outside top 20, append their row at the bottom with separator
+    if(myRank===-1){
+      let myVal='—';
+      if(currentLbTab==='lb-seal')       myVal=parseFloat(seal||0).toFixed(4)+' $SEAL';
+      else if(currentLbTab==='lb-figs')  myVal=figureCollection.length+' figures';
+      else if(currentLbTab==='lb-total') myVal=stats.total+' seals';
+
+      const myPos=sorted.findIndex(e=>e.user_id===currentUserId);
+      const sep=document.createElement('div');
+      sep.style.cssText='text-align:center;padding:6px;color:var(--text-dim);font-size:8px;letter-spacing:1px';
+      sep.textContent='• • •';
+      el.appendChild(sep);
+
       const row=document.createElement('div');
       row.className='lb-row is-me';
-      row.innerHTML=`<div class="lb-rank">—</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(currentUsername)}" alt="${currentUsername}"/></div><div class="lb-name">${currentUsername} (You)</div><div class="lb-score">${dispVal}</div>`;
+      row.innerHTML=`
+        <div class="lb-rank">${myPos>=0?myPos+1:'?'}</div>
+        <div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(currentUsername)}" alt="" loading="lazy"/></div>
+        <div class="lb-name">${currentUsername} <span style="color:var(--gold);font-size:8px">(You)</span></div>
+        <div class="lb-score">${myVal}</div>`;
       el.appendChild(row);
     }
+
   }catch(e){
     el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px">Network error: ${e.message}</div>`;
   }
