@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
-<title>Magical Seal</title>
+<title>Magical Seal v23</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet"/>
@@ -354,21 +354,21 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .cr-bonus{font-size:11px;color:var(--text-dim)}
 
 /* SEAL GALLERY */
-.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.gallery-card{background:var(--surface2);border:1px solid var(--border);border-radius:13px;overflow:hidden;position:relative;cursor:pointer;transition:all 0.25s}
-.gallery-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.4)}
-.gallery-card img{width:100%;display:block;background:#04040a;border-radius:13px 13px 0 0}
-.gallery-card-info{padding:7px 9px 9px}
-.gc-rarity{font-size:8px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
-.gc-date{font-size:7.5px;color:var(--text-dim);margin-top:2px}
-.gc-figures{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:flex-start}
-.gc-fig{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:3px 4px}
-.gc-fig-shape-wrap{position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.gc-fig-shape-wrap svg{position:absolute;inset:0;width:100%;height:100%}
-.gc-fig-size{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:7px;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(0,0,0,1),0 0 8px rgba(0,0,0,1);pointer-events:none;letter-spacing:-0.5px;line-height:1;z-index:2;white-space:nowrap}
-.gc-fig-dir{font-size:7px;color:var(--text-dim);line-height:1;white-space:nowrap}
-.gc-speed-bar{height:2px;border-radius:1px;margin-top:5px;background:rgba(255,255,255,0.06);overflow:hidden}
-.gc-speed-fill{height:100%;border-radius:1px}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.gallery-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.2s}
+.gallery-card:hover{transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,0,0,0.4)}
+.gallery-card img{width:100%;display:block;background:#04040a;border-radius:10px 10px 0 0;aspect-ratio:1/1;object-fit:cover}
+.gallery-card-info{padding:5px 7px 8px}
+/* Top row: rarity label + date side by side */
+.gc-header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:5px}
+.gc-rarity{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;flex-shrink:0}
+.gc-date{font-size:7.5px;color:var(--text-dim);white-space:nowrap}
+/* Single compact row of all 4 figure icons */
+.gc-figures{display:flex;gap:4px;align-items:flex-end;justify-content:space-around;padding:2px 0}
+.gc-fig{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0}
+.gc-fig-shape-wrap{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gc-fig-shape-wrap svg{display:block}
+.gc-fig-label{font-size:9px;font-weight:700;letter-spacing:0;line-height:1;text-align:center;white-space:nowrap}
 .gallery-empty{text-align:center;padding:40px 20px;color:var(--text-dim);font-size:11px;letter-spacing:1px}
 
 /* CODEX */
@@ -427,7 +427,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #profile-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px}
 #profile-header img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px rgba(200,169,110,0.3)}
 
-/* LOGIN OVERLAY */
+/* LOADING SCREEN */
+#loading-screen{position:fixed;inset:0;z-index:190;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity 0.6s ease}
+#loading-screen.fade-out{opacity:0;pointer-events:none}
+#loading-screen.gone{display:none}
+.loading-seal-wrap{position:relative;width:140px;height:140px}
+.loading-seal-wrap canvas{display:block;border-radius:50%}
+.loading-title{font-family:'Cinzel Decorative',serif;font-size:20px;letter-spacing:4px;color:var(--gold);text-shadow:0 0 30px rgba(200,169,110,0.5)}
+.loading-bar-wrap{width:160px;height:3px;background:rgba(200,169,110,0.12);border-radius:3px;overflow:hidden;position:relative}
+.loading-bar-fill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light),var(--gold));box-shadow:0 0 8px rgba(200,169,110,0.6);transition:width 0.15s ease;position:relative}
+.loading-bar-fill::after{content:'';position:absolute;top:0;right:0;width:12px;height:100%;background:rgba(255,255,255,0.5);border-radius:3px;filter:blur(2px)}
+
 #login-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
 #login-overlay.hidden{display:none}
 .login-box{width:290px;text-align:center;padding:32px 24px;background:var(--surface);border:1px solid rgba(200,169,110,0.25);border-radius:20px;animation:modalPop 0.4s ease}
@@ -450,9 +460,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 <!-- TOP BAR -->
 <div id="top-bar">
   <div id="player-info">
-    <button id="avatar-btn"><img src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/></button>
+    <button id="avatar-btn"><img id="avatar-img" src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/></button>
     <div class="info-block">
-      <span class="info-label">Seal Mage · Lv.<span id="level-val">1</span></span>
+      <span class="info-label"><span id="info-label-text">Seal Mage</span> · Lv.<span id="level-val">1</span></span>
       <span class="info-val"><span id="xp-val">0</span>/<span id="xp-max">100</span> xp</span>
       <div id="xp-bar-wrap"><div id="xp-bar-fill" style="width:0%"></div></div>
     </div>
@@ -559,7 +569,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <button class="panel-close" onclick="closePanel('profile-panel')">✕</button>
     <h2>Chronicle</h2>
     <div id="profile-header">
-      <img src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/>
+      <img id="profile-avatar-img" src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/>
       <div>
         <div style="font-size:14px;font-weight:700;color:var(--gold-light)">Seal Mage</div>
         <div style="font-size:10px;color:var(--text-dim);margin-top:3px">Level <span id="profile-level">1</span> · <span id="profile-xp">0</span>/<span id="profile-xp-max">100</span> XP</div>
@@ -682,13 +692,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
-<!-- LEADERBOARD PANEL (accessible from profile stats area or codex) -->
+<!-- LEADERBOARD PANEL -->
 <div class="panel-overlay" id="lb-panel" onclick="closeIfBg(event,this)">
   <div class="panel">
     <div class="panel-handle"></div>
     <button class="panel-close" onclick="closePanel('lb-panel')">✕</button>
     <h2>Hall of Seals</h2>
-    <div style="font-size:9px;letter-spacing:1px;color:var(--text-dim);text-align:center;margin-bottom:14px">Weekly Rankings · Resets Monday</div>
+    <div class="panel-tabs">
+      <button class="ptab active" onclick="lbTab(this,'lb-seal')">💎 $SEAL</button>
+      <button class="ptab" onclick="lbTab(this,'lb-figs')">◈ Figures</button>
+      <button class="ptab" onclick="lbTab(this,'lb-total')">🔮 Seals</button>
+    </div>
     <div id="lb-list"></div>
   </div>
 </div>
@@ -742,6 +756,18 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-seal-wrap">
+    <canvas id="loading-canvas" width="280" height="280" style="width:140px;height:140px"></canvas>
+  </div>
+  <div class="loading-title">Magical Seal</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar-fill" id="loading-bar-fill"></div>
+  </div>
+
+</div>
+
 <!-- LOGIN OVERLAY -->
 <div id="login-overlay">
   <div class="login-box">
@@ -789,9 +815,9 @@ const RARITY_COLORS={Common:'#88aacc',Rare:'#ffd700',Epic:'#a855f7'};
 const RARITY_ORDER={Common:0,Rare:1,Epic:2};
 
 // ─── ALL 8 SHAPE TYPES ────────────────────────────────────────
-const ALL_SHAPES=['circle','triangle','square','star','pentagon','ring','trefoil','diamond'];
-const SHAPE_LABELS={circle:'Circle',triangle:'Triangle',square:'Square',star:'Star',pentagon:'Pentagon',ring:'Ring',trefoil:'Trefoil',diamond:'Diamond'};
-const SHAPE_ICONS={circle:'○',triangle:'△',square:'□',star:'★',pentagon:'⬠',ring:'◎',trefoil:'☘',diamond:'✦'};
+const ALL_SHAPES=['circle','triangle','compass','star','pentagon','ring','tri','diamond'];
+const SHAPE_LABELS={circle:'Circle',triangle:'Triangle',compass:'Compass',star:'Star',pentagon:'Pentagon',ring:'Ring',tri:'Tri',diamond:'Diamond'};
+const SHAPE_ICONS={circle:'○',triangle:'△',compass:'✦',star:'★',pentagon:'⬠',ring:'◎',tri:'▲',diamond:'✧'};
 
 // Figure colors — richer expanded palette
 const FIG_COLORS=[
@@ -928,8 +954,13 @@ function makeRandomFigure(pool){
   return {uid:++figUidCounter,type,color,size,speed,direction,rotation};
 }
 
-function getStarterFigure(){
-  return {uid:1,type:'circle',color:'#00ff88',size:170,speed:0.005,direction:1,rotation:0};
+function getStarterFigures(){
+  return [
+    {uid:1,type:'circle',  color:'#00ff88',size:170,speed:0.005, direction: 1,rotation:0},
+    {uid:2,type:'triangle',color:'#00d4ff',size:140,speed:0.003, direction:-1,rotation:0.5},
+    {uid:3,type:'compass', color:'#ffd700',size:200,speed:0.002, direction: 1,rotation:0.8},
+    {uid:4,type:'star',    color:'#ff69b4',size:110,speed:0.004, direction:-1,rotation:1.2},
+  ];
 }
 
 function updateUniqueShapesOwned(){
@@ -980,8 +1011,10 @@ window.doLogin=async function(){
   }
   localStorage.setItem('ms_username',name);
   document.getElementById('login-overlay').classList.add('hidden');
-  // Refresh all UI after load
+  hideLoadingScreen();
   afterLoad();
+  gameReady=true;
+  canvas.style.pointerEvents='auto';
 };
 
 async function cloudSave(){
@@ -999,6 +1032,7 @@ async function cloudSave(){
         loginStreak,lastLoginDate,dailyClaimed,
         achievementsUnlocked,codexDiscovered,sealGallery,
         figureCollection,activeSealConfig,figUidCounter,
+        sealFigures,
         lastSeen:Date.now()
       }
     };
@@ -1039,6 +1073,10 @@ function applyLoadedData(d){
   figureCollection=d.figureCollection??[];
   activeSealConfig=d.activeSealConfig??[null,null,null,null];
   figUidCounter=d.figUidCounter??figureCollection.length;
+  // Restore sealFigures — keeps the exact same seal visible when reopening the app
+  if(d.sealFigures&&d.sealFigures.length>0){
+    sealFigures=d.sealFigures.map(f=>({...f}));
+  }
   if(d.lastSeen){
     const away=Math.min(now-d.lastSeen,OFFLINE_CAP);
     if(away>120000){
@@ -1055,7 +1093,7 @@ function applyLoadedData(d){
 // Debounced save — waits 3s after last action before saving to avoid hammering DB
 function save(){
   // Always save to localStorage immediately as backup
-  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,figureCollection,activeSealConfig,figUidCounter,lastSeen:Date.now()}));}catch(e){}
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,figureCollection,activeSealConfig,figUidCounter,sealFigures,lastSeen:Date.now()}));}catch(e){}
   // Cloud save debounced
   clearTimeout(saveDebounceTimer);
   saveDebounceTimer=setTimeout(()=>cloudSave(),3000);
@@ -1073,9 +1111,10 @@ function afterLoad(){
   // Re-run all UI init after cloud data is loaded
   if(figureCollection.length===0){
     figUidCounter=0;
-    const starter=getStarterFigure();
-    figureCollection.push(starter);
-    activeSealConfig=[starter.uid,null,null,null];
+    const starters=getStarterFigures();
+    figUidCounter=starters.length;
+    figureCollection.push(...starters);
+    activeSealConfig=starters.map(f=>f.uid);
     updateUniqueShapesOwned();
   }
   checkLoginStreak();
@@ -1094,9 +1133,13 @@ function afterLoad(){
   updateUniqueShapesOwned();
   updateSpheres(); updateSeal();
   gainXP(0);
-  buildSealFiguresFromConfig();
-  // Update username display
-  document.querySelector('.info-val')&&(document.querySelector('.info-label').textContent=`${currentUsername} · Lv.${level}`);
+  // Only rebuild if nothing was restored from saved state
+  if(sealFigures.length===0) buildSealFiguresFromConfig();
+  // Update username display and avatars
+  const avatarUrl=`https://i.pravatar.cc/100?u=${encodeURIComponent(currentUsername||'seal')}`;
+  const ai=document.getElementById('avatar-img'); if(ai)ai.src=avatarUrl;
+  const pai=document.getElementById('profile-avatar-img'); if(pai)pai.src=avatarUrl;
+  const lbl=document.getElementById('info-label-text'); if(lbl)lbl.textContent=currentUsername||'Seal Mage';
 }
 
 
@@ -1162,7 +1205,7 @@ function updateDailySection(){
 }
 
 // ═══════════════════════════════════════════════════════════════
-// CANVAS & DRAWING
+// CANVAS & DRAWING  — rebuilt from scratch
 // ═══════════════════════════════════════════════════════════════
 const canvas=document.getElementById('sealCanvas');
 const ctx=canvas.getContext('2d');
@@ -1180,152 +1223,225 @@ function resizeCanvas(){
 window.addEventListener('resize',resizeCanvas);
 resizeCanvas();
 
-// ─── Core shape drawing (canvas) ─────────────────────────────
-function drawShape(ctx2,type,x,y,size,color,rot,glow,dpr,lw){
-  ctx2.save(); ctx2.translate(x,y); ctx2.rotate(rot);
-  ctx2.lineWidth=(lw||5)*dpr; ctx2.strokeStyle=color;
-  ctx2.shadowColor=color; ctx2.shadowBlur=22*glow*(dpr||1);
+// ══════════════════════════════════════════════════════════════
+// SEAL ARCHITECTURE — HOW THE VISUAL SYSTEM WORKS
+// ══════════════════════════════════════════════════════════════
+// The seal uses 4 FIXED VISUAL SLOTS, not figure sizes.
+// Each slot is a fraction of the canvas half-width (canvasR):
+//
+// ══════════════════════════════════════════════════════════════
+// SLOT-BASED SEAL RENDERING — reference & geometry notes
+// ══════════════════════════════════════════════════════════════
+//
+// WHAT ARE SLOTS?
+//   Four fixed visual rings, each a fraction of the canvas half-width.
+//   Every figure is assigned to a slot regardless of its declared size.
+//   This guarantees all 4 figures are always at distinct, well-separated
+//   radii — it is physically impossible for one figure to hide another.
+//
+// IF FIGURES BECOME INVISIBLE IN FUTURE — CHECK THESE THINGS:
+//   1. sealFigures must have exactly ≤4 entries (1 per slot).
+//   2. drawShapeAtRadius must use ONE ctx.save() at top, ONE ctx.restore()
+//      at bottom — never restore/save mid-function (corrupts canvas stack).
+//   3. shadowBlur must NOT be multiplied by dpr if ctx is already in
+//      physical-pixel space (no ctx.scale applied).  Too large a shadowBlur
+//      bleeds glow across slots and washes out inner circles.
+//   4. Draw order: slot 0 (outer) first → slot 3 (inner) last.
+//      The innermost shape is always drawn on top.
+//   5. Triangle vertices must be at exactly r (slot radius), not r*1.1547.
+//      The factor 1/√3 × 2 ≈ 1.1547 was wrong — it makes the triangle
+//      vertices overshoot the slot circle and appear outside the seal.
+//
+// SLOT FRACTIONS (geometric progression, ratio = 0.715):
+//   Ratio 0.715 = midpoint of ring's two arcs (outer 0.88, inner 0.55).
+//   → (0.88+0.55)/2 = 0.715
+//   This means: if slot k has a ring figure, the circle of slot k+1
+//   sits EXACTLY at the midpoint between the ring's outer and inner arc.
+//   Conversely, all non-circle shapes at any slot are inscribed in that
+//   slot's circle (vertices/tips touch the slot circle line).
+//
+//   Slot 0 (outer) = canvasR × 0.620  ← inside rune orbit, no overlap
+//   Slot 1         = canvasR × 0.443  ← midpoint of slot-0 ring
+//   Slot 2         = canvasR × 0.317  ← midpoint of slot-1 ring
+//   Slot 3 (inner) = canvasR × 0.227  ← midpoint of slot-2 ring
+//
+// RUNE ORBIT sits OUTSIDE the seal (orbit ≈ 70%+24px of canvas CSS half).
+//   On a 340px canvas: orbit center=143px, inner edge=120px, seal outer=105px.
+//   Gap between seal and rune icons ≈ 15px → no overlap.
+// ══════════════════════════════════════════════════════════════
+
+const SLOT_FRACTIONS=[0.620, 0.443, 0.317, 0.227];
+
+// ── DRAW ONE SHAPE ────────────────────────────────────────────
+// r = actual pixel radius to draw at (in physical px)
+// ctx2 is already translated/rotated to center
+function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
+  ctx2.strokeStyle = color;
+  ctx2.lineWidth   = lineW;
+  ctx2.shadowColor = color;
+  ctx2.shadowBlur  = blurPx;
   ctx2.beginPath();
-  const r=size/2;
+
   if(type==='circle'){
     ctx2.arc(0,0,r,0,Math.PI*2);
-  } else if(type==='triangle'){
-    for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2,rr=size/Math.sqrt(3);i===0?ctx2.moveTo(rr*Math.cos(a),rr*Math.sin(a)):ctx2.lineTo(rr*Math.cos(a),rr*Math.sin(a));}
-    ctx2.closePath();
-  } else if(type==='square'){
-    const s=size/Math.sqrt(2); ctx2.rect(-s/2,-s/2,s,s);
-  } else if(type==='star'){
-    const outer=r,inner=r/2.2;
-    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2===0?outer:inner;i===0?ctx2.moveTo(rr*Math.cos(a),rr*Math.sin(a)):ctx2.lineTo(rr*Math.cos(a),rr*Math.sin(a));}
-    ctx2.closePath();
-  } else if(type==='pentagon'){
-    for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;i===0?ctx2.moveTo(r*Math.cos(a),r*Math.sin(a)):ctx2.lineTo(r*Math.cos(a),r*Math.sin(a));}
-    ctx2.closePath();
-  } else if(type==='ring'){
-    ctx2.arc(0,0,r,0,Math.PI*2);
-    ctx2.stroke(); ctx2.beginPath();
-    ctx2.arc(0,0,r*0.55,0,Math.PI*2);
-  } else if(type==='trefoil'){
-    // Trefoil outer contour — exactly three lobe arcs joined at intersection points.
-    // Each lobe: circle radius lr, centres on ring radius cr.
-    // For lobe i: draw the outer arc from where lobe (i+2)%3 exits it,
-    //             to where it enters lobe (i+1)%3, going CCW (anticlockwise=false).
-    const lr=r*0.5;
-    const cr=r*0.42;
-    const centres=[];
+
+  }else if(type==='triangle'){
+    // Inscribed equilateral triangle — vertices touch the slot circle at radius r
     for(let i=0;i<3;i++){
       const a=i*2*Math.PI/3-Math.PI/2;
-      centres.push([cr*Math.cos(a),cr*Math.sin(a)]);
-    }
-    // For same-radius circles: intersection half-angle = acos(d/(2*lr))
-    function lobeIntersect(ci,cj){
-      const dx=cj[0]-ci[0],dy=cj[1]-ci[1];
-      const d=Math.sqrt(dx*dx+dy*dy);
-      const half=Math.acos(Math.max(-1,Math.min(1,d/(2*lr))));
-      const base=Math.atan2(dy,dx);
-      return {entry:base-half, exit:base+half};
-    }
-    ctx2.restore();
-    ctx2.save();
-    ctx2.translate(x,y); ctx2.rotate(rot);
-    ctx2.lineWidth=(lw||5)*dpr; ctx2.strokeStyle=color;
-    ctx2.shadowColor=color; ctx2.shadowBlur=22*glow*(dpr||1);
-    ctx2.beginPath();
-    for(let i=0;i<3;i++){
-      const ci=centres[i];
-      const cNext=centres[(i+1)%3];
-      const cPrev=centres[(i+2)%3];
-      // Arc starts where prev lobe exits into this lobe
-      const fromPrev=lobeIntersect(ci,cPrev);
-      const arcStart=fromPrev.exit;  // the exit angle = base+half (toward prev centre)
-      // Arc ends where this lobe exits into next lobe
-      const toNext=lobeIntersect(ci,cNext);
-      const arcEnd=toNext.entry;     // the entry angle = base-half (toward next centre)
-      if(i===0) ctx2.moveTo(ci[0]+lr*Math.cos(arcStart), ci[1]+lr*Math.sin(arcStart));
-      // Draw CCW (anticlockwise=false) from arcStart to arcEnd — the outer lobe arc
-      ctx2.arc(ci[0],ci[1],lr,arcStart,arcEnd,false);
+      i===0?ctx2.moveTo(r*Math.cos(a),r*Math.sin(a)):ctx2.lineTo(r*Math.cos(a),r*Math.sin(a));
     }
     ctx2.closePath();
-  } else if(type==='diamond'){
-    // 4-pointed sparkle star — sharp tips on axes, strongly concave sides
-    // Uses quadratic bezier: tip → (control near centre) → next tip
-    // Control points pulled deep toward origin for strong concavity
-    const pull=r*0.18; // how close to centre the control point sits
-    ctx2.restore();
-    ctx2.save();
-    ctx2.translate(x,y); ctx2.rotate(rot);
-    ctx2.lineWidth=(lw||5)*dpr; ctx2.strokeStyle=color;
-    ctx2.shadowColor=color; ctx2.shadowBlur=22*glow*(dpr||1);
+
+  }else if(type==='pentagon'){
+    for(let i=0;i<5;i++){
+      const a=i*2*Math.PI/5-Math.PI/2;
+      i===0?ctx2.moveTo(r*Math.cos(a),r*Math.sin(a)):ctx2.lineTo(r*Math.cos(a),r*Math.sin(a));
+    }
+    ctx2.closePath();
+
+  }else if(type==='star'){
+    const inner=r/2.4;
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5-Math.PI/2, rr=i%2===0?r:inner;
+      i===0?ctx2.moveTo(rr*Math.cos(a),rr*Math.sin(a)):ctx2.lineTo(rr*Math.cos(a),rr*Math.sin(a));
+    }
+    ctx2.closePath();
+
+  }else if(type==='compass'){
+    // 4-point compass star — outer tips touch the slot circle at r, inner notches at r×0.20
+    const inn=r*0.20;
+    ctx2.moveTo(0,-r);   ctx2.lineTo(inn,-inn);
+    ctx2.lineTo(r,0);    ctx2.lineTo(inn,inn);
+    ctx2.lineTo(0,r);    ctx2.lineTo(-inn,inn);
+    ctx2.lineTo(-r,0);   ctx2.lineTo(-inn,-inn);
+    ctx2.closePath();
+
+  }else if(type==='ring'){
+    ctx2.arc(0,0,r*0.88,0,Math.PI*2);
+    ctx2.stroke();
     ctx2.beginPath();
-    // tips: top, right, bottom, left — on exact axes for perfect symmetry
+    ctx2.arc(0,0,r*0.55,0,Math.PI*2);
+
+  }else if(type==='diamond'){
+    const p=r*0.18;
     ctx2.moveTo(0,-r);
-    ctx2.quadraticCurveTo( pull, -pull,  r, 0);   // top → right
-    ctx2.quadraticCurveTo( pull,  pull,  0, r);   // right → bottom
-    ctx2.quadraticCurveTo(-pull,  pull, -r, 0);   // bottom → left
-    ctx2.quadraticCurveTo(-pull, -pull,  0,-r);   // left → top
+    ctx2.quadraticCurveTo( p,-p, r, 0);
+    ctx2.quadraticCurveTo( p, p, 0, r);
+    ctx2.quadraticCurveTo(-p, p,-r, 0);
+    ctx2.quadraticCurveTo(-p,-p, 0,-r);
     ctx2.closePath();
+
+  }else if(type==='tri'){
+    const pull=0.18;
+    for(let i=0;i<3;i++){
+      const a1=i*2*Math.PI/3-Math.PI/2, a2=(i+1)*2*Math.PI/3-Math.PI/2;
+      const x1=r*Math.cos(a1),y1=r*Math.sin(a1);
+      const x2=r*Math.cos(a2),y2=r*Math.sin(a2);
+      if(i===0) ctx2.moveTo(x1,y1); else ctx2.lineTo(x1,y1);
+      ctx2.quadraticCurveTo((x1+x2)*0.5*pull,(y1+y2)*0.5*pull,x2,y2);
+    }
+    ctx2.closePath();
+
+  }else{
+    // fallback: circle
+    ctx2.arc(0,0,r,0,Math.PI*2);
   }
+
   ctx2.stroke();
-  ctx2.restore();
 }
 
-// Mini canvas renderer for figure card previews (44×44)
-function renderFigPreview(fig,canvasEl){
-  const dpr=window.devicePixelRatio||1;
-  const sz=canvasEl.width/dpr;
-  const c=canvasEl.getContext('2d');
-  c.clearRect(0,0,canvasEl.width,canvasEl.height);
-  const scale=(sz/225)*0.85;
-  const glow=0.8+0.2*Math.sin(Date.now()/1000);
-  drawShape(c,fig.type,canvasEl.width/2,canvasEl.height/2,fig.size*scale*dpr,fig.color,fig.rotation||0,glow,1,2.5);
-}
-
-function renderFigPreviewStatic(fig,canvasEl,extraScale){
-  const dpr=window.devicePixelRatio||1;
-  const sz=canvasEl.width/dpr;
-  const c=canvasEl.getContext('2d');
-  c.clearRect(0,0,canvasEl.width,canvasEl.height);
-  const scale=((sz/225)*(extraScale||0.85));
-  drawShape(c,fig.type,canvasEl.width/2,canvasEl.height/2,fig.size*scale*dpr,fig.color,0,1,1,2.5);
-}
-
-// ─── Gallery snapshot ────────────────────────────────────────
-function snapSeal(figures){
-  const sz=300,dpr=2;
-  const oc=document.createElement('canvas');
-  oc.width=sz*dpr; oc.height=sz*dpr;
-  const oc2=oc.getContext('2d');
-  oc2.scale(dpr,dpr);
-  const bgGrad=oc2.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz*0.7);
-  bgGrad.addColorStop(0,'#0d0d20'); bgGrad.addColorStop(1,'#04040a');
-  oc2.fillStyle=bgGrad; oc2.fillRect(0,0,sz,sz);
-  for(let i=0;i<40;i++){
-    oc2.beginPath(); oc2.arc(Math.random()*sz,Math.random()*sz,Math.random()*0.8,0,Math.PI*2);
-    oc2.fillStyle=`rgba(255,255,255,${Math.random()*0.35+0.05})`; oc2.fill();
-  }
-  const scale=(sz/500)*1.3;
-  figures.forEach(f=>{
-    drawShape(oc2,f.type,sz/2,sz/2,f.size*scale,f.color,f.rotation||0,1,1,3.5);
-  });
-  return oc.toDataURL('image/png');
-}
-
-// ─── Main render loop ─────────────────────────────────────────
+// ── MAIN RENDER LOOP ──────────────────────────────────────────
 let time=0;
+let sealIdleMode=true; // true until first tap — shows gentle idle animation, no rarity
 function render(){
   resizeCanvas();
   const dpr=window.devicePixelRatio||1;
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  const cx=canvas.width/2,cy=canvas.height/2;
-  const scale=(canvas.width/(500*dpr))*1.3;
-  const glow=0.65+0.35*Math.sin(time*Math.PI*2/3.5);
-  sealFigures.forEach(f=>{
-    f.rotation+=f.speed*f.direction;
-    drawShape(ctx,f.type,cx,cy,f.size*scale*dpr,f.color,f.rotation,glow,dpr,5);
+
+  const canvasR=canvas.width/2;
+  // In idle mode pulse slower and dimmer so it's clearly "waiting"
+  const glowBase=sealIdleMode?0.25:0.55;
+  const glowAmp =sealIdleMode?0.20:0.45;
+  const glow=glowBase+glowAmp*Math.sin(time*Math.PI*2/3.5);
+  const lineW=3*dpr;
+  // Colorful per-figure glow — each shape glows in its own color via shadowColor.
+  // idle: gentle pulse (blur=6*dpr). active: vivid neon glow (blur=16*dpr).
+  // Slot gaps 46–90px physical; 16*dpr≈48px on dpr=3 is fine — gap between
+  // adjacent slot edges is still 13–57px after stroke+blur bands.
+  const blurPx=(sealIdleMode?6:16)*dpr*glow;
+
+  ctx.save();
+  ctx.translate(canvasR, canvasR);
+
+  sealFigures.forEach((f, i)=>{
+    const slotFrac=SLOT_FRACTIONS[i]??0.24;
+    const r=canvasR*slotFrac;
+    // In idle mode rotation is very slow
+    const speed=sealIdleMode?f.speed*0.25:f.speed;
+    f.rotation=(f.rotation||0)+speed*f.direction;
+    ctx.save();
+    ctx.rotate(f.rotation);
+    drawShapeAtRadius(ctx, f.type, r, f.color, lineW, blurPx);
+    ctx.restore();
   });
-  time+=1/60; runeRotAngle+=0.005;
-  if(runesVisible)updateRuneSlotsRing();
+
+  ctx.restore();
+
+  time+=1/60;
+  runeRotAngle+=0.005;
+  if(runesVisible) updateRuneSlotsRing();
   requestAnimationFrame(render);
+}
+
+// ── MINI PREVIEW (figure cards) ──────────────────────────────
+function renderFigPreview(fig, canvasEl){
+  const dpr=window.devicePixelRatio||1;
+  const c=canvasEl.getContext('2d');
+  c.clearRect(0,0,canvasEl.width,canvasEl.height);
+  const cr=canvasEl.width/2;
+  const glow=0.8+0.2*Math.sin(Date.now()/1000);
+  c.save(); c.translate(cr,cr);
+  drawShapeAtRadius(c,fig.type,cr*0.78,fig.color,2*dpr,6*dpr*glow);
+  c.restore();
+}
+function renderFigPreviewStatic(fig, canvasEl){
+  const dpr=window.devicePixelRatio||1;
+  const c=canvasEl.getContext('2d');
+  c.clearRect(0,0,canvasEl.width,canvasEl.height);
+  const cr=canvasEl.width/2;
+  c.save(); c.translate(cr,cr);
+  drawShapeAtRadius(c,fig.type,cr*0.78,fig.color,2*dpr,6*dpr);
+  c.restore();
+}
+
+// ── GALLERY SNAPSHOT ─────────────────────────────────────────
+function snapSeal(figures){
+  const sz=300, dpr=2;
+  const oc=document.createElement('canvas');
+  oc.width=sz*dpr; oc.height=sz*dpr;
+  const oc2=oc.getContext('2d');
+  oc2.scale(dpr,dpr);
+  const bg=oc2.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz*0.7);
+  bg.addColorStop(0,'#0d0d20'); bg.addColorStop(1,'#04040a');
+  oc2.fillStyle=bg; oc2.fillRect(0,0,sz,sz);
+  for(let i=0;i<40;i++){
+    oc2.beginPath();
+    oc2.arc(Math.random()*sz,Math.random()*sz,Math.random()*0.8,0,Math.PI*2);
+    oc2.fillStyle=`rgba(255,255,255,${Math.random()*0.35+0.05})`;
+    oc2.fill();
+  }
+  const cr=sz/2;
+  oc2.save(); oc2.translate(cr,cr);
+  figures.forEach((f,i)=>{
+    const slotFrac=SLOT_FRACTIONS[i]??0.24;
+    const r=cr*slotFrac;
+    oc2.save(); oc2.rotate(f.rotation||0);
+    drawShapeAtRadius(oc2,f.type,r,f.color,2,8);
+    oc2.restore();
+  });
+  oc2.restore();
+  return oc.toDataURL('image/png');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1333,19 +1449,41 @@ function render(){
 // ═══════════════════════════════════════════════════════════════
 
 function buildSealFiguresFromConfig(){
-  // Always pick exactly 4 figures. If collection has fewer than 4, sample with replacement.
   const pool=figureCollection;
-  if(pool.length===0)return;
-  const picked=[];
-  if(pool.length>=4){
-    // Shuffle copy and take 4 (no repeats when enough figures exist)
-    const shuffled=[...pool];
-    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
-    picked.push(...shuffled.slice(0,4));
-  } else {
-    // Sample with replacement to always get 4
-    for(let i=0;i<4;i++) picked.push(pool[Math.floor(Math.random()*pool.length)]);
+  if(pool.length===0) return;
+
+  // Shuffle
+  const shuffled=[...pool];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
   }
+
+  // Pick up to 4 figures, preferring unique types
+  const picked=[];
+  const usedTypes=new Set();
+  // Pass 1: unique types
+  for(const f of shuffled){
+    if(!usedTypes.has(f.type)){ picked.push(f); usedTypes.add(f.type); }
+    if(picked.length===4) break;
+  }
+  // Pass 2: fill remaining slots with any unused figure
+  if(picked.length<4){
+    for(const f of shuffled){
+      if(!picked.find(p=>p.uid===f.uid)) picked.push(f);
+      if(picked.length===4) break;
+    }
+  }
+
+  // Assign figures to visual slots 0-3 (outer→inner).
+  // Slot assignment: sort by figure size descending so the largest figure
+  // gets the outermost slot — visually intuitive.
+  picked.sort((a,b)=>b.size-a.size);
+
+  // Each figure gets the slot index matching its position.
+  // SLOT_FRACTIONS[0]=outer, SLOT_FRACTIONS[3]=inner.
+  // The render loop draws slot 0 first (bottom) and slot 3 last (top).
+  // This means the innermost figure is always drawn on top — always visible.
   sealFigures=picked.map(f=>({...f}));
 }
 
@@ -1533,7 +1671,7 @@ function getDiscount(){return Math.min(getBonus('shopDiscount'),0.5);}
 // SEAL GENERATION
 // ═══════════════════════════════════════════════════════════════
 function generateSeal(){
-  // Build from active config — if fewer than 4 figures, pad with repeats for rarity check
+  // Pick a fresh set of 4 distinct figures for this tap
   buildSealFiguresFromConfig();
   stats.total++;
   const rarity=checkRarity();
@@ -1542,6 +1680,7 @@ function generateSeal(){
   if(rarity!=='common') saveToGallery(rarity);
   checkQuests(); checkCodex(); checkAchievements();
   updateHUD();
+  save();
 }
 
 function checkRarity(){
@@ -1678,45 +1817,87 @@ function buildGallery(){
   el.innerHTML='<div class="gallery-grid"></div>';
   const grid=el.querySelector('.gallery-grid');
   const SPEED_MAX=0.005;
-  function shapePathStr(type,r){
-    if(type==='circle') return `<circle cx="${r}" cy="${r}" r="${r*0.44}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;
-    if(type==='triangle'){const pts=[];for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2,rad=r*0.46;pts.push(`${r+rad*Math.cos(a)},${r+rad*Math.sin(a)}`);}return `<polygon points="${pts.join(' ')}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
-    if(type==='square'){const s=r*0.7;return `<rect x="${r-s/2}" y="${r-s/2}" width="${s}" height="${s}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
-    if(type==='star'){const outer=r*0.46,inner=outer/2.2,pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2===0?outer:inner;pts.push(`${r+rr*Math.cos(a)},${r+rr*Math.sin(a)}`);}return `<polygon points="${pts.join(' ')}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
-    if(type==='pentagon'){const pts=[];for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2,rad=r*0.46;pts.push(`${r+rad*Math.cos(a)},${r+rad*Math.sin(a)}`);}return `<polygon points="${pts.join(' ')}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;}
-    if(type==='diamond'){
-      // Match main canvas: tips on axes, quadratic bezier control points near centre
-      const cx=r, cy=r, rad=r*0.86, pull=rad*0.18;
-      const d=`M ${cx} ${cy-rad} Q ${cx+pull} ${cy-pull} ${cx+rad} ${cy} Q ${cx+pull} ${cy+pull} ${cx} ${cy+rad} Q ${cx-pull} ${cy+pull} ${cx-rad} ${cy} Q ${cx-pull} ${cy-pull} ${cx} ${cy-rad} Z`;
-      return `<path d="${d}" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>`;
+
+  // SVG path generator for mini figure icons (all inscribed in circle of radius r)
+  function shapePathStr(type,r,cx,cy){
+    cx=cx||r; cy=cy||r;
+    if(type==='circle') return `<circle cx="${cx}" cy="${cy}" r="${r*0.46}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    if(type==='ring') return `<circle cx="${cx}" cy="${cy}" r="${r*0.44}" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${r*0.25}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    if(type==='triangle'){
+      // Inscribed equilateral triangle. The centroid of an inscribed triangle
+      // is at the circle center, but visually it reads as "higher" because the
+      // top vertex is a single point while the base is a wide edge. Shift the
+      // whole triangle down by r*0.10 so it looks vertically level with circles.
+      const rad=r*0.46, shift=r*0.10, pts=[];
+      for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2;pts.push(`${cx+rad*Math.cos(a)},${cy+shift+rad*Math.sin(a)}`);}
+      return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
     }
-    return `<circle cx="${r}" cy="${r}" r="${r*0.44}" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>`;
+    if(type==='compass'){
+      const o=r*0.46, inn=o*0.20;
+      const pts=[[cx,cy-o],[cx+inn,cy-inn],[cx+o,cy],[cx+inn,cy+inn],[cx,cy+o],[cx-inn,cy+inn],[cx-o,cy],[cx-inn,cy-inn]];
+      return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter" stroke-miterlimit="10"/>`;
+    }
+    if(type==='star'){
+      const outer=r*0.46, inner=outer/2.4, pts=[];
+      for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2===0?outer:inner;pts.push(`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`);}
+      return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    }
+    if(type==='pentagon'){
+      const rad=r*0.46, pts=[];
+      for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;pts.push(`${cx+rad*Math.cos(a)},${cy+rad*Math.sin(a)}`);}
+      return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    }
+    if(type==='tri'){
+      const rad=r*0.46, pull=0.18, pts3=[];
+      for(let i=0;i<3;i++){
+        const a1=i*2*Math.PI/3-Math.PI/2, a2=(i+1)*2*Math.PI/3-Math.PI/2;
+        const x1=cx+rad*Math.cos(a1), y1=cy+rad*Math.sin(a1);
+        const x2=cx+rad*Math.cos(a2), y2=cy+rad*Math.sin(a2);
+        const cpx=(x1-cx+x2-cx)*0.5*pull+cx, cpy=(y1-cy+y2-cy)*0.5*pull+cy;
+        pts3.push(i===0?`M${x1.toFixed(1)},${y1.toFixed(1)}`:`L${x1.toFixed(1)},${y1.toFixed(1)}`);
+        pts3.push(`Q${cpx.toFixed(1)},${cpy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
+      }
+      return `<path d="${pts3.join(' ')}Z" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    }
+    if(type==='diamond'){
+      const rad=r*0.46, p=rad*0.18;
+      return `<path d="M ${cx} ${cy-rad} Q ${cx+p} ${cy-p} ${cx+rad} ${cy} Q ${cx+p} ${cy+p} ${cx} ${cy+rad} Q ${cx-p} ${cy+p} ${cx-rad} ${cy} Q ${cx-p} ${cy-p} ${cx} ${cy-rad} Z" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    }
+    return `<circle cx="${cx}" cy="${cy}" r="${r*0.44}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
   }
+
   sealGallery.forEach(entry=>{
     const m=RARITY_META[entry.rarity];
     const card=document.createElement('div');
-    card.className='gallery-card'; card.style.borderColor=m.textColor;
-    const img=new Image(); img.src=entry.snap; img.alt=entry.rarity+' seal';
+    card.className='gallery-card'; card.style.borderColor=m.textColor+'66';
+    // Snapshot image
+    const img=new Image(); img.src=entry.snap; img.alt=entry.rarity;
     img.style.cssText='width:100%;display:block;background:#04040a';
+    // Compact info strip
     const d=new Date(entry.ts);
     const timeStr=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     const dateStr=d.toLocaleDateString([],{month:'short',day:'numeric'});
     const figs=entry.figures||[];
-    let figHtml='<div class="gc-figures">';
-    figs.forEach(f=>{
-      const dir=f.direction>0?'↻':'↺';
-      const speedPct=Math.round((f.speed/SPEED_MAX)*100);
-      const sizeLabel=SIZE_LABELS[f.size]||'M';
-      const r=14;
-      figHtml+=`<div class="gc-fig"><div class="gc-fig-shape-wrap"><svg viewBox="0 0 ${r*2} ${r*2}" style="color:${f.color};filter:drop-shadow(0 0 3px ${f.color}66)">${shapePathStr(f.type,r)}</svg><span class="gc-fig-size">${sizeLabel}</span></div><span class="gc-fig-dir" style="color:${f.color}aa">${dir}${speedPct}%</span></div>`;
-    });
-    figHtml+='</div>';
-    const avgSpeed=figs.length?figs.reduce((s,f)=>s+f.speed,0)/figs.length:0;
-    const avgPct=Math.round((avgSpeed/SPEED_MAX)*100);
-    const firstColor=figs[0]?figs[0].color:'var(--gold)';
     const info=document.createElement('div');
     info.className='gallery-card-info';
-    info.innerHTML=`<div class="gc-rarity" style="color:${m.textColor}">${entry.rarity.toUpperCase()}</div><div class="gc-date">${dateStr} · ${timeStr}</div>${figHtml}<div class="gc-speed-bar"><div class="gc-speed-fill" style="width:${avgPct}%;background:linear-gradient(90deg,${firstColor}55,${firstColor})"></div></div>`;
+    // Header row: rarity + date
+    let html=`<div class="gc-header">`;
+    html+=`<span class="gc-rarity" style="color:${m.textColor}">${entry.rarity.toUpperCase()}</span>`;
+    html+=`<span class="gc-date">${dateStr} ${timeStr}</span>`;
+    html+=`</div>`;
+    // Single-line figure strip
+    html+='<div class="gc-figures">';
+    const r=17; // icon radius → viewBox 34×34, fits 36px wrap
+    figs.forEach(f=>{
+      const sizeLabel=SIZE_LABELS[f.size]||'?';
+      const dir=f.direction>0?'↻':'↺';
+      html+=`<div class="gc-fig">`;
+      html+=`<div class="gc-fig-shape-wrap"><svg viewBox="0 0 ${r*2} ${r*2}" width="${r*2}" height="${r*2}" style="color:${f.color};filter:drop-shadow(0 0 2px ${f.color}88)">${shapePathStr(f.type,r)}</svg></div>`;
+      html+=`<div class="gc-fig-label" style="color:${f.color}bb">${sizeLabel}${dir}</div>`;
+      html+=`</div>`;
+    });
+    html+='</div>';
+    info.innerHTML=html;
     card.appendChild(img); card.appendChild(info);
     grid.appendChild(card);
   });
@@ -1884,6 +2065,7 @@ window.questTab=function(btn,tab){
 // ═══════════════════════════════════════════════════════════════
 canvas.addEventListener('click',()=>{
   if(spheres<=0){showToast('No spheres remaining!');return;}
+  sealIdleMode=false; // first tap activates full brightness & speed
   spheres--;
   dailyStats.dailySpheresSpent++;
   const sr=getBonus('sphereBonus');
@@ -2163,7 +2345,7 @@ function buildRuneGrid(){
     const cell=document.createElement('div');
     cell.className='rune-card'+(owned?' owned':'')+(equipped?' equipped':'');
     cell.style.setProperty('--rc',rune.color);
-    cell.innerHTML=`${equipped?`<div class="equipped-badge">ON</div>`:''}${!owned?`<div class="lock-badge">🔒</div>`:''}<div class="rune-icon-wrap">${rune.svg||''}</div><div class="rune-symbol">${rune.symbol}</div><div class="rune-name">${rune.name}</div><div class="rune-rarity-dot"></div>`;
+    cell.innerHTML=`${equipped?`<div class="equipped-badge">ON</div>`:''}${!owned?`<div class="lock-badge">🔒</div>`:''}<div class="rune-icon-wrap">${rune.svg||''}</div><div class="rune-name">${rune.name}</div><div class="rune-rarity-dot"></div>`;
     if(owned)cell.addEventListener('click',()=>openRuneDetail(rune));
     grid.appendChild(cell);
   });
@@ -2343,36 +2525,50 @@ window.buyBooster=function(id,price){
 // ═══════════════════════════════════════════════════════════════
 // LEADERBOARD
 // ═══════════════════════════════════════════════════════════════
+let currentLbTab='lb-seal';
+window.lbTab=function(btn,tab){
+  document.querySelectorAll('#lb-panel .ptab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLbTab=tab;
+  buildLeaderboard();
+};
+
 async function buildLeaderboard(){
   const el=document.getElementById('lb-list');
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px;letter-spacing:1px">Loading...</div>';
   try{
-    const {data,error}=await supa.from('Players').select('username,seal,user_id').order('seal',{ascending:false}).limit(20);
-    if(error){
-      el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px;letter-spacing:1px;line-height:1.8">Error: ${error.message||error.code||JSON.stringify(error)}</div>`;
-      return;
-    }
-    if(!data||data.length===0){
-      el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet — you\'ll be first!</div>';
-      return;
-    }
+    const {data,error}=await supa.from('Players').select('username,seal,user_id,data').order('seal',{ascending:false}).limit(50);
+    if(error){el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px">${error.message||JSON.stringify(error)}</div>`;return;}
+    if(!data||data.length===0){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:10px">No players yet!</div>';return;}
+    const sorted=[...data].sort((a,b)=>{
+      if(currentLbTab==='lb-seal') return parseFloat(b.seal||0)-parseFloat(a.seal||0);
+      if(currentLbTab==='lb-figs') return (b.data?.figureCollection?.length||0)-(a.data?.figureCollection?.length||0);
+      if(currentLbTab==='lb-total') return (b.data?.stats?.total||0)-(a.data?.stats?.total||0);
+      return 0;
+    });
     const medals=['🥇','🥈','🥉'];
     el.innerHTML='';
-    data.forEach((e,i)=>{
+    sorted.slice(0,20).forEach((e,i)=>{
       const isMe=e.user_id===currentUserId;
+      const dispVal=currentLbTab==='lb-seal'
+        ? parseFloat(e.seal||0).toFixed(3)+' $SEAL'
+        : currentLbTab==='lb-figs'
+          ? (e.data?.figureCollection?.length||0)+' figures'
+          : (e.data?.stats?.total||0)+' seals';
       const row=document.createElement('div');
       row.className='lb-row'+(isMe?' is-me':'');
-      row.innerHTML=`<div class="lb-rank${i<3?' gold-rank':''}">${medals[i]||i+1}</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${e.username}" alt="${e.username}"/></div><div class="lb-name">${e.username}${isMe?' (You)':''}</div><div class="lb-score">${parseFloat(e.seal||0).toFixed(3)} $SEAL</div>`;
+      row.innerHTML=`<div class="lb-rank${i<3?' gold-rank':''}">${medals[i]||i+1}</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(e.username)}" alt="${e.username}"/></div><div class="lb-name">${e.username}${isMe?' (You)':''}</div><div class="lb-score">${dispVal}</div>`;
       el.appendChild(row);
     });
-    if(!data.find(e=>e.user_id===currentUserId)){
+    if(!sorted.find(e=>e.user_id===currentUserId)){
+      const dispVal=currentLbTab==='lb-seal'?parseFloat(seal||0).toFixed(3)+' $SEAL':currentLbTab==='lb-figs'?figureCollection.length+' figures':stats.total+' seals';
       const row=document.createElement('div');
       row.className='lb-row is-me';
-      row.innerHTML=`<div class="lb-rank">—</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${currentUsername}" alt="${currentUsername}"/></div><div class="lb-name">${currentUsername} (You)</div><div class="lb-score">${parseFloat(seal||0).toFixed(3)} $SEAL</div>`;
+      row.innerHTML=`<div class="lb-rank">—</div><div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(currentUsername)}" alt="${currentUsername}"/></div><div class="lb-name">${currentUsername} (You)</div><div class="lb-score">${dispVal}</div>`;
       el.appendChild(row);
     }
   }catch(e){
-    el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px;letter-spacing:1px;line-height:1.8">Network error:<br>${e.message}</div>`;
+    el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--red);font-size:10px">Network error: ${e.message}</div>`;
   }
 }
 
@@ -2450,40 +2646,117 @@ function showToast(msg){
 // INIT
 // ═══════════════════════════════════════════════════════════════
 
-// Load localStorage first so UI isn't blank while login loads
+// Animate loading screen canvas
+(function(){
+  const lc=document.getElementById('loading-canvas');
+  const lctx=lc.getContext('2d');
+  const GOLD='#c8a96e';
+  const shapes=[
+    {type:'circle',  color:GOLD, rot:0,   speed: 0.008},
+    {type:'triangle',color:GOLD, rot:1,   speed:-0.012},
+    {type:'compass', color:GOLD, rot:0.5, speed: 0.006}
+  ];
+  let lt=0;
+  function animateLoading(){
+    if(document.getElementById('loading-screen').classList.contains('gone'))return;
+    lctx.clearRect(0,0,280,280);
+    const glow=0.55+0.45*Math.sin(lt*2.8);
+    shapes.forEach((s,i)=>{
+      s.rot+=s.speed;
+      // Vary brightness subtly across the three shapes for depth
+      const bright=0.8+0.2*Math.sin(lt*2.8+i*1.2);
+      const alpha=Math.round(bright*255).toString(16).padStart(2,'0');
+      lctx.save();
+      lctx.translate(140,140);
+      lctx.rotate(s.rot);
+      drawShapeAtRadius(lctx,s.type,82+(i*30),GOLD+alpha,3.2,8*glow);
+      lctx.restore();
+    });
+    lt+=1/60;
+    requestAnimationFrame(animateLoading);
+  }
+  animateLoading();
+
+  // Organic loading bar — eases in fast then slows, finishes when hideLoadingScreen is called
+  const bar=document.getElementById('loading-bar-fill');
+  let barPct=0; let barRunning=true;
+  function animateBar(){
+    if(!barRunning)return;
+    // Ease curve: fast start, slows near 85%, never reaches 100% until forced
+    const target=barPct<60?barPct+0.9:barPct<80?barPct+0.35:barPct<90?barPct+0.08:barPct;
+    barPct=Math.min(target,91);
+    if(bar)bar.style.width=barPct+'%';
+    requestAnimationFrame(animateBar);
+  }
+  animateBar();
+  window._completeLoadBar=function(){
+    barRunning=false;
+    if(bar){bar.style.transition='width 0.4s ease';bar.style.width='100%';}
+  };
+})();
+
+function hideLoadingScreen(){
+  if(window._completeLoadBar) window._completeLoadBar();
+  const ls=document.getElementById('loading-screen');
+  setTimeout(()=>{ls.classList.add('fade-out');setTimeout(()=>ls.classList.add('gone'),650);},350);
+}
+
+// Load localStorage first
 load();
 
-// Ensure starter figure exists
+// Ensure starter figures exist
 if(figureCollection.length===0){
   figUidCounter=0;
-  const starter=getStarterFigure();
-  figureCollection.push(starter);
-  activeSealConfig=[starter.uid,null,null,null];
+  const starters=getStarterFigures();
+  figUidCounter=starters.length;
+  figureCollection.push(...starters);
+  activeSealConfig=starters.map(f=>f.uid);
   updateUniqueShapesOwned();
 }
 
-// Start render loop immediately so canvas isn't blank
+// Always build fresh before first render
 buildSealFiguresFromConfig();
 render();
+
+// Block canvas clicks until fully logged in
+let gameReady=false;
+canvas.style.pointerEvents='none';
+canvas.addEventListener('click',e=>{if(!gameReady){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
 
 // Check if returning player
 const savedUsername=localStorage.getItem('ms_username');
 if(savedUsername){
-  // Auto-login returning player
+  // Hide login overlay immediately — no delay for returning players
+  document.getElementById('login-overlay').classList.add('hidden');
   currentUserId=getDeviceId();
   currentUsername=savedUsername;
-  document.getElementById('login-username').value=savedUsername;
-  document.getElementById('login-status').textContent='Restoring your progress...';
-  cloudLoad().then(loaded=>{
-    document.getElementById('login-overlay').classList.add('hidden');
+  // Load from cloud in background, fall back to localStorage after 4s
+  const loginTimeout=setTimeout(()=>{
     afterLoad();
+    gameReady=true;
+    canvas.style.pointerEvents='auto';
+    hideLoadingScreen();
+  },4000);
+  cloudLoad().then(()=>{
+    clearTimeout(loginTimeout);
+    afterLoad();
+    gameReady=true;
+    canvas.style.pointerEvents='auto';
+    hideLoadingScreen();
   }).catch(()=>{
-    document.getElementById('login-overlay').classList.add('hidden');
+    clearTimeout(loginTimeout);
     afterLoad();
+    gameReady=true;
+    canvas.style.pointerEvents='auto';
+    hideLoadingScreen();
   });
 } else {
-  // New player — show login
-  afterLoad(); // init UI behind login screen
+  // New player — show loading briefly then login
+  setTimeout(()=>{
+    hideLoadingScreen();
+    document.getElementById('login-overlay').classList.remove('hidden');
+    afterLoad();
+  },1200);
 }
 
 // Auto-save to cloud every 30s
