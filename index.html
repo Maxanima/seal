@@ -16,7 +16,7 @@
   --text:#e8e0d0;--text-dim:#6a6060;--text-mid:#9a9090;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:var(--bg);font-family:'Cinzel',Georgia,serif;color:var(--text);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:transparent;font-family:'Cinzel',Georgia,serif;color:var(--text);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:
   radial-gradient(1px 1px at 10% 15%,rgba(255,255,255,0.45) 0%,transparent 100%),
   radial-gradient(1px 1px at 25% 60%,rgba(255,255,255,0.2) 0%,transparent 100%),
@@ -30,7 +30,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   radial-gradient(1px 1px at 78% 90%,rgba(255,255,255,0.25) 0%,transparent 100%)}
 
 /* TOP BAR */
-#top-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(180deg,rgba(4,4,10,0.98) 0%,transparent 100%);border-bottom:1px solid var(--border)}
+#top-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(180deg,rgba(4,4,10,0.98) 0%,transparent 100%)}
 #player-info{display:flex;align-items:center;gap:10px}
 #avatar-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;cursor:pointer;flex-shrink:0;box-shadow:0 0 12px rgba(200,169,110,0.35);transition:box-shadow 0.2s}
 #avatar-btn:hover{box-shadow:0 0 22px rgba(200,169,110,0.65)}
@@ -58,14 +58,23 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #rune-slots-ring.hidden{opacity:0;pointer-events:none}
 
 /* MAIN SCREEN MINING WIDGET */
-#main-mining-widget{position:fixed;top:62px;left:12px;z-index:41;background:rgba(4,4,10,0.9);border:1px solid rgba(0,255,136,0.22);border-radius:11px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(8px);width:112px;transition:border-color 0.3s,box-shadow 0.3s}
-#main-mining-widget.ready{border-color:rgba(0,255,136,0.55);box-shadow:0 0 12px rgba(0,255,136,0.15)}
-#mmw-label{font-size:7px;letter-spacing:1.5px;color:var(--text-dim);text-transform:uppercase}
-#mmw-bar-wrap{height:2px;background:rgba(0,255,136,0.1);border-radius:1px}
-#mmw-bar-fill{height:100%;background:linear-gradient(90deg,rgba(0,255,136,0.4),var(--green));border-radius:1px;transition:width 1s linear}
-#mmw-btn{background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.22);color:var(--green);font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:0.5px;padding:4px 0;border-radius:6px;cursor:pointer;transition:all 0.2s;text-align:center}
-#mmw-btn:hover:not([disabled]){background:rgba(0,255,136,0.18)}
-#mmw-btn[disabled]{color:var(--text-dim);border-color:var(--border);cursor:default;background:transparent;font-size:7.5px}
+/* ── MINING WIDGET (redesigned) ────────────────────────────── */
+@keyframes mineReadyPulse{0%,100%{box-shadow:0 0 8px rgba(200,169,110,0.2),0 0 0 1px rgba(200,169,110,0.15)}50%{box-shadow:0 0 22px rgba(200,169,110,0.45),0 0 0 1px rgba(200,169,110,0.4)}}
+@keyframes mineBarShimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+#mine-widget{position:fixed;top:68px;left:12px;z-index:41;width:118px;background:linear-gradient(145deg,rgba(4,4,22,0.97),rgba(6,3,18,0.94));border:1px solid rgba(0,200,100,0.18);border-radius:10px;padding:7px 9px 6px;cursor:pointer;backdrop-filter:blur(14px);transition:all 0.35s}
+#mine-widget::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,0.12),transparent);pointer-events:none}
+#mine-widget.mine-ready{border-color:rgba(200,169,110,0.45);animation:mineReadyPulse 1.8s ease-in-out infinite}
+#mine-top-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+#mine-icon{font-size:13px;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(0,255,136,0.6));transition:filter 0.35s}
+#mine-widget.mine-ready #mine-icon{filter:drop-shadow(0 0 8px rgba(200,169,110,0.9))}
+#mine-label{font-family:'Cinzel',serif;font-size:6px;letter-spacing:2.5px;color:rgba(0,255,136,0.45);text-transform:uppercase;flex:1;transition:color 0.35s}
+#mine-widget.mine-ready #mine-label{color:rgba(200,169,110,0.65);letter-spacing:2px}
+#mine-track{height:3px;background:rgba(0,255,136,0.07);border-radius:2px;overflow:hidden;position:relative}
+#mine-bar{height:100%;width:0%;border-radius:2px;transition:width 1s linear;background:linear-gradient(90deg,#00A84A,#00FF88,#00D4AA);background-size:200% 100%;animation:mineBarShimmer 3s linear infinite}
+#mine-status{font-family:'Cinzel',serif;font-size:8px;color:rgba(0,255,136,0.75);margin-top:4px;letter-spacing:0.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 0.2s;font-weight:600;opacity:0}
+#mine-status.show{opacity:1}
+#mine-widget.mine-ready #mine-status{color:rgba(200,169,110,0.9);font-size:7.5px;letter-spacing:1.2px;font-weight:700;opacity:1}
+/* mine-time-row removed — time shown inline in #mine-status */
 #booster-hud{position:fixed;top:128px;left:12px;z-index:40;display:none;flex-direction:column;gap:4px}
 #booster-hud.show{display:flex}
 .booster-active-pill{display:flex;align-items:center;gap:6px;background:rgba(155,89,255,0.12);border:1px solid rgba(155,89,255,0.28);border-radius:20px;padding:4px 10px;font-size:9.5px;color:var(--purple)}
@@ -80,11 +89,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 /* CANVAS */
 #canvas-wrap{position:fixed;top:96px;bottom:72px;left:0;right:0;display:flex;align-items:center;justify-content:center;z-index:1}
 #canvas-inner{position:relative;display:flex;align-items:center;justify-content:center}
-#sealCanvas{display:block;cursor:pointer;border-radius:50%;transition:filter 0.3s;filter:drop-shadow(0 0 28px rgba(200,169,110,0.08))}
-#sealCanvas:active{filter:brightness(1.18) drop-shadow(0 0 38px rgba(200,169,110,0.25))}
+#sealCanvas{display:block;cursor:pointer;background:transparent;transition:filter 0.15s}
+#sealCanvas:active{filter:brightness(1.2)}
 #rune-slots-ring{position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none;z-index:2}
-.rune-slot-el{position:absolute;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(200,169,110,0.15);background:rgba(4,4,10,0.82);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:border-color 0.35s,box-shadow 0.35s;}
-.rune-slot-el.filled{border-color:var(--rune-color,#fff);box-shadow:0 0 18px color-mix(in srgb,var(--rune-color,#fff) 50%,transparent),inset 0 0 12px color-mix(in srgb,var(--rune-color,#fff) 15%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rune-color,#000) 18%,rgba(4,4,10,0.92)) 0%,rgba(4,4,10,0.88) 100%)}
+.rune-slot-el{position:absolute;width:44px;height:44px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:border-color 0.35s,box-shadow 0.35s,opacity 0.35s;opacity:0;pointer-events:none}
+.rune-slot-el.filled{opacity:1;pointer-events:auto;border:1.5px solid var(--rune-color,#fff);box-shadow:0 0 18px color-mix(in srgb,var(--rune-color,#fff) 50%,transparent),inset 0 0 12px color-mix(in srgb,var(--rune-color,#fff) 15%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rune-color,#000) 18%,rgba(4,4,10,0.92)) 0%,rgba(4,4,10,0.88) 100%)}
 .slot-symbol{display:none}
 .slot-rune-char{display:none}
 .slot-svg{display:block}
@@ -137,6 +146,42 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .ptab.active{background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);border:1px solid rgba(200,169,110,0.3);box-shadow:0 0 8px rgba(200,169,110,0.1)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
+/* ── BACKGROUND THEMES ──────────────────────────────────── */
+/* Dark vignette at center so seal neon glows pop clearly */
+#bg-vignette{position:fixed;inset:0;background:radial-gradient(ellipse 50% 45% at 50% 54%,rgba(0,0,0,0.38) 0%,rgba(0,0,0,0.08) 55%,transparent 100%);pointer-events:none;z-index:2;transition:opacity 0.6s}
+
+/* Animated backgrounds applied to body */
+@keyframes goldShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes bloodPulse{0%,100%{opacity:0.7}50%{opacity:1}}
+@keyframes voidDrift{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+@keyframes arcaneSurge{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes awakenShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* Background body classes removed — bg-layer div handles all backgrounds now */
+
+/* ── BG-LAYER ANIMATIONS ─────────────────────────────────── */
+@keyframes bgGoldBreathe{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.35) saturate(1.2)}}
+@keyframes bgBloodBeat{0%,100%{filter:brightness(1) hue-rotate(0deg)}45%{filter:brightness(1.5) hue-rotate(-8deg)}50%{filter:brightness(1.4) hue-rotate(-8deg)}55%{filter:brightness(1.5) hue-rotate(-8deg)}}
+@keyframes bgVoidRotate{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(20deg) brightness(1.1)}}
+@keyframes bgArcaneFlicker{0%,100%{filter:brightness(1)}20%{filter:brightness(1.4) hue-rotate(15deg)}21%{filter:brightness(1)}60%{filter:brightness(1.25) hue-rotate(-10deg)}61%{filter:brightness(1)}}
+@keyframes bgFrostShimmer{0%,100%{filter:brightness(1) hue-rotate(0deg)}50%{filter:brightness(1.2) hue-rotate(10deg)}}
+@keyframes bgSolarFlare{0%,100%{filter:brightness(1) saturate(1)}40%{filter:brightness(1.4) saturate(1.3)}60%{filter:brightness(1.3) saturate(1.2)}}
+@keyframes bgAwaken{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(360deg) brightness(1.15)}}
+#bg-layer.anim-golden_dust{animation:bgGoldBreathe 5s ease-in-out infinite}
+#bg-layer.anim-blood_oracle{animation:bgBloodBeat 2.8s ease-in-out infinite}
+#bg-layer.anim-void_walker{animation:bgVoidRotate 20s linear infinite}
+#bg-layer.anim-arcane_storm{animation:bgArcaneFlicker 4s ease-in-out infinite}
+#bg-layer.anim-crystal_frost{animation:bgFrostShimmer 7s ease-in-out infinite}
+#bg-layer.anim-solar_flare{animation:bgSolarFlare 4s ease-in-out infinite}
+#bg-layer.anim-awakening{animation:bgAwaken 12s linear infinite}
+
+/* ── LORE GLYPH ANIMATION CLASSES ─────────────────────────── */
+@keyframes glyphTap{0%{transform:scale(1.4) rotate(45deg) translateZ(0)}100%{transform:scale(1) rotate(0deg) translateZ(0)}}
+@keyframes glyphReveal1{0%{transform:scale(1) translateZ(0)}50%{transform:scale(1.8) rotate(180deg) translateZ(0)}100%{transform:scale(1.4) rotate(360deg) translateZ(0)}}
+@keyframes glyphReveal2{0%{transform:scale(1.4) rotate(360deg) translateZ(0)}100%{transform:scale(2.4) rotate(720deg) translateZ(0);filter:drop-shadow(0 0 40px gold)}}
+.glyph-tap{animation:glyphTap 0.2s ease forwards!important}
+.glyph-reveal-phase1{animation:glyphReveal1 0.4s cubic-bezier(0.34,1.4,0.64,1) forwards!important}
+.glyph-reveal-phase2{animation:glyphReveal2 0.5s cubic-bezier(0.34,1.5,0.64,1) forwards!important}
 /* ── ONBOARDING ──────────────────────────────────────────── */
 #onboarding-overlay.open{display:flex}
 .ob-slide{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px;animation:fadeIn 0.35s ease}
@@ -241,7 +286,26 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #mining-fill{height:100%;background:linear-gradient(90deg,rgba(0,255,136,0.4),var(--green));border-radius:2px;transition:width 1s linear}
 #mining-label{font-size:9px;color:var(--text-dim);margin-top:5px;letter-spacing:1px}
 
-/* ─── FIGURE COLLECTION ─── */
+/* ── BACKGROUND GRID (Profile panel) ────────────────────── */
+.bg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.bg-card{border-radius:14px;border:1.5px solid rgba(255,255,255,0.06);padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:90px;position:relative;transition:all 0.2s;justify-content:space-between}
+.bg-card.bg-active{border-color:rgba(200,169,110,0.45);box-shadow:0 0 12px rgba(200,169,110,0.2)}
+.bg-card.bg-locked{justify-content:center;cursor:default}
+.bgc-name{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:0.8px;text-align:center}
+.bgc-badge{font-size:7.5px;color:var(--text-dim);letter-spacing:0.5px;text-transform:uppercase;text-align:center}
+.bgc-btn{font-family:'Cinzel',serif;font-size:8.5px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:8px;border:1px solid rgba(200,169,110,0.35);background:rgba(200,169,110,0.08);color:var(--gold);cursor:pointer;text-transform:uppercase;transition:all 0.2s;width:100%}
+.bgc-btn:hover{background:rgba(200,169,110,0.2)}
+.bgc-active{background:rgba(200,169,110,0.22);border-color:rgba(200,169,110,0.6);cursor:default}
+
+.fig-progress-wrap{margin-bottom:14px}
+.fig-progress-bar-bg{height:5px;background:rgba(200,169,110,0.1);border-radius:3px;overflow:hidden;border:1px solid rgba(200,169,110,0.15)}
+.fig-progress-bar-fill{height:100%;background:linear-gradient(90deg,rgba(200,169,110,0.5),var(--gold));border-radius:3px;transition:width 0.6s ease}
+.fig-mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.fig-type-header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 0 5px;border-top:1px solid var(--border);margin-top:6px}
+.fig-type-header:first-of-type{border-top:none;margin-top:0}
+.fig-mini-card{background:linear-gradient(145deg,rgba(20,20,40,0.92),rgba(10,10,22,0.85));border:2px solid var(--fc,rgba(255,255,255,0.1));border-radius:10px;padding:0 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:default;transition:transform 0.18s,box-shadow 0.18s;position:relative;overflow:hidden;box-shadow:0 0 8px color-mix(in srgb,var(--fc) 12%,transparent)}
+.fig-mini-card:hover{transform:scale(1.08);z-index:2;box-shadow:0 0 14px color-mix(in srgb,var(--fc) 28%,transparent)}
+.fig-mini-locked{background:rgba(255,255,255,0.015);border:1.5px dashed rgba(255,255,255,0.07);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;gap:3px;min-height:76px}
 .fig-collection-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .fig-coll-count{font-size:10px;color:var(--text-dim);letter-spacing:1px}
 .fig-sort-bar{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,0.3);border-radius:10px;padding:3px;border:1px solid var(--border)}
@@ -282,25 +346,35 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .fcr-param-row span:last-child{color:var(--text);font-weight:700}
 .fcr-hint{font-size:9.5px;color:var(--text-dim);margin-bottom:16px;letter-spacing:0.5px}
 
-/* RUNE GRID */
-.rune-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.rune-card{background:linear-gradient(145deg,rgba(18,10,36,0.97),rgba(10,6,22,0.92));border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all 0.22s;position:relative;overflow:hidden}
-.rune-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc,transparent) 16%,transparent) 0%,transparent 65%);pointer-events:none}
-.rune-card.owned{border-color:color-mix(in srgb,var(--rc) 42%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 14%,transparent)}
-.rune-card.equipped{border-color:color-mix(in srgb,var(--rc) 75%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 28%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--rc) 6%,rgba(18,10,36,0.97)),rgba(10,6,22,0.92))}
-.rune-card:not(.owned){opacity:0.28;filter:grayscale(0.85);cursor:default}
-.rune-card.owned:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--rc) 26%,transparent)}
-.rune-icon-wrap{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc,#fff) 22%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rc,#fff) 10%,rgba(0,0,0,0)) 0%,transparent 70%)}
-.rune-card.owned .rune-icon-wrap{border-color:color-mix(in srgb,var(--rc) 55%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--rc) 22%,transparent)}
-.rune-icon-wrap svg{width:30px;height:30px;display:block;color:var(--rc,rgba(255,255,255,0.15));transition:filter 0.3s}
+/* RUNE PANEL REDESIGN — Equipped slots row + premium inventory cards */
+.rune-slots-row{display:flex;gap:8px;justify-content:space-between;margin-bottom:2px}
+.rsl-slot{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);cursor:default;transition:all 0.25s;position:relative;min-height:84px;justify-content:center}
+.rsl-slot.rsl-filled{border-color:color-mix(in srgb,var(--rc,#fff) 40%,transparent);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc,#fff) 8%,transparent),transparent 70%);box-shadow:0 0 14px color-mix(in srgb,var(--rc,#fff) 14%,transparent);cursor:pointer}
+.rsl-slot.rsl-filled:hover{transform:translateY(-2px);box-shadow:0 4px 18px color-mix(in srgb,var(--rc,#fff) 24%,transparent)}
+.rsl-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc,#aaa) 30%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rc,#000) 12%,transparent),transparent)}
+.rsl-icon svg{width:28px;height:28px;display:block;filter:drop-shadow(0 0 5px var(--rc,rgba(255,255,255,0.3)))}
+.rsl-name{font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.5px;text-align:center;color:var(--text-dim);text-transform:uppercase;line-height:1.2;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.rsl-slot.rsl-filled .rsl-name{color:var(--rc,#fff)}
+.rsl-empty-icon{font-size:22px;color:rgba(255,255,255,0.1);line-height:1}
+.rsl-slot-num{position:absolute;top:4px;left:6px;font-size:7px;color:rgba(255,255,255,0.15);font-family:'Cinzel',serif;letter-spacing:0.5px}
+.rsl-tap-hint{font-size:7px;color:rgba(255,255,255,0.2);letter-spacing:0.5px;text-transform:uppercase}
+/* RUNE GRID — 3 columns */
+.rune-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+.rune-card{background:linear-gradient(145deg,rgba(14,8,28,0.97),rgba(8,4,18,0.92));border:1.5px solid rgba(255,255,255,0.06);border-radius:14px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:default;transition:all 0.22s;position:relative;overflow:hidden;min-height:112px}
+.rune-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc,transparent) 14%,transparent) 0%,transparent 62%);pointer-events:none}
+.rune-card.owned{border-color:color-mix(in srgb,var(--rc) 38%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 12%,transparent);cursor:pointer}
+.rune-card.equipped{border-color:color-mix(in srgb,var(--rc) 72%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--rc) 26%,transparent)}
+.rune-card.owned:hover{transform:translateY(-2px);box-shadow:0 5px 18px color-mix(in srgb,var(--rc) 24%,transparent)}
+.rune-card:not(.owned){opacity:0.28;filter:grayscale(0.8)}
+.rune-icon-wrap{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc,#fff) 25%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--rc,#fff) 10%,rgba(0,0,0,0)) 0%,transparent 70%)}
+.rune-card.owned .rune-icon-wrap{border-color:color-mix(in srgb,var(--rc) 55%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 20%,transparent)}
+.rune-icon-wrap svg{width:30px;height:30px;display:block;color:var(--rc,rgba(255,255,255,0.15))}
 .rune-card.owned .rune-icon-wrap svg{filter:drop-shadow(0 0 5px var(--rc))}
-.rune-card:not(.owned) .rune-icon-wrap svg{color:rgba(255,255,255,0.1);filter:none}
-.rune-symbol{font-size:0em;display:none}
-.rune-name{font-size:9px;letter-spacing:0.8px;color:var(--text-mid);text-transform:uppercase;text-align:center;line-height:1.2}
+.rune-name{font-size:9px;letter-spacing:0.6px;color:var(--text-mid);text-transform:uppercase;text-align:center;line-height:1.2}
 .rune-card.owned .rune-name{color:var(--text);font-weight:600}
-.rune-rarity-dot{width:5px;height:5px;border-radius:50%;background:var(--rc);box-shadow:0 0 4px var(--rc)}
-.rune-card:not(.owned) .rune-rarity-dot{background:rgba(255,255,255,0.12);box-shadow:none}
-.equipped-badge{position:absolute;top:5px;right:5px;font-size:7px;letter-spacing:0.8px;background:rgba(0,0,0,0.7);color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-radius:4px;padding:2px 4px}
+.rune-rarity-dot{width:22px;height:3px;border-radius:2px;background:var(--rc);box-shadow:0 0 4px var(--rc)}
+.rune-card:not(.owned) .rune-rarity-dot{background:rgba(255,255,255,0.1);box-shadow:none}
+.equipped-badge{position:absolute;top:5px;right:5px;font-size:6.5px;letter-spacing:0.8px;background:rgba(0,0,0,0.7);color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-radius:4px;padding:2px 4px;font-family:'Cinzel',serif;font-weight:700}
 .lock-badge{position:absolute;top:5px;left:5px;font-size:9px;opacity:0.25}
 .filter-bar{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
 .filter-btn{background:rgba(10,8,20,0.8);border:1px solid rgba(255,255,255,0.08);border-radius:20px;color:var(--text-dim);font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:0.8px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;text-transform:uppercase}
@@ -387,7 +461,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .ce-count{font-size:9px;color:var(--text-dim);margin-top:3px}
 
 /* LEADERBOARD */
-.lb-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);margin-bottom:6px}
+.lb-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);margin-bottom:3px;animation:fadeIn 0.2s ease}
 .lb-row.is-me{border-color:rgba(200,169,110,0.35);background:rgba(200,169,110,0.04)}
 .lb-rank{font-size:13px;font-weight:700;color:var(--text-dim);min-width:22px;text-align:center;flex-shrink:0}
 .lb-rank.gold-rank{color:var(--gold)}
@@ -434,7 +508,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #profile-header img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px rgba(200,169,110,0.3)}
 
 /* LOADING SCREEN */
-#loading-screen{position:fixed;inset:0;z-index:190;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity 0.6s ease}
+#loading-screen{position:fixed;inset:0;z-index:190;background:#04040a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity 0.6s ease}
 #loading-screen.fade-out{opacity:0;pointer-events:none}
 #loading-screen.gone{display:none}
 .loading-seal-wrap{position:relative;width:140px;height:140px}
@@ -444,7 +518,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .loading-bar-fill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light),var(--gold));box-shadow:0 0 8px rgba(200,169,110,0.6);transition:width 0.15s ease;position:relative}
 .loading-bar-fill::after{content:'';position:absolute;top:0;right:0;width:12px;height:100%;background:rgba(255,255,255,0.5);border-radius:3px;filter:blur(2px)}
 
-#login-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+#login-overlay{position:fixed;inset:0;z-index:200;background:#04040a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
 #login-overlay.hidden{display:none}
 .login-box{width:290px;text-align:center;padding:32px 24px;background:var(--surface);border:1px solid rgba(200,169,110,0.25);border-radius:20px;animation:modalPop 0.4s ease}
 .login-logo{font-size:52px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(200,169,110,0.5))}
@@ -473,12 +547,37 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .fcs-btn:hover{background:linear-gradient(135deg,rgba(200,169,110,0.32),rgba(200,169,110,0.14));box-shadow:0 0 10px rgba(200,169,110,0.25)}
 </style>
 </head>
+<!-- Full-screen background layer -->
+<div id="bg-layer" style="position:fixed;inset:0;z-index:0;background:#04040a;transition:background 0.8s ease"></div>
+<!-- Vignette lives at top level — position:fixed covers full viewport, never canvas-sized -->
+<div id="bg-vignette"></div>
+<canvas id="bg-particle-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 0.8s"></canvas>
 <body>
 
 <!-- TOP BAR -->
 <div id="top-bar">
   <div id="player-info">
-    <button id="avatar-btn"><img id="avatar-img" src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/></button>
+    <button id="avatar-btn"><svg viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg" style="display:block">
+      <defs>
+        <radialGradient id="avBg" cx="38%" cy="33%" r="68%">
+          <stop offset="0%" stop-color="#26105a"/>
+          <stop offset="55%" stop-color="#0a0325"/>
+          <stop offset="100%" stop-color="#040112"/>
+        </radialGradient>
+      </defs>
+      <!-- Deep space background -->
+      <circle cx="22" cy="22" r="21" fill="url(#avBg)"/>
+      <!-- Outer decorative ring -->
+      <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(200,169,110,0.28)" stroke-width="0.6" stroke-dasharray="2 3"/>
+      <!-- Mid ring -->
+      <circle cx="22" cy="22" r="13" fill="none" stroke="rgba(200,169,110,0.14)" stroke-width="0.5"/>
+      <!-- Inner glow circle -->
+      <circle cx="22" cy="22" r="7" fill="rgba(100,50,200,0.12)"/>
+      <!-- Perfectly centered ✦ using dominant-baseline -->
+      <text x="22" y="22" text-anchor="middle" dominant-baseline="central" font-size="14" fill="rgba(200,169,110,0.95)" font-family="Georgia,serif" letter-spacing="0">✦</text>
+      <!-- Gold border -->
+      <circle cx="22" cy="22" r="21" fill="none" stroke="rgba(200,169,110,0.5)" stroke-width="1"/>
+    </svg></button>
     <div class="info-block">
       <span class="info-label"><span id="info-label-text">Seal Mage</span> · Lv.<span id="level-val">1</span></span>
       <span class="info-val"><span id="xp-val">0</span>/<span id="xp-max">100</span> xp</span>
@@ -511,10 +610,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 </div>
 
 <!-- MAIN SCREEN MINING WIDGET -->
-<div id="main-mining-widget">
-  <div id="mmw-label">⛏ Mining</div>
-  <div id="mmw-bar-wrap"><div id="mmw-bar-fill" style="width:100%"></div></div>
-  <button id="mmw-btn">Collect Yield</button>
+<div id="mine-widget" onclick="onMineWidgetClick()">
+  <div id="mine-top-row">
+    <span id="mine-icon">⛏</span>
+    <span id="mine-label">MINING</span>
+  </div>
+  <div id="mine-track"><div id="mine-bar"></div></div>
+  <div id="mine-status">—</div>
 </div>
 
 <!-- HISTORY FEED -->
@@ -553,13 +655,25 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <button class="panel-close" onclick="closePanel('shop-panel')">✕</button>
     <h2>Arcane Emporium</h2>
     <div class="panel-tabs">
-      <button class="ptab active" onclick="shopTab(this,'shop-spheres')">⚡ Spheres</button>
+      <button class="ptab active" onclick="shopTab(this,'shop-spheres')">◉ Spheres</button>
       <button class="ptab" onclick="shopTab(this,'shop-cases')">📦 Cases</button>
       <button class="ptab" onclick="shopTab(this,'shop-boosters')">✨ Boost</button>
+      <button class="ptab" onclick="shopTab(this,'shop-market')">🏛 Market</button>
     </div>
     <div id="shop-spheres"></div>
     <div id="shop-cases" style="display:none"></div>
     <div id="shop-boosters" style="display:none"></div>
+    <div id="shop-market" style="display:none">
+      <div style="text-align:center;padding:40px 20px 30px">
+        <div style="font-size:40px;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(200,169,110,0.4))">🏛</div>
+        <div style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--gold);letter-spacing:2px;margin-bottom:8px">Marketplace</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:20px;letter-spacing:1.5px;text-transform:uppercase">Coming Soon</div>
+        <div style="background:linear-gradient(135deg,rgba(200,169,110,0.07),rgba(200,169,110,0.02));border:1px solid rgba(200,169,110,0.2);border-radius:14px;padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:10px;color:var(--text-mid);line-height:1.6">The Marketplace will allow players to list and trade discovered figures directly — rare combinations will have real collector value.</div>
+          <div style="font-size:10px;color:var(--text-mid);line-height:1.6">Prices are set in $SEAL. The rarer your figure, the higher you can list it.</div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -587,7 +701,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <button class="panel-close" onclick="closePanel('profile-panel')">✕</button>
     <h2>Chronicle</h2>
     <div id="profile-header">
-      <img id="profile-avatar-img" src="https://i.pravatar.cc/100?u=sealuser" alt="Avatar"/>
+      <div style="width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1a0a40,#04020a);border:2px solid rgba(200,169,110,0.5);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold);box-shadow:0 0 16px rgba(200,169,110,0.25);flex-shrink:0">✦</div>
       <div>
         <div style="font-size:14px;font-weight:700;color:var(--gold-light)">Seal Mage</div>
         <div style="font-size:10px;color:var(--text-dim);margin-top:3px">Level <span id="profile-level">1</span> · <span id="profile-xp">0</span>/<span id="profile-xp-max">100</span> XP</div>
@@ -613,7 +727,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     </div>
     <!-- Reset section — for testing / starting fresh -->
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
-      <div style="font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,0.18);text-transform:uppercase;margin-bottom:8px">Developer</div>
+      <div style="margin-top:16px">
+        <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px">✦ Backgrounds</div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.2);margin-bottom:6px">Unlock hidden themes — some are very hard to find.</div>
+        <div class="bg-grid" id="bg-grid"></div>
+      </div>
+      <div style="font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,0.18);text-transform:uppercase;margin-bottom:8px;margin-top:18px">Developer</div>
+      <button onclick="devUnlockAllBgs()" style="background:rgba(0,200,100,0.06);border:1px solid rgba(0,200,100,0.2);color:rgba(0,200,100,0.5);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:8px 20px;border-radius:8px;cursor:pointer;width:100%;margin-bottom:8px;text-transform:uppercase">Unlock All Backgrounds 🎨</button>
       <button id="reset-progress-btn" onclick="showResetConfirm()" style="background:rgba(255,68,102,0.06);border:1px solid rgba(255,68,102,0.2);color:rgba(255,68,102,0.5);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:8px 20px;border-radius:8px;cursor:pointer;width:100%;transition:all 0.2s;text-transform:uppercase">Reset All Progress</button>
     </div>
     <!-- Confirmation row (hidden by default) -->
@@ -633,8 +753,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div class="panel-handle"></div>
     <button class="panel-close" onclick="closePanel('runes-panel')">✕</button>
     <h2>Rune Grimoire</h2>
-    <p style="font-size:10px;color:var(--text-dim);text-align:center;margin-bottom:12px">Tap an owned rune to equip or manage it</p>
-    <div class="filter-bar" id="rune-filter-bar">
+
+    <!-- Equipped slots — 3 circles showing currently equipped runes -->
+    <div class="rune-slots-row" id="rune-slots-display"></div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar" id="rune-filter-bar" style="margin-top:14px">
       <button class="filter-btn active" onclick="setRuneFilter(this,'all')">All</button>
       <button class="filter-btn" onclick="setRuneFilter(this,'owned')">Owned</button>
       <button class="filter-btn" onclick="setRuneFilter(this,'equipped')">Equipped</button>
@@ -695,15 +819,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <button class="panel-close" onclick="closePanel('chest-panel')">✕</button>
     <h2>Sacred Reliquary</h2>
     <div class="panel-tabs">
-      <button class="ptab active" onclick="chestTab(this,'tab-rune-chests')">ᚠ Rune Chests</button>
-      <button class="ptab" onclick="chestTab(this,'tab-fig-chests')">◈ Figure Cases<div class="nav-badge" id="figchest-badge" style="position:relative;top:0;right:0;display:inline-block;margin-left:4px;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 5px var(--cyan);display:none"></div></button>
+      <button class="ptab active" onclick="chestTab(this,'tab-fig-chests')">📦 Figure Cases</button>
+      <button class="ptab" onclick="chestTab(this,'tab-rune-chests')">🌀 Rune Chests</button>
     </div>
-    <div id="tab-rune-chests">
+    <div id="tab-fig-chests">
+      <div id="fig-chest-list"></div>
+    </div>
+    <div id="tab-rune-chests" style="display:none">
       <div id="chest-list"></div>
       <div id="chest-result"></div>
-    </div>
-    <div id="tab-fig-chests" style="display:none">
-      <div id="fig-chest-list"></div>
     </div>
   </div>
 </div>
@@ -776,7 +900,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 <!-- PAYMENT -->
 <div id="payment-overlay" onclick="closeIfBg(event,this)">
   <div id="payment-modal">
-    <h3>Purchase Spheres</h3>
+    <h3>◉ Purchase Spheres</h3>
     <div class="pm-spheres" id="pm-spheres">0</div>
     <div class="pm-detail" id="pm-detail"></div>
     <div class="pm-btns">
@@ -823,7 +947,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 <div id="sphere-popup" style="display:none;position:fixed;top:58px;right:10px;z-index:200;background:linear-gradient(135deg,rgba(10,6,24,0.97),rgba(6,4,18,0.97));border:1px solid rgba(0,212,255,0.25);border-radius:14px;padding:14px 16px 12px;min-width:170px;backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,0.6)">
   <button onclick="window.closeResPopup()" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer">✕</button>
-  <div style="font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase">⚡ Spheres</div>
+  <div style="font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase">◉ Spheres</div>
   <div id="popup-sphere-val" style="font-size:22px;font-weight:700;color:var(--cyan);margin-bottom:5px">0</div>
   <div style="font-size:9px;color:var(--text-dim);line-height:1.55">Each tap costs 1 sphere.<br/>Earn from daily rewards,<br/>quests & rune bonuses.</div>
 </div>
@@ -915,6 +1039,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
+<!-- 4-FIGURE WARNING MODAL -->
+<div id="min-fig-modal" style="display:none;position:fixed;inset:0;z-index:450;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:linear-gradient(145deg,#0e0620,#07030f);border:2px solid rgba(200,169,110,0.35);border-radius:18px;padding:28px 22px;max-width:300px;width:100%;text-align:center;animation:cardIn 0.35s cubic-bezier(0.34,1.3,0.64,1)">
+    <div style="font-size:46px;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(200,169,110,0.5))">💥</div>
+    <div style="font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);margin-bottom:10px;letter-spacing:2px">Only 4 Figures!</div>
+    <div style="font-size:11px;color:var(--text-mid);line-height:1.6;margin-bottom:22px">You're using the same combination every tap.<br>Open <strong style="color:var(--gold)">Figure Cases</strong> to discover new shapes and unlock truly unique seals.</div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <button onclick="closeMinFigModal();setTimeout(()=>openPanel('chest-panel'),150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests 📦</button>
+      <button onclick="closeMinFigModal()" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Continue Tapping</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -953,18 +1090,49 @@ const ALL_SHAPES=['circle','triangle','compass','star','pentagon','ring','tri','
 const SHAPE_LABELS={circle:'Circle',triangle:'Triangle',compass:'Compass',star:'Star',pentagon:'Pentagon',ring:'Ring',tri:'Tri',trefoil:'Tri',crescent:'Ring',vesica:'Ring',lens:'Ring',diamond:'Diamond'};
 const SHAPE_ICONS={circle:'○',triangle:'△',compass:'✦',star:'★',pentagon:'⬠',ring:'◎',tri:'▲',trefoil:'▲',crescent:'◎',diamond:'✧'};
 
-// Figure colors — richer expanded palette
+// Figure colors — 8 vivid, distinct colours (pinks/white/pale removed)
 const FIG_COLORS=[
-  '#1E90FF','#00FFFF','#7FFF00','#FF69B4','#FFD700','#FF4500',
-  '#E040FB','#FF6B6B','#00FF88','#FF8844','#00FFF7','#FF80AB',
-  '#B0E0FF','#FFA0CC','#AAFFAA','#FFCC44'
+  '#39FF14', // Neon Green — electric bright
+  '#00FFCC', // Bright Cyan-Mint — vivid blue-green
+  '#00E5FF', // Abyssal Teal
+  '#FFD300', // Crypt Gold
+  '#FF4500', // Hellfire Orange
+  '#FF1744', // Vampire Blood
+  '#8A2BE2', // Witch Purple
+  '#1E90FF', // Wraith Blue
 ];
-// Figure sizes: XS=110, S=140, M=170, L=200, XL=225
+// Human-readable colour names for the 8 palette colours
+const COLOR_NAMES={
+  '#39FF14':'Neon',
+  '#00FFCC':'Cyan',
+  '#00E5FF':'Teal',
+  '#FFD300':'Gold',
+  '#FF4500':'Ember',
+  '#FF1744':'Crimson',
+  '#8A2BE2':'Violet',
+  '#1E90FF':'Azure',
+};
+// ── BACKGROUND SYSTEM — 8 unlockable themes ──────────────────────────────────
+const BACKGROUNDS=[
+  {id:'obsidian',     name:'Obsidian',      hint:'Always available.',              css:'',            animated:false},
+  {id:'golden_dust',  name:'Golden Dust',   hint:'Find your first Legendary seal.',css:'bg-golden',   animated:true},
+  {id:'blood_oracle', name:'Blood Oracle',  hint:'Find your first Mythic seal.',   css:'bg-blood',    animated:true},
+  {id:'void_walker',  name:'Void Walker',   hint:'Collect 777 figures in your collection.',     css:'bg-void',     animated:true},
+  {id:'arcane_storm', name:'Arcane Storm',  hint:'Open 50 Figure Cases.',          css:'bg-arcane',   animated:true},
+  {id:'crystal_frost',name:'Crystal Frost', hint:'Reach player Level 111.',         css:'bg-crystal',  animated:false},
+  {id:'solar_flare',  name:'Solar Flare',   hint:'Tap the seal 10,000 times.',        css:'bg-solar',    animated:false},
+  {id:'awakening',    name:'The Awakening', hint:'???',                            css:'bg-awakening',animated:true},
+];
 const FIG_SIZES=[110,140,170,200,225];
 const SIZE_LABELS={110:'XS',140:'S',170:'M',200:'L',225:'XL'};
-// Figure speeds: 1%..100% mapped to 0.0002..0.005
-const FIG_SPEEDS=[0.0005,0.001,0.002,0.003,0.004,0.005];
-const SPEED_PCT={0.0005:10,0.001:20,0.002:40,0.003:60,0.004:80,0.005:100};
+// Figure speeds: 3 tiers only — Slow / Med / Fast
+const FIG_SPEEDS=[0.001,0.003,0.005];
+const SPEED_TO_NUM={0.001:1,0.003:2,0.005:3};
+const SPEED_LABELS={0.001:'Slow',0.003:'Med',0.005:'Fast'};
+// Normalise any old speed value to the 3-tier system
+const SPEED_NORMALIZE={0.0005:0.001,0.001:0.001,0.002:0.003,0.003:0.003,0.004:0.005,0.005:0.005};
+// Total possible unique figures = 8 shapes × 8 colours × 5 sizes × 3 speeds × 2 directions = 1920
+const TOTAL_FIGURE_COMBINATIONS=1920;
 
 // ─── FIGURE CHEST TYPES (sold in shop, given from mining) ────
 const FIG_CHEST_TYPES=[
@@ -988,10 +1156,10 @@ const BOOSTERS=[
 ];
 
 const DAILY_REWARDS=[
-  {icon:'⚡',label:'+5 Spheres',spheres:5},
-  {icon:'⚡',label:'+10 Spheres',spheres:10},
+  {icon:'◉',label:'+5 Spheres',spheres:5},
+  {icon:'◉',label:'+10 Spheres',spheres:10},
   {icon:'📦',label:'Figure Case',figChest:'figure_case'},
-  {icon:'⚡',label:'+20 Spheres',spheres:20},
+  {icon:'🔮',label:'+20 Orbs',spheres:20},
   {icon:'📦',label:'Rune Chest',chest:'rune'},
   {icon:'📦',label:'Figure Case + 10⚡',figChest:'figure_case',spheres:10},
   {icon:'📦',label:'Figure Case + 50⚡',figChest:'figure_case',spheres:50},
@@ -1067,30 +1235,52 @@ let sealGallery=[];
 let sealHistory=[];
 let runesVisible=true,runeFilter='all',selectedRune=null;
 let onboardingDone=false;
+let unlockedBackgrounds=['obsidian']; // starts with default
+let activeBackground='obsidian';     // currently applied background
 let runeRotAngle=0;
 
 let figUidCounter=0; // monotonic ID for each figure
 
 // ═══════════════════════════════════════════════════════════════
+// FIGURE UNIQUENESS — no-duplicates system
+// A figure is uniquely identified by type+colour+size+speed+direction.
+// Normalise speed to 3-tier before fingerprinting so old saves don't
+// create phantom duplicates.
+// ═══════════════════════════════════════════════════════════════
+function figFingerprint(f){
+  const spd=SPEED_NORMALIZE[f.speed]||0.003;
+  const col=FIG_COLORS.includes(f.color)?f.color:'#FFD700';
+  return `${f.type}|${col}|${f.size}|${spd}|${f.direction}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
 // FIGURE HELPERS
 // ═══════════════════════════════════════════════════════════════
 
-function makeRandomFigure(pool){
-  const type=pool[Math.floor(Math.random()*pool.length)];
-  const color=FIG_COLORS[Math.floor(Math.random()*FIG_COLORS.length)];
-  const size=FIG_SIZES[Math.floor(Math.random()*FIG_SIZES.length)];
-  const speed=FIG_SPEEDS[Math.floor(Math.random()*FIG_SPEEDS.length)];
-  const direction=Math.random()<0.5?1:-1;
-  const rotation=Math.random()*Math.PI*2;
-  return {uid:++figUidCounter,type,color,size,speed,direction,rotation};
+function makeRandomFigure(){
+  // Build the set of already-owned fingerprints
+  const owned=new Set(figureCollection.map(f=>figFingerprint(f)));
+  // Iterate every possible combination and collect unseen ones
+  const available=[];
+  for(const type of ALL_SHAPES)
+    for(const color of FIG_COLORS)
+      for(const size of FIG_SIZES)
+        for(const speed of FIG_SPEEDS)
+          for(const direction of [1,-1]){
+            const fp=`${type}|${color}|${size}|${speed}|${direction}`;
+            if(!owned.has(fp)) available.push({type,color,size,speed,direction});
+          }
+  if(!available.length) return null; // collection fully discovered!
+  const pick=available[Math.floor(Math.random()*available.length)];
+  return {uid:++figUidCounter,...pick,rotation:Math.random()*Math.PI*2};
 }
 
 function getStarterFigures(){
   return [
-    {uid:1,type:'circle',  color:'#00ff88',size:170,speed:0.005, direction: 1,rotation:0},
-    {uid:2,type:'triangle',color:'#00d4ff',size:140,speed:0.003, direction:-1,rotation:0.5},
-    {uid:3,type:'compass', color:'#ffd700',size:200,speed:0.002, direction: 1,rotation:0.8},
-    {uid:4,type:'star',    color:'#ff69b4',size:110,speed:0.004, direction:-1,rotation:1.2},
+    {uid:1,type:'circle',  color:'#00FF88',size:170,speed:0.003,direction: 1,rotation:0},
+    {uid:2,type:'triangle',color:'#00FFFF',size:140,speed:0.001,direction:-1,rotation:0.5},
+    {uid:3,type:'compass', color:'#FFD700',size:200,speed:0.003,direction: 1,rotation:0.8},
+    {uid:4,type:'star',    color:'#E040FB',size:110,speed:0.005,direction:-1,rotation:1.2},
   ];
 }
 
@@ -1240,14 +1430,32 @@ function applyLoadedData(d){
   sealGallery=d.sealGallery??[];
   sealHistory=d.sealHistory??[]; // Bug #12 fix: restore history feed
   figureCollection=d.figureCollection??[];
-  // Migrate old shape type names to current canonical types
+  // ── Migrate old shape type names ──────────────────────────────
   const TYPE_MIGRATION={'trefoil':'tri','crescent':'ring','vesica':'ring','lens':'ring','piscis':'ring'};
   figureCollection=figureCollection.map(f=>TYPE_MIGRATION[f.type]?{...f,type:TYPE_MIGRATION[f.type]}:f);
-  // Also migrate types inside saved gallery figures
+  // ── Normalise colours and speeds to current valid sets ────────
+  figureCollection=figureCollection.map(f=>({
+    ...f,
+    color: FIG_COLORS.includes(f.color)?f.color:FIG_COLORS[Math.floor(Math.random()*FIG_COLORS.length)],
+    speed: SPEED_NORMALIZE[f.speed]||0.003
+  }));
+  // ── Enforce no-duplicates: keep first occurrence of each fingerprint
+  const _fpSeen=new Set();
+  figureCollection=figureCollection.filter(f=>{
+    const fp=figFingerprint(f);
+    if(_fpSeen.has(fp))return false;
+    _fpSeen.add(fp); return true;
+  });
+  // Also migrate gallery figure types/colors/speeds
   if(Array.isArray(sealGallery)){
     sealGallery=sealGallery.map(entry=>({
       ...entry,
-      figures:(entry.figures||[]).map(f=>TYPE_MIGRATION[f.type]?{...f,type:TYPE_MIGRATION[f.type]}:f)
+      figures:(entry.figures||[]).map(f=>{
+        const type=TYPE_MIGRATION[f.type]||f.type;
+        const color=FIG_COLORS.includes(f.color)?f.color:FIG_COLORS[0];
+        const speed=SPEED_NORMALIZE[f.speed]||0.003;
+        return {...f,type,color,speed};
+      })
     }));
   }
   activeSealConfig=d.activeSealConfig??[null,null,null,null];
@@ -1255,6 +1463,9 @@ function applyLoadedData(d){
   // Restore rune ring visibility from last session
   if(d.runesVisible!==undefined) runesVisible=d.runesVisible;
   onboardingDone=d.onboardingDone??false;
+  unlockedBackgrounds=d.unlockedBackgrounds||['obsidian'];
+  activeBackground=d.activeBackground||'obsidian';
+  applyBackground(activeBackground);
   // Restore dailyStats — persists per-session daily counters across page reloads
   if(d.dailyStats){dailyStats=Object.assign({dailyTotal:0,dailyRarePlus:0,dailySpheresSpent:0,lastDailyDate:''},d.dailyStats);}
   // Restore sealFigures — keeps the exact same seal visible when reopening the app
@@ -1275,12 +1486,14 @@ function applyLoadedData(d){
 }
 
 // Debounced save — waits 3s after last action before saving to avoid hammering DB
-function save(){
+function save(skipCloud=false){
   // Always save to localStorage immediately as backup
-  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,runesVisible,onboardingDone,lastSeen:Date.now()}));}catch(e){}
-  // Cloud save debounced
-  clearTimeout(saveDebounceTimer);
-  saveDebounceTimer=setTimeout(()=>cloudSave(),3000);
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,runesVisible,onboardingDone,unlockedBackgrounds,activeBackground,lastSeen:Date.now()}));}catch(e){}
+  // Cloud save debounced — skipped when called from animations to avoid browser loading bar
+  if(!skipCloud){
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer=setTimeout(()=>cloudSave(),3000);
+  }
 }
 
 function load(){
@@ -1351,6 +1564,9 @@ function afterLoad(){
   if(toggleIcon) toggleIcon.textContent=runesVisible?'◆':'◇';
   // Show onboarding for new users (after everything else is initialised)
   if(!onboardingDone) setTimeout(showOnboarding,400);
+  checkBackgrounds();
+  applyBackground(activeBackground);
+  setTimeout(()=>_bgParticles.init(),200);
 }
 
 
@@ -1494,7 +1710,9 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
   ctx2.save();                      // ← always save first
   ctx2.strokeStyle = color;
   ctx2.lineWidth   = lineW;
-  ctx2.shadowColor = color;
+  // Bright glow for very dark colours that wouldn't otherwise be visible
+  const GLOW_OVERRIDE={'#FF1744':'#FF1A1A'};
+  ctx2.shadowColor = GLOW_OVERRIDE[color.toUpperCase()]||GLOW_OVERRIDE[color]||color;
   ctx2.shadowBlur  = blurPx;
 
   if(type==='ring'){
@@ -1545,6 +1763,7 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
     ctx2.closePath();
 
   }else if(type==='diamond'){
+    // Curved diamond on canvas (user preferred this look for the live seal)
     const p=r*0.18;
     ctx2.moveTo(0,-r);
     ctx2.quadraticCurveTo( p,-p, r, 0);
@@ -1554,14 +1773,24 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
     ctx2.closePath();
 
   }else if(type==='tri'){
-    const pull=0.18;
+    // Tri: diamond-style — 3 inward-curved tips like diamond but triangular.
+    // Control pts at 20% rad near center = gentle inward curves, open center.
+    // Split-bezier: moveTo at smooth midpoint → no Skia closePath flicker.
+    ctx2.lineJoin='miter'; ctx2.miterLimit=20;
+    const rad=r*0.60, cf=0.20; // r*0.60: tips extend further, visual mass matches other figures
+    const vx=[],vy=[],cpx=[],cpy=[];
     for(let i=0;i<3;i++){
-      const a1=i*2*Math.PI/3-Math.PI/2, a2=(i+1)*2*Math.PI/3-Math.PI/2;
-      const x1=r*Math.cos(a1),y1=r*Math.sin(a1);
-      const x2=r*Math.cos(a2),y2=r*Math.sin(a2);
-      if(i===0) ctx2.moveTo(x1,y1); else ctx2.lineTo(x1,y1);
-      ctx2.quadraticCurveTo((x1+x2)*0.5*pull,(y1+y2)*0.5*pull,x2,y2);
+      const a=i*2*Math.PI/3-Math.PI/2;
+      vx[i]=rad*Math.cos(a); vy[i]=rad*Math.sin(a);
+      const aMid=a+Math.PI/3; // control angle: 60° after each tip
+      cpx[i]=cf*rad*Math.cos(aMid); cpy[i]=cf*rad*Math.sin(aMid);
     }
+    const mx=0.25*vx[2]+0.5*cpx[2]+0.25*vx[0], my=0.25*vy[2]+0.5*cpy[2]+0.25*vy[0];
+    ctx2.moveTo(mx,my);
+    ctx2.quadraticCurveTo(0.5*(cpx[2]+vx[0]),0.5*(cpy[2]+vy[0]),vx[0],vy[0]);
+    ctx2.quadraticCurveTo(cpx[0],cpy[0],vx[1],vy[1]);
+    ctx2.quadraticCurveTo(cpx[1],cpy[1],vx[2],vy[2]);
+    ctx2.quadraticCurveTo(0.5*(vx[2]+cpx[2]),0.5*(vy[2]+cpy[2]),mx,my);
     ctx2.closePath();
 
   }else{
@@ -1631,7 +1860,9 @@ function renderFigPreviewStatic(fig, canvasEl, scale){
   c.save(); c.translate(cr,cr);
   // Use thin stroke + modest blur so every shape reads as an outline, not filled.
   // lineW=1.2*dpr and blur=2.5*dpr keep strokes visually consistent across all types.
-  drawShapeAtRadius(c,fig.type,cr*s,fig.color,1.2*dpr,2.5*dpr);
+  // Tri has inward-curved sides that reduce visual mass — scale up to match other shapes
+  const figR = (fig.type==='tri') ? cr*s*1.5 : cr*s;
+  drawShapeAtRadius(c,fig.type,figR,fig.color,1.2*dpr,2.5*dpr);
   c.restore();
 }
 
@@ -1690,10 +1921,9 @@ function buildSealFiguresFromConfig(){
   // Shuffle guarantees random selection without repeating the same figure object.
   const picked=shuffled.slice(0,4);
 
-  // Assign figures to visual slots 0-3 (outer→inner).
-  // Slot assignment: sort by figure size descending so the largest figure
-  // gets the outermost slot — visually intuitive.
-  picked.sort((a,b)=>b.size-a.size);
+  // Sort by size descending. When sizes match, sort by uid ascending (stable tiebreaker)
+  // so the same figures always land in the same slots regardless of shuffle order.
+  picked.sort((a,b)=>b.size!==a.size?b.size-a.size:a.uid-b.uid);
 
   // Each figure gets the slot index matching its position.
   // SLOT_FRACTIONS[0]=outer, SLOT_FRACTIONS[3]=inner.
@@ -1734,7 +1964,10 @@ function buildFigCard(fig){
   card.appendChild(nameEl);
 
   const sizeLabel=SIZE_LABELS[fig.size]||'M';
-  const speedPct=SPEED_PCT[fig.speed]||Math.round((fig.speed/SPEED_MAX)*100);
+  const normSpeed=SPEED_NORMALIZE[fig.speed]||fig.speed;
+  const speedNum=SPEED_TO_NUM[normSpeed]||2;
+  const speedLabel=SPEED_LABELS[normSpeed]||'Med';
+  const speedBarPct=Math.round(speedNum/3*100);
   const sizeIdx=FIG_SIZES.indexOf(fig.size);
   const sizePct=Math.round(((sizeIdx<0?2:sizeIdx)+1)/FIG_SIZES.length*100);
   const dirLabel=fig.direction>0?'↻':'↺';
@@ -1750,8 +1983,8 @@ function buildFigCard(fig){
     </div>
     <div class="fig-card-v2-stat">
       <span class="fig-card-v2-stat-label">Speed</span>
-      <div class="fig-card-v2-bar"><div class="fig-card-v2-fill" style="width:${speedPct}%;background:${fig.color}99"></div></div>
-      <span class="fig-card-v2-val">${speedPct}%</span>
+      <div class="fig-card-v2-bar"><div class="fig-card-v2-fill" style="width:${speedBarPct}%;background:${fig.color}99"></div></div>
+      <span class="fig-card-v2-val">${speedNum} ${speedLabel}</span>
     </div>
     <div class="fig-card-v2-stat">
       <span class="fig-card-v2-stat-label">Dir</span>
@@ -1772,54 +2005,158 @@ function appendFigCards(el, figs){
 function buildFigGrid(){
   const el=document.getElementById('fig-collection-grid');
   el.innerHTML='';
-  const countEl=document.getElementById('fig-collection-count');
-  const list=figureCollection;
-  countEl.textContent=`${list.length} figure${list.length!==1?'s':''} · ${stats.uniqueShapesOwned}/${ALL_SHAPES.length} shapes`;
+  const total=TOTAL_FIGURE_COMBINATIONS;
+  const owned=figureCollection.length;
+  const pct=Math.round(owned/total*100);
 
-  if(list.length===0){
-    el.innerHTML='<div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:10px;letter-spacing:1px">No figures yet.<br/>Open a Figure Case to discover new shapes!</div>';
+  // ── Progress header ──────────────────────────────────────────
+  const progressWrap=document.createElement('div');
+  progressWrap.className='fig-progress-wrap';
+  progressWrap.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+      <span style="font-family:'Cinzel',serif;font-size:11px;color:var(--text)"><span style="color:var(--gold);font-size:14px;font-weight:700">${owned}</span> / ${total}</span>
+      <span style="font-size:9px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase">Discovered · ${pct}%</span>
+    </div>
+    <div class="fig-progress-bar-bg"><div class="fig-progress-bar-fill" style="width:${pct}%"></div></div>`;
+  el.appendChild(progressWrap);
+
+  if(owned===0){
+    el.innerHTML+='<div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:10px;letter-spacing:1px">Open a 📦 Figure Case to begin your collection!</div>';
     return;
   }
 
-  if(figSortMode==='shape'){
-    const groups={};
-    ALL_SHAPES.forEach(s=>{groups[s]=[];});
-    list.forEach(f=>{if(groups[f.type])groups[f.type].push(f);});
-    ALL_SHAPES.forEach(shapeType=>{
-      const figs=groups[shapeType];
-      if(!figs.length)return;
-      const hdr=document.createElement('div');
-      hdr.className='fig-group-header';
-      const iconWrap=document.createElement('div');
-      iconWrap.className='fig-group-icon';
-      iconWrap.style.background=figs[0].color+'18';
-      const icv=document.createElement('canvas');
-      const dpr=window.devicePixelRatio||1;
-      icv.width=32*dpr; icv.height=32*dpr;
-      icv.style.width='32px'; icv.style.height='32px';
-      renderFigPreviewStatic({...figs[0],size:170},icv,0.75);
-      iconWrap.appendChild(icv);
-      hdr.innerHTML=`<div class="fig-group-name">${SHAPE_LABELS[shapeType]}</div><div class="fig-group-count">${figs.length}</div>`;
-      hdr.prepend(iconWrap);
-      el.appendChild(hdr);
-      appendFigCards(el,figs);
+  // ── Shape Tabs — the primary navigation ────────────────────
+  // One tab per shape type. Tap = filter to that shape. Active = highlighted.
+  const discoveredTypes=new Set(figureCollection.map(f=>f.type));
+  let activeShapeFilter=null; // null = show all discovered shapes
+
+  // Persistent filter state key on the el for rebuild
+  if(el._shapeFilter!==undefined) activeShapeFilter=el._shapeFilter;
+
+  const tabRow=document.createElement('div');
+  tabRow.style.cssText='display:flex;gap:4px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none';
+  // "All" tab first
+  const allTab=document.createElement('button');
+  allTab.style.cssText=`flex-shrink:0;padding:6px 12px;border-radius:20px;border:1.5px solid ${activeShapeFilter===null?'rgba(200,169,110,0.6)':'rgba(255,255,255,0.08)'};background:${activeShapeFilter===null?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.3)'};color:${activeShapeFilter===null?'var(--gold)':'var(--text-dim)'};font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.8px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap`;
+  allTab.textContent='All';
+  allTab.onclick=()=>{el._shapeFilter=null;buildFigGrid();};
+  tabRow.appendChild(allTab);
+
+  ALL_SHAPES.forEach(type=>{
+    const has=discoveredTypes.has(type);
+    if(!has)return; // only show discovered shapes as tabs
+    const count=figureCollection.filter(f=>f.type===type).length;
+    const sampleCol=figureCollection.find(f=>f.type===type)?.color||'#FFD700';
+    const isActive=activeShapeFilter===type;
+    const IS=16,IR=6;
+    const btn=document.createElement('button');
+    btn.style.cssText=`flex-shrink:0;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:20px;border:1.5px solid ${isActive?sampleCol+'88':'rgba(255,255,255,0.08)'};background:${isActive?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.3)'};cursor:pointer;transition:all 0.2s;white-space:nowrap`;
+    btn.innerHTML=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${sampleCol}" stroke-width="1.8" style="flex-shrink:0;filter:${isActive?'drop-shadow(0 0 3px '+sampleCol+')':'none'}">${shapePathStr(type,IR,IS/2,IS/2)}</svg><span style="font-family:'Cinzel',serif;font-size:8px;color:${isActive?sampleCol:'var(--text-dim)'};letter-spacing:0.3px">${count}</span>`;
+    btn.onclick=()=>{el._shapeFilter=type;buildFigGrid();};
+    tabRow.appendChild(btn);
+  });
+  el.appendChild(tabRow);
+
+  // ── Per-shape groups (filtered) ──────────────────────────────
+  const TOTAL_PER_SHAPE=total/ALL_SHAPES.length; // 240 per shape
+  const miniGrid=document.createElement('div');
+  miniGrid.className='fig-mini-grid';
+
+  const shapesToShow=activeShapeFilter?[activeShapeFilter]:ALL_SHAPES;
+
+  shapesToShow.forEach(type=>{
+    const group=figureCollection.filter(f=>f.type===type);
+    if(!group.length)return;
+
+    // Sort within group
+    if(figSortMode==='size') group.sort((a,b)=>b.size-a.size);
+    else if(figSortMode==='speed') group.sort((a,b)=>b.speed-a.speed);
+    else if(figSortMode==='color') group.sort((a,b)=>FIG_COLORS.indexOf(a.color)-FIG_COLORS.indexOf(b.color));
+    else group.sort((a,b)=>a.uid-b.uid);
+
+    // Color filter state per type
+    const colorFilterKey='_colorFilter_'+type;
+    const activeColorFilter=el[colorFilterKey]||null;
+    const colorCounts=FIG_COLORS.map(col=>({col,n:group.filter(f=>f.color===col).length}));
+
+    const hdr=document.createElement('div');
+    hdr.className='fig-type-header';
+    hdr.id='fig-group-'+type;
+    const IS=26,IR=10;
+    const sampleColor=group[0]?.color||'#FFD700';
+    const iconSvg=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${sampleColor}" stroke-width="2" style="filter:drop-shadow(0 0 4px ${sampleColor})">${shapePathStr(type,IR,IS/2,IS/2)}</svg>`;
+    hdr.innerHTML=`<div style="width:${IS}px;height:${IS}px">${iconSvg}</div><span style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:1.5px;flex:1">${SHAPE_LABELS[type]}</span><span style="font-size:8.5px;color:var(--text-dim);background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:2px 7px">${group.length}/${TOTAL_PER_SHAPE}</span>`;
+    miniGrid.appendChild(hdr);
+
+    // Color filter bar — clickable to filter stamps by color
+    const colorBar=document.createElement('div');
+    colorBar.style.cssText='display:flex;gap:3px;margin-bottom:8px;padding:0 2px;flex-wrap:wrap';
+    // "All colors" pill
+    const allPill=document.createElement('button');
+    const allActive=activeColorFilter===null;
+    allPill.style.cssText=`display:flex;align-items:center;gap:2px;padding:3px 7px;border-radius:10px;background:${allActive?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.3)'};border:1px solid ${allActive?'rgba(200,169,110,0.5)':'rgba(255,255,255,0.06)'};cursor:pointer`;
+    allPill.innerHTML=`<span style="font-size:8px;color:${allActive?'var(--gold)':'var(--text-dim)'};font-family:'Cinzel',serif;letter-spacing:0.5px">All</span>`;
+    allPill.onclick=()=>{el[colorFilterKey]=null;buildFigGrid();};
+    colorBar.appendChild(allPill);
+
+    colorCounts.forEach(({col,n})=>{
+      if(n===0)return; // skip colors not owned
+      const isColActive=activeColorFilter===col;
+      const pill=document.createElement('button');
+      pill.style.cssText=`display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:10px;background:${isColActive?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.3)'};border:1.5px solid ${isColActive?col+'99':col+'33'};cursor:pointer;transition:all 0.18s`;
+      pill.innerHTML=`<span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;box-shadow:${isColActive?'0 0 6px '+col:'none'}"></span><span style="font-size:8px;color:${isColActive?col:'rgba(255,255,255,0.55)'};font-family:'Cinzel',serif">${n}</span>`;
+      pill.onclick=()=>{el[colorFilterKey]=isColActive?null:col;buildFigGrid();};
+      colorBar.appendChild(pill);
     });
-  } else if(figSortMode==='size'){
-    const sizeOrder=[225,200,170,140,110];
-    sizeOrder.forEach(sizeVal=>{
-      const figs=list.filter(f=>f.size===sizeVal);
-      if(!figs.length)return;
-      const hdr=document.createElement('div');
-      hdr.className='fig-size-header';
-      hdr.innerHTML=`<div class="fig-size-badge">${SIZE_LABELS[sizeVal]}</div><div class="fig-size-count">${figs.length} figure${figs.length!==1?'s':''}</div>`;
-      el.appendChild(hdr);
-      appendFigCards(el,figs);
+    miniGrid.appendChild(colorBar);
+
+    // Filter stamps by active color if set
+    const filtered=activeColorFilter?group.filter(f=>f.color===activeColorFilter):group;
+
+    filtered.forEach(fig=>{
+      const card=document.createElement('div');
+      card.className='fig-mini-card';
+      card.style.setProperty('--fc',fig.color);
+      card.style.background=`linear-gradient(145deg,color-mix(in srgb,${fig.color} 14%,rgba(14,14,28,0.95)),rgba(8,8,18,0.9))`;
+      const svg=`<svg viewBox="0 0 60 60" width="100%" style="display:block;filter:drop-shadow(0 0 10px ${fig.color})" fill="none" stroke="${fig.color}" stroke-width="2.2">${shapePathStr(fig.type,26,30,30)}</svg>`;
+      const normSpd=SPEED_NORMALIZE[fig.speed]||fig.speed;
+      const speedNum=SPEED_TO_NUM[normSpd]||2;
+      const sizeLabel=SIZE_LABELS[fig.size]||'?';
+      const speedBadge=speedDirBadgeHTML(fig.direction,speedNum,fig.color,22);
+      const shapeMicro=(SHAPE_LABELS[fig.type]||'?').toUpperCase();
+      card.innerHTML=`
+        <div style="font-size:6px;font-family:'Cinzel',serif;letter-spacing:1px;color:${fig.color};opacity:0.65;text-align:center;padding:2px 0 0;line-height:1">${shapeMicro}</div>
+        ${svg}
+        <div style="display:flex;justify-content:center;align-items:center;width:100%;gap:5px;padding:0 2px;margin-top:2px">
+          <span style="display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,0.45);border:1px solid ${fig.color}44;font-size:11px;font-weight:700;color:${fig.color};font-family:'Cinzel',serif;letter-spacing:0.5px;line-height:1">${sizeLabel}</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,0.45);border:1px solid ${fig.color}44;font-size:11px;font-weight:700;color:${fig.color};font-family:'Cinzel',serif;letter-spacing:0.5px;line-height:1">${fig.direction>0?'↻':'↺'}${speedNum}</span>
+        </div>`;
+      miniGrid.appendChild(card);
     });
-  } else if(figSortMode==='speed'){
-    appendFigCards(el,[...list].sort((a,b)=>b.speed-a.speed));
-  } else if(figSortMode==='color'){
-    appendFigCards(el,[...list].sort((a,b)=>a.color.localeCompare(b.color)));
+
+    // Undiscovered count placeholder (if any remain)
+    const remaining=TOTAL_PER_SHAPE-group.length;
+    if(remaining>0){
+      const lockCard=document.createElement('div');
+      lockCard.className='fig-mini-locked';
+      lockCard.innerHTML=`<div style="font-size:16px;opacity:0.25">?</div><div style="font-size:6px;opacity:0.3;letter-spacing:0.5px">${remaining} left</div>`;
+      miniGrid.appendChild(lockCard);
+    }
+  });
+
+  // Shapes not yet discovered at all
+  const undiscoveredTypes=ALL_SHAPES.filter(t=>!discoveredTypes.has(t));
+  if(undiscoveredTypes.length>0){
+    const hdr=document.createElement('div');
+    hdr.className='fig-type-header';
+    hdr.style.opacity='0.4';
+    hdr.innerHTML=`<span style="font-size:20px">?</span><span style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim);flex:1">${undiscoveredTypes.length} shape${undiscoveredTypes.length!==1?'s':''} undiscovered</span>`;
+    miniGrid.appendChild(hdr);
   }
+
+  el.appendChild(miniGrid);
+  const countEl=document.getElementById('fig-collection-count');
+  if(countEl)countEl.textContent=`${owned} / ${total} · ${discoveredTypes.size}/${ALL_SHAPES.length} shapes`;
 }
 
 window.setFigSort=function(btn,mode){
@@ -1859,8 +2196,7 @@ function updateRuneSlotsRing(){
       el.innerHTML=`<svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="${rune.color}" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${rune.color});display:block">${innerSvg}</svg>`;
     } else {
       el.style.removeProperty('--rune-color');
-      // Empty slot: a soft dotted circle suggesting a slot is available
-      el.innerHTML=`<svg viewBox="0 0 40 40" width="20" height="20" fill="none" stroke="rgba(200,169,110,0.18)" stroke-width="1.5" stroke-dasharray="3 3"><circle cx="20" cy="20" r="12"/></svg>`;
+      el.innerHTML=''; // empty slot is invisible — no SVG to avoid colored ring artifacts
     }
   });
 }
@@ -1886,6 +2222,16 @@ function getDiscount(){return Math.min(getBonus('shopDiscount'),0.5);}
 // SEAL GENERATION
 // ═══════════════════════════════════════════════════════════════
 function generateSeal(){
+  // Warn new users who are still on their starting 4 figures
+  if(figureCollection.length<=4 && stats.total>=1 && !_minFigWarnShown){
+    _minFigWarnShown=true;
+    setTimeout(()=>{
+      const m=document.getElementById('min-fig-modal');
+      if(m) m.style.display='flex';
+    },400);
+  }
+  // Check backgrounds on milestone tap counts
+  if(stats.total>0 && stats.total%100===0) setTimeout(checkBackgrounds,100);
   // Pick a fresh set of 4 distinct figures for this tap
   buildSealFiguresFromConfig();
   stats.total++;
@@ -1901,73 +2247,53 @@ function generateSeal(){
 
 function checkRarity(){
   const sb=getBonus('sealBonus'), smult=boosterActive('double_seal')?2:1;
-  const luckMult=boosterActive('lucky_tap')?2:1;
-  const figs=sealFigures; // always 4
+  const figs=sealFigures;
+  if(!figs||figs.length<4){updateSeal();return'common';}
 
-  // topCount: highest frequency of any single value for a given param across 4 figures
-  // e.g. [circle,circle,star,circle] → 3
-  function topCount(key){
-    const m={};
-    figs.forEach(f=>m[f[key]]=(m[f[key]]||0)+1);
-    return Math.max(...Object.values(m));
-  }
-  function topCountSpeed(){
-    const m={};
-    figs.forEach(f=>{const k=Math.round(f.speed*10000);m[k]=(m[k]||0)+1;});
-    return Math.max(...Object.values(m));
-  }
-
-  // Each param scores: 4-of-a-kind=3pts, 3-of-a-kind=1pt, pair=0pt
-  // Direction excluded (only 2 values, always trivially 2+2 or 3+1)
-  function pts(v){ return v===4?3 : v===3?1 : 0; }
-
-  const shapeM = topCount('type');
-  const colorM = topCount('color');
-  const sizeM  = topCount('size');
-  const speedM = topCountSpeed();
-
-  // Score system: each of 4 params (shape, color, size, speed) scores:
-  //   4-of-a-kind = 3pts, 3-of-a-kind = 1pt, pair or less = 0pts. Max = 12.
-  // With replacement sampling from small collections, identical figures push score up naturally.
-  // Thresholds tuned so players feel progression without it being trivial.
-
-  const score = pts(shapeM) + pts(colorM) + pts(sizeM) + pts(speedM);
-  const luckBonus = luckMult > 1 ? 2 : 0;
-  const total = score + luckBonus;
+  // ── New rarity logic ─────────────────────────────────────────
+  // Score based on SHAPE matches and COLOUR matches only.
+  // Players collect figures of the same type or colour to increase odds.
+  // 4-of-a-kind = 4 pts, 3-of-a-kind = 2 pts, per category. Max = 8.
+  const shapeMap={}, colorMap={};
+  figs.forEach(f=>{
+    shapeMap[f.type]=(shapeMap[f.type]||0)+1;
+    colorMap[f.color]=(colorMap[f.color]||0)+1;
+  });
+  const maxShape=Math.max(...Object.values(shapeMap));
+  const maxColor=Math.max(...Object.values(colorMap));
+  let score=0;
+  if(maxShape>=4)score+=4; else if(maxShape>=3)score+=2;
+  if(maxColor>=4)score+=4; else if(maxColor>=3)score+=2;
+  if(boosterActive('lucky_tap'))score+=1; // Lucky Touch +1 point
 
   let rarity='common';
-
-  // ETHEREAL  — score 12: all 4 params perfectly match (very rare, near-impossible randomly)
-  if(total >= 12){
-    stats.ethereal++; seal+=1*(1+sb)*smult;
+  // score 8: Mythic   — perfect on BOTH shape and colour (all 4 same type + all 4 same colour)
+  if(score>=8){
+    stats.ethereal++; seal+=1.0*(1+sb)*smult;
     flashRarity('MYTHIC','#ef4444');
     spawnParticles('✦','#ef4444',8); rarity='ethereal';
   }
-  // LEGENDARY — score 6+: two params all-match (e.g. same shape + same color across all 4)
-  else if(total >= 6){
+  // score 6: Legendary — perfect on one + triple on the other
+  else if(score>=6){
     stats.legendary++; seal+=0.1*(1+sb)*smult;
     flashRarity('LEGENDARY','#fbbf24');
     spawnParticles('★','#fbbf24',5); rarity='legendary';
   }
-  // MYTHIC    — score 3+: one param all-match OR two triples
-  else if(total >= 3){
+  // score 4: Epic      — perfect on one category (all 4 same shape OR all 4 same colour)
+  else if(score>=4){
     stats.mythic++; seal+=0.01*(1+sb)*smult;
     flashRarity('EPIC','#f97316');
     spawnParticles('◈','#f97316',4); rarity='mythic';
   }
-  // RARE      — score 2: two triples, or score 1 with luck roll
-  else if(total >= 2){
+  // score 2: Rare      — triple on one category (3 same shape OR 3 same colour)
+  else if(score>=2){
     stats.rare++; seal+=0.001*(1+sb)*smult;
     flashRarity('RARE','#a855f7');
     spawnParticles('✧','#a855f7',3); rarity='rare';
   }
-  else if(total >= 1 && Math.random() < 0.5 * luckMult){
-    stats.rare++; seal+=0.0005*(1+sb)*smult;
-    flashRarity('RARE','#a855f7');
-    spawnParticles('✧','#a855f7',2); rarity='rare';
-  }
 
   updateSeal();
+  if(rarity!=='common') checkBackgrounds(); // unlock backgrounds based on milestone
   return rarity;
 }
 
@@ -2034,49 +2360,72 @@ function saveToGallery(rarity){
   if(galleryTab&&galleryTab.style.display!=='none'){buildGallery();}
 }
 // ═══════════════════════════════════════════════════════════════
+// SPEED+DIRECTION BADGE — circular arrow with speed number inside
+// Used in gallery card cells and figures panel mini stamps.
+// ═══════════════════════════════════════════════════════════════
+function speedDirBadgeHTML(direction, speedNum, color, sz){
+  sz=sz||22;
+  const arrowChar=direction>0?'↻':'↺';
+  // Number at 30% of badge size — small enough to sit inside the arc without touching it
+  const numSz=Math.round(sz*0.30);
+  // The circular arc of ↻/↺ has its visual center slightly below the character center
+  const nudge=Math.round(sz*0.08);
+  return `<div style="position:relative;width:${sz}px;height:${sz}px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:${sz}px;color:${color};line-height:1;filter:drop-shadow(0 0 3px ${color})">${arrowChar}</span><span style="position:absolute;font-size:${numSz}px;font-weight:900;color:${color};line-height:1;margin-top:${nudge}px;letter-spacing:0">${speedNum}</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
 // GLOBAL SHAPE PATH GENERATOR — used by gallery, onboarding, etc.
 // ═══════════════════════════════════════════════════════════════
 function shapePathStr(type,r,cx,cy){
   cx=cx||r; cy=cy||r;
   if(type==='circle') return `<circle cx="${cx}" cy="${cy}" r="${r*0.46}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
-  if(type==='ring') return `<circle cx="${cx}" cy="${cy}" r="${r*0.44}" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="${r*0.25}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  if(type==='ring') return `<circle cx="${cx}" cy="${cy}" r="${r*0.46}" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="${r*0.26}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
   if(type==='triangle'){
-    const rad=r*0.46, shift=r*0.10, pts=[];
+    const rad=r*0.48, shift=r*0.09, pts=[];
     for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2;pts.push(`${cx+rad*Math.cos(a)},${cy+shift+rad*Math.sin(a)}`);}
     return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
   }
   if(type==='compass'){
-    const o=r*0.46, inn=o*0.20;
+    const o=r*0.50, inn=o*0.20;
     const pts=[[cx,cy-o],[cx+inn,cy-inn],[cx+o,cy],[cx+inn,cy+inn],[cx,cy+o],[cx-inn,cy+inn],[cx-o,cy],[cx-inn,cy-inn]];
     return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-miterlimit="10"/>`;
   }
   if(type==='star'){
-    const outer=r*0.46, inner=outer/2.4, pts=[];
+    const outer=r*0.50, inner=outer/2.3, pts=[];
     for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2===0?outer:inner;pts.push(`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`);}
     return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
   }
   if(type==='pentagon'){
-    const rad=r*0.46, pts=[];
+    const rad=r*0.48, pts=[];
     for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;pts.push(`${cx+rad*Math.cos(a)},${cy+rad*Math.sin(a)}`);}
     return `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
   }
+  // Tri: organic deep-concave 3-arm shape matching the canvas version
   if(type==='tri'){
-    const rad=r*0.46, pull=0.18, pts3=[];
+    // Tri SVG: diamond-style matching canvas exactly — rad=0.50, cf=0.20, split-bezier
+    const rad=r*0.60, cf=0.20;
+    const vx=[],vy=[],cpxa=[],cpya=[];
     for(let i=0;i<3;i++){
-      const a1=i*2*Math.PI/3-Math.PI/2, a2=(i+1)*2*Math.PI/3-Math.PI/2;
-      const x1=cx+rad*Math.cos(a1), y1=cy+rad*Math.sin(a1);
-      const x2=cx+rad*Math.cos(a2), y2=cy+rad*Math.sin(a2);
-      const cpx=(x1-cx+x2-cx)*0.5*pull+cx, cpy=(y1-cy+y2-cy)*0.5*pull+cy;
-      pts3.push(i===0?`M${x1.toFixed(1)},${y1.toFixed(1)}`:`L${x1.toFixed(1)},${y1.toFixed(1)}`);
-      pts3.push(`Q${cpx.toFixed(1)},${cpy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
+      const a=i*2*Math.PI/3-Math.PI/2;
+      vx[i]=cx+rad*Math.cos(a); vy[i]=cy+rad*Math.sin(a);
+      const aMid=a+Math.PI/3;
+      cpxa[i]=cx+cf*rad*Math.cos(aMid); cpya[i]=cy+cf*rad*Math.sin(aMid);
     }
-    return `<path d="${pts3.join(' ')}Z" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+    const mx=(0.25*vx[2]+0.5*cpxa[2]+0.25*vx[0]).toFixed(1);
+    const my=(0.25*vy[2]+0.5*cpya[2]+0.25*vy[0]).toFixed(1);
+    const d=`M${mx},${my}`
+      +` Q${(0.5*(cpxa[2]+vx[0])).toFixed(1)},${(0.5*(cpya[2]+vy[0])).toFixed(1)} ${vx[0].toFixed(1)},${vy[0].toFixed(1)}`
+      +` Q${cpxa[0].toFixed(1)},${cpya[0].toFixed(1)} ${vx[1].toFixed(1)},${vy[1].toFixed(1)}`
+      +` Q${cpxa[1].toFixed(1)},${cpya[1].toFixed(1)} ${vx[2].toFixed(1)},${vy[2].toFixed(1)}`
+      +` Q${(0.5*(vx[2]+cpxa[2])).toFixed(1)},${(0.5*(vy[2]+cpya[2])).toFixed(1)} ${mx},${my}Z`;
+    return `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-miterlimit="20"/>`;
   }
+  // Diamond: curved bezier sides with sharp tips — matches live seal canvas version
   if(type==='diamond'){
-    const rad=r*0.46, p=rad*0.18;
-    return `<path d="M ${cx} ${cy-rad} Q ${cx+p} ${cy-p} ${cx+rad} ${cy} Q ${cx+p} ${cy+p} ${cx} ${cy+rad} Q ${cx-p} ${cy+p} ${cx-rad} ${cy} Q ${cx-p} ${cy-p} ${cx} ${cy-rad} Z" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+    const rad=r*0.50, p=rad*0.16;
+    return `<path d="M${cx.toFixed(1)},${(cy-rad).toFixed(1)} Q${(cx+p).toFixed(1)},${(cy-p).toFixed(1)} ${(cx+rad).toFixed(1)},${cy.toFixed(1)} Q${(cx+p).toFixed(1)},${(cy+p).toFixed(1)} ${cx.toFixed(1)},${(cy+rad).toFixed(1)} Q${(cx-p).toFixed(1)},${(cy+p).toFixed(1)} ${(cx-rad).toFixed(1)},${cy.toFixed(1)} Q${(cx-p).toFixed(1)},${(cy-p).toFixed(1)} ${cx.toFixed(1)},${(cy-rad).toFixed(1)}Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-miterlimit="20"/>`;
   }
-  return `<circle cx="${cx}" cy="${cy}" r="${r*0.44}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r*0.46}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
 }
 
 function buildGallery(){
@@ -2099,23 +2448,18 @@ function buildGallery(){
     const fc=th.border;
     const card=document.createElement('div');
     card.className='gallery-card';
-    // Playing-card proportions: image 1:1 + compact 2×2 stat grid ≈ 1.5:1 total
     card.style.cssText=`background:linear-gradient(170deg,${th.bg1},${th.bg2});border:3px solid ${fc};border-radius:14px;overflow:hidden;position:relative;box-shadow:0 0 26px ${th.glow},0 6px 20px rgba(0,0,0,0.85);transition:transform 0.3s;animation:cardIn 0.35s cubic-bezier(0.34,1.3,0.64,1) ${cardIdx*0.05}s both;`;
-    // Inner frame
     const innerFrame=document.createElement('div');
     innerFrame.style.cssText=`position:absolute;inset:4px;border:1px solid ${fc}44;border-radius:10px;pointer-events:none;z-index:10;`;
     card.appendChild(innerFrame);
-    // Shimmer
     const sheen=document.createElement('div');
     sheen.style.cssText=`position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,${th.foil} 50%,transparent 70%);pointer-events:none;z-index:6;transition:opacity 0.3s;opacity:0;border-radius:13px;`;
     card.appendChild(sheen);
     card.addEventListener('mouseenter',()=>{sheen.style.opacity='1';card.style.transform='translateY(-3px)';});
     card.addEventListener('mouseleave',()=>{sheen.style.opacity='0';card.style.transform='';});
-    // Snapshot image — square (1:1) so card proportions stay playing-card-like
     const img=new Image(); img.src=entry.snap; img.alt=entry.rarity;
     img.style.cssText='width:100%;display:block;background:#04040a;aspect-ratio:1/1;object-fit:cover;position:relative;z-index:1;';
     card.appendChild(img);
-    // Rarity + date/time overlay
     const d=new Date(entry.ts);
     const dateStr=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
     const timeStr=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -2124,34 +2468,36 @@ function buildGallery(){
     badge.style.cssText=`position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:flex-start;justify-content:space-between;padding:8px 10px 18px;background:linear-gradient(180deg,rgba(0,0,0,0.92) 0%,transparent 100%);`;
     badge.innerHTML=`<span style="font-family:'Cinzel Decorative',serif;font-size:12px;font-weight:700;letter-spacing:1.5px;color:${fc};text-shadow:0 0 14px ${fc}">${rarityLabel.toUpperCase()}</span><div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:8px;color:rgba(255,255,255,0.7);font-weight:700">${dateStr}</span><span style="font-size:7px;color:rgba(255,255,255,0.4)">${timeStr}</span></div>`;
     card.appendChild(badge);
-    // Separator with glow
     const sep=document.createElement('div');
     sep.style.cssText=`height:3px;background:linear-gradient(90deg,transparent,${fc}77,${fc},${fc}77,transparent);box-shadow:0 0 10px ${fc}55;position:relative;z-index:2;`;
     card.appendChild(sep);
-    // ── 2×2 STAT GRID — 4 figures in 2 columns, 2 rows ───────────────────
-    // This keeps the total card at playing-card proportions (~1.5:1 h:w).
-    // Each cell: [icon badge] | [name / size·dir·%]
-    // Icon fixed at 22px, text at 7.5-8px — tight but clear.
+    // ── STAT GRID — perfectly aligned cells ──────────────────────────────
+    // Layout per cell:   Compass          ← name (full width, 8px bold)
+    //                    [22px badge] L ↺2 ← icon + size + speed, ALL 22px tall → pixel-perfect
     const figs=entry.figures||[];
     const statsWrap=document.createElement('div');
-    statsWrap.style.cssText=`background:rgba(0,0,0,0.8);position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px 6px 6px;`;
-    const SPEED_MAX=0.005;
-    const IS=32; const IR=14; // IS=32: bigger badge; IR=14: shape fills 87.5% of badge, 2px clear margin each side
+    statsWrap.style.cssText=`background:rgba(0,0,0,0.8);position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px 5px 5px;`;
+    const IS=22; const IR=8; // badge fits in 22px row height
     figs.forEach((f,fi)=>{
       const sizeLabel=SIZE_LABELS[f.size]||'?';
-      const speedPct=Math.round(((f.speed||0.002)/SPEED_MAX)*100);
-      const dir=f.direction>0?'\u21bb':'\u21ba';
+      const normSpd=SPEED_NORMALIZE[f.speed]||f.speed;
+      const speedNum=SPEED_TO_NUM[normSpd]||2;
       const shapeName=SHAPE_LABELS[f.type]||f.type||'?';
-      const svgStr=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${f.color}" stroke-width="2" style="display:block;filter:drop-shadow(0 0 4px ${f.color})">${shapePathStr(f.type,IR,IS/2,IS/2)}</svg>`;
-      const topBorder=fi>=2?`border-top:1px solid ${fc}0c;`:'';
-      const leftBorder=fi%2===1?`border-left:1px solid ${fc}0c;`:'';
+      const topBorder=fi>=2?`border-top:1px solid ${fc}10;`:'';
+      const leftBorder=fi%2===1?`border-left:1px solid ${fc}10;`:'';
+      // Badge SVG at IS=22 for perfect 22px row alignment
+      const svgStr=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${f.color}" stroke-width="1.8" style="display:block;filter:drop-shadow(0 0 3px ${f.color})">${shapePathStr(f.type,IR,IS/2,IS/2)}</svg>`;
+      const speedBadge=speedDirBadgeHTML(f.direction,speedNum,f.color,22);
       const cell=document.createElement('div');
-      cell.style.cssText=`display:flex;align-items:center;gap:4px;padding:4px 4px;overflow:hidden;${topBorder}${leftBorder}`;
+      cell.style.cssText=`padding:3px 4px;overflow:hidden;${topBorder}${leftBorder}`;
+      // Name row (full width) + aligned bottom row: badge | size | speed — all 22px
       cell.innerHTML=`
-        <div style="width:${IS}px;height:${IS}px;min-width:${IS}px;border-radius:7px;background:color-mix(in srgb,${f.color} 12%,transparent);border:1px solid color-mix(in srgb,${f.color} 30%,transparent);display:flex;align-items:center;justify-content:center;flex-shrink:0">${svgStr}</div>
-        <div style="flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:1px">
-          <span style="font-family:'Cinzel',serif;font-size:6px;font-weight:700;color:${f.color};white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.3;display:block">${shapeName}</span>
-          <span style="font-size:6px;font-weight:600;color:${f.color};opacity:0.8;white-space:nowrap;overflow:hidden;display:block;line-height:1.2">${sizeLabel} ${dir} ${speedPct}%</span>
+        <span style="font-family:'Cinzel',serif;font-size:8px;font-weight:700;color:${f.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.3;letter-spacing:0.2px">${shapeName}</span>
+        <div style="display:flex;align-items:center;gap:3px;height:22px;margin-top:1px">
+          <div style="width:${IS}px;height:${IS}px;min-width:${IS}px;flex-shrink:0;border-radius:5px;background:color-mix(in srgb,${f.color} 12%,transparent);border:1px solid color-mix(in srgb,${f.color} 30%,transparent);display:flex;align-items:center;justify-content:center">${svgStr}</div>
+          <span style="display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.4);border:1px solid ${f.color}44;font-size:10px;font-weight:700;color:${f.color};font-family:'Cinzel',serif;letter-spacing:0.5px;flex-shrink:0;line-height:1">${sizeLabel}</span>
+          <div style="flex:1"></div>
+          <span style="display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,0.4);border:1px solid ${f.color}44;font-size:10px;font-weight:700;color:${f.color};font-family:'Cinzel',serif;letter-spacing:0.5px;flex-shrink:0;line-height:1">${f.direction>0?'↻':'↺'}${speedNum}</span>
         </div>
       `;
       statsWrap.appendChild(cell);
@@ -2183,24 +2529,121 @@ function updateCodexBadge(){
 function buildCodex(){
   const el=document.getElementById('tab-codex-entries');
   el.innerHTML='';
-  const sorted=[...CODEX_ENTRIES].sort((a,b)=>(codexDiscovered[b.id]?1:0)-(codexDiscovered[a.id]?1:0));
-  sorted.forEach(e=>{
-    const discovered=!!codexDiscovered[e.id];
-    const ts=codexDiscovered[e.id];
+
+  // ── WORLD LORE INTRO ──────────────────────────────────────────
+  const intro=document.createElement('div');
+  intro.style.cssText='margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)';
+  intro.innerHTML=`
+    <div id="lore-glyph" style="text-align:center;font-size:36px;margin-bottom:8px;cursor:pointer;user-select:none;transition:transform 0.2s ease,filter 0.2s ease;filter:drop-shadow(0 0 10px rgba(200,169,110,0.4));will-change:transform,filter;transform:translateZ(0)" onclick="loreGlyphTap();event.stopPropagation()" title="">✦</div>
+    <div style="font-family:'Cinzel Decorative',serif;font-size:13px;color:var(--gold);text-align:center;letter-spacing:2px;margin-bottom:10px">The Arcane Record</div>
+    <div style="font-size:10px;color:var(--text-mid);line-height:1.7;text-align:justify">
+      In the age before names, when the cosmos was still learning its own language, the first Seals were drawn — geometric patterns that capture and reflect the fundamental forces of existence. Each combination is unique. Each tap of the seal is an act of creation.
+    </div>`;
+  el.appendChild(intro);
+
+  // ── SHAPE LORE ────────────────────────────────────────────────
+  const shapeLore=[
+    {type:'circle', icon:'○', name:'Circle — Eternity', desc:'No beginning, no end. The circle contains all magical energy in perfect equilibrium. Masters who align four circles achieve resonance across all planes.'},
+    {type:'ring',   icon:'◎', name:'Ring — Resonance', desc:'Two concentric circles form a resonance chamber. The space between them amplifies frequencies invisible to ordinary perception.'},
+    {type:'triangle',icon:'△',name:'Triangle — Manifestation',desc:'Three points are the minimum for a stable magical structure. A triangle seals always carry raw creative force.'},
+    {type:'pentagon',icon:'⬠',name:'Pentagon — Harmony', desc:'Five points mirror the five classical elements. Pentagon seals are said to balance chaotic energies and bring fortune.'},
+    {type:'star',   icon:'★', name:'Star — Aspiration', desc:'Five rays reaching outward, seeking connection with distant energies. Star seals amplify earning potential.'},
+    {type:'compass',icon:'✦', name:'Compass — Navigation', desc:'Eight directions guide practitioners through magical dimensions. The compass has guided seekers for millennia.'},
+    {type:'tri',    icon:'▲', name:'Tri — Trinity', desc:'Three sharp focal spikes channel power through concentrated points. The tristar focuses raw magical potential into a single axis.'},
+    {type:'diamond',icon:'◆', name:'Diamond — Clarity', desc:'Curved facets bend and focus magical light. Diamond seals reveal hidden meanings in otherwise ordinary combinations.'},
+  ];
+  const shapeHeader=document.createElement('div');
+  shapeHeader.innerHTML=`<div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px">Shape Lore</div>`;
+  el.appendChild(shapeHeader);
+  shapeLore.forEach(s=>{
+    const owned=figureCollection.some(f=>f.type===s.type);
     const row=document.createElement('div');
-    row.className='codex-entry'+(discovered?' discovered':'');
-    row.style.setProperty('--ce-color',e.color);
-    function getCodexProgress(entry){
-      if(!entry.countKey)return null;
-      const cur=stats[entry.countKey]||0;
-      if(cur===0)return null;
-      return `${Math.min(cur,entry.goal)}/${entry.goal}`;
-    }
-    const prog=getCodexProgress(e);
-    row.innerHTML=`<div class="ce-icon" style="${discovered?`color:${e.color};text-shadow:0 0 10px ${e.color}`:''}"> ${discovered?e.icon:'?'}</div><div class="ce-info"><div class="ce-name" style="${discovered?`color:${e.color}`:'color:var(--text-dim)'}">${discovered?e.name:'???'}</div><div class="ce-desc">${discovered?e.desc:'Discover this type to reveal.'}</div>${discovered?`<div class="ce-reward">${e.reward}</div>`:''} ${!discovered&&prog?`<div class="ce-count">${prog}</div>`:''}</div>${discovered&&ts?`<div class="ach-date">${new Date(ts).toLocaleDateString()}</div>`:''}`;
+    row.style.cssText=`display:flex;gap:12px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:${owned?'rgba(255,255,255,0.03)':'rgba(255,255,255,0.01)'};border:1px solid rgba(255,255,255,${owned?'0.08':'0.04'});transition:all 0.2s;opacity:${owned?1:0.45}`;
+    const IS=36,IR=14;
+    const svg=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${owned?'var(--gold)':'rgba(255,255,255,0.3)'}" stroke-width="2" style="flex-shrink:0;filter:${owned?'drop-shadow(0 0 6px rgba(200,169,110,0.4))':'none'}">${shapePathStr(s.type,IR,IS/2,IS/2)}</svg>`;
+    row.innerHTML=`${svg}<div style="flex:1;min-width:0"><div style="font-family:'Cinzel',serif;font-size:9.5px;font-weight:700;color:${owned?'var(--gold)':'var(--text-dim)'};margin-bottom:3px;letter-spacing:0.5px">${s.name}</div><div style="font-size:9px;color:var(--text-dim);line-height:1.5">${owned?s.desc:'Discover this shape to unlock its lore.'}</div></div>`;
     el.appendChild(row);
   });
+
+  // ── RARITY LORE ───────────────────────────────────────────────
+  const rarityDivider=document.createElement('div');
+  rarityDivider.style.cssText='border-top:1px solid var(--border);margin:16px 0 12px';
+  el.appendChild(rarityDivider);
+  const rarityHeader=document.createElement('div');
+  rarityHeader.innerHTML=`<div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px">Rarity Lore</div>`;
+  el.appendChild(rarityHeader);
+  const rarityLore=[
+    {key:'common',   label:'Common',    color:'rgba(180,180,180,0.5)', icon:'◇', desc:'Every master was once a student. Common seals are the foundation on which legends are built.'},
+    {key:'rare',     label:'Rare',      color:'#a855f7', icon:'✧', desc:'The first sparks of true potential. A rare seal shows that three shapes or colours have aligned — a promising sign.'},
+    {key:'mythic',   label:'Epic',      color:'#f97316', icon:'◈', desc:'Four of the same shape or colour have converged. This is a seal of mastery — one dimension fully aligned.'},
+    {key:'legendary',label:'Legendary', color:'#fbbf24', icon:'★', desc:'Near-perfect resonance. Both shape and colour approach unity, yielding seals of immense power.'},
+    {key:'ethereal', label:'Mythic',    color:'#ef4444', icon:'✦', desc:'Perfect convergence — all four shapes identical, all four colours identical. These seals are the rarest artifacts in existence.'},
+  ];
+  rarityLore.forEach(r=>{
+    const discovered=stats[r.key]>0;
+    const row=document.createElement('div');
+    row.style.cssText=`display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid ${discovered?r.color+'33':'rgba(255,255,255,0.04)'};opacity:${discovered?1:0.4}`;
+    const foundTxt=discovered?' ('+( stats[r.key]||0)+' found)':'';
+    row.innerHTML='<span style="font-size:18px;color:'+r.color+';text-shadow:0 0 8px '+r.color+';flex-shrink:0">'+r.icon+'</span><div><div style="font-family:\'Cinzel\',serif;font-size:9.5px;font-weight:700;color:'+r.color+';margin-bottom:3px;letter-spacing:1px">'+r.label+foundTxt+'</div><div style="font-size:9px;color:var(--text-dim);line-height:1.5">'+(discovered?r.desc:'Achieve this rarity to unlock its lore.')+'</div></div>';
+    el.appendChild(row);
+  });
+
+  // ── CODEX ENTRIES (discoveries) ───────────────────────────────
+  const sorted=[...CODEX_ENTRIES].sort((a,b)=>(codexDiscovered[b.id]?1:0)-(codexDiscovered[a.id]?1:0));
+  if(sorted.some(e=>codexDiscovered[e.id])){
+    const codexDivider=document.createElement('div');
+    codexDivider.style.cssText='border-top:1px solid var(--border);margin:16px 0 12px';
+    el.appendChild(codexDivider);
+    const codexHeader=document.createElement('div');
+    codexHeader.innerHTML=`<div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px">Discoveries</div>`;
+    el.appendChild(codexHeader);
+    sorted.forEach(e=>{
+      const discovered=!!codexDiscovered[e.id];
+      if(!discovered)return;
+      const row=document.createElement('div');
+      row.className='codex-entry discovered';
+      row.style.setProperty('--ce-color',e.color);
+      row.innerHTML=`<div class="ce-icon" style="color:${e.color};text-shadow:0 0 10px ${e.color}">${e.icon}</div><div class="ce-info"><div class="ce-name" style="color:${e.color}">${e.name}</div><div class="ce-desc">${e.desc}</div><div class="ce-reward">${e.reward}</div></div>`;
+      el.appendChild(row);
+    });
+  }
+
+  // Easter egg: no hint shown — truly secret
 }
+
+// Easter egg: tap the ✦ glyph 7 times for a secret
+let _loreGlyphTaps=0,_loreGlyphTimer=null;
+window.loreGlyphTap=function(){
+  _loreGlyphTaps++;
+  const g=document.getElementById('lore-glyph');
+  // No animation on normal taps — only the 21st tap gets the dramatic reveal
+  clearTimeout(_loreGlyphTimer);
+  _loreGlyphTimer=setTimeout(()=>{_loreGlyphTaps=0;},5000); // 5s window for 21 taps
+  if(_loreGlyphTaps>=21){
+    _loreGlyphTaps=0;
+    // Easter egg reveal
+    if(g){
+      // 21-tap reveal: dramatic 3-phase animation
+      g.classList.add('glyph-reveal-phase1');
+      setTimeout(()=>{g.classList.remove('glyph-reveal-phase1');g.classList.add('glyph-reveal-phase2');},400);
+      setTimeout(()=>{g.classList.remove('glyph-reveal-phase2');},900);
+      g.style.transition='transform 0.8s cubic-bezier(0.34,1.5,0.64,1),filter 0.8s ease';
+      g.style.filter='drop-shadow(0 0 30px rgba(200,169,110,1)) drop-shadow(0 0 60px rgba(200,169,110,0.6)) drop-shadow(0 0 90px rgba(200,169,110,0.3))';
+      g.style.transform='scale(2.4) rotate(720deg) translateZ(0)';
+      setTimeout(()=>{
+        g.style.transform='scale(1) rotate(0deg) translateZ(0)';
+        g.style.filter='drop-shadow(0 0 10px rgba(200,169,110,0.4))';
+        if(!unlockedBackgrounds.includes('awakening')){
+          unlockedBackgrounds.push('awakening');
+          showBgUnlockCelebration('awakening');
+          setTimeout(()=>{ save(true); if(typeof buildBgGrid==='function')buildBgGrid(); },1500);
+        } else {
+          spawnParticles('✦','#ffd700',14);
+        }
+      },600);
+    }
+  }
+};
 window.codexTab=function(btn,tab){
   document.querySelectorAll('#codex-panel .ptab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -2212,6 +2655,302 @@ window.codexTab=function(btn,tab){
 // ═══════════════════════════════════════════════════════════════
 // ACHIEVEMENTS
 // ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// BACKGROUND SYSTEM
+// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// BACKGROUND PARTICLE SYSTEM
+// ═══════════════════════════════════════════════════════════════
+const _bgParticles={
+  canvas:null, ctx:null, particles:[], raf:null, active:false, type:null,
+  init(){
+    this.canvas=document.getElementById('bg-particle-canvas');
+    if(!this.canvas)return;
+    this.ctx=this.canvas.getContext('2d');
+    window.addEventListener('resize',()=>{if(this.active)this.resize();});
+  },
+  resize(){
+    if(!this.canvas)return;
+    this.canvas.width=window.innerWidth;
+    this.canvas.height=window.innerHeight;
+  },
+  makeParticle(type){
+    const w=this.canvas.width||360, h=this.canvas.height||800;
+    const base={x:Math.random()*w, y:Math.random()*h, life:Math.random()*6.28};
+    // Each background type has a unique particle motion signature
+    if(type==='golden_dust'){
+      // Wind-blown gold dust — drifts diagonally like real dust in sunlight
+      return{...base,size:Math.random()*0.8+0.2,vx:Math.random()*0.8+0.3,vy:-(Math.random()*0.4+0.1),alpha:Math.random()*0.7+0.2,hue:38+Math.random()*20,sat:90+Math.random()*10};
+    }
+    if(type==='blood_oracle'){
+      // Blood rain — particles fall straight down with slight wobble
+      return{...base,size:Math.random()*0.9+0.2,vx:(Math.random()-0.5)*0.15,vy:Math.random()*0.6+0.2,alpha:Math.random()*0.55+0.15,hue:0+Math.random()*15,sat:100};
+    }
+    if(type==='void_walker'){
+      // Orbital stars — slow spiral motion around center
+      const angle=Math.random()*Math.PI*2, dist=50+Math.random()*(Math.min(w,h)*0.45);
+      return{x:w/2+Math.cos(angle)*dist,y:h/2+Math.sin(angle)*dist,life:Math.random()*6.28,
+        size:Math.random()*0.7+0.15,angle,angularV:(Math.random()*0.0008+0.0003)*(Math.random()<0.5?1:-1),
+        dist,alpha:Math.random()*0.8+0.2,hue:210+Math.random()*40,sat:70,orbital:true};
+    }
+    if(type==='arcane_storm'){
+      // Electric sparks — fast chaotic movement, appear/disappear
+      return{...base,size:Math.random()*1.0+0.3,vx:(Math.random()-0.5)*2.5,vy:(Math.random()-0.5)*2.5,
+        alpha:Math.random()*0.8+0.2,hue:265+Math.random()*40,sat:100,ttl:Math.random()*80+20,age:0};
+    }
+    if(type==='crystal_frost'){
+      // Frost crystals — ultra-slow float, mostly static shimmer
+      return{...base,size:Math.random()*0.6+0.15,vx:(Math.random()-0.5)*0.08,vy:-(Math.random()*0.08+0.02),
+        alpha:Math.random()*0.6+0.2,hue:195+Math.random()*30,sat:60};
+    }
+    if(type==='solar_flare'){
+      // Orbital pulse rings — concentric rings expanding/contracting cyclically
+      const ring=Math.floor(Math.random()*5);
+      const baseR=(ring+1)*(Math.min(w,h)*0.09);
+      const ang=Math.random()*Math.PI*2;
+      return{x:w/2+Math.cos(ang)*baseR,y:h/2+Math.sin(ang)*baseR,
+        life:ang, baseR, ring,
+        angularV:0.005-ring*0.0007, // inner rings faster
+        pulseAmp:baseR*0.35, pulsePhase:Math.random()*Math.PI*2,
+        size:Math.random()*0.8+0.2,alpha:Math.random()*0.65+0.2,hue:28+ring*8,sat:100};
+    }
+    if(type==='awakening'){
+      // Rainbow wave — particles move in sine-wave paths, full spectrum
+      return{...base,size:Math.random()*0.8+0.2,vx:(Math.random()-0.5)*0.6,vy:(Math.random()-0.5)*0.5,
+        alpha:Math.random()*0.65+0.2,hue:Math.random()*360,hueSpeed:0.5+Math.random()*0.8,waveAmp:20+Math.random()*40,waveFreq:0.01+Math.random()*0.02};
+    }
+    return null;
+  },
+  start(type){
+    this.stop();
+    if(!this.canvas)this.init();
+    if(!this.canvas)return;
+    this.type=type;
+    this.active=true;
+    this.resize();
+    const count={golden_dust:120,blood_oracle:80,void_walker:100,arcane_storm:90,crystal_frost:80,solar_flare:90,awakening:90}[type]||70;
+    this.particles=Array.from({length:count},()=>this.makeParticle(type));
+    this.canvas.style.opacity='1';
+    this._loop();
+  },
+  stop(){
+    this.active=false;
+    if(this.raf)cancelAnimationFrame(this.raf);
+    if(this.canvas){this.canvas.style.opacity='0';}
+    if(this.ctx&&this.canvas)this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+  },
+  _loop(){
+    if(!this.active)return;
+    const c=this.ctx, w=this.canvas.width, h=this.canvas.height;
+    c.clearRect(0,0,w,h);
+    const t=this.type;
+    this.particles.forEach((p,idx)=>{
+      if(!p)return;
+      c.save();
+      c.globalAlpha=p.alpha;
+      // Per-type rendering and motion
+      if(t==='golden_dust'){
+        c.fillStyle=`hsl(${p.hue},${p.sat}%,${62+Math.sin(p.life)*12}%)`;
+        c.shadowBlur=5; c.shadowColor=`hsl(${p.hue},100%,60%)`;
+        c.beginPath(); c.arc(p.x,p.y,p.size,0,Math.PI*2); c.fill();
+        p.x+=p.vx+(Math.sin(p.life*0.8)*0.3); p.y+=p.vy; p.life+=0.02;
+        if(p.x>w+5)p.x=-5; if(p.y<-5){p.y=h+5;p.x=Math.random()*w;}
+      }else if(t==='blood_oracle'){
+        c.fillStyle=`hsl(${p.hue},100%,${22+Math.sin(p.life)*8}%)`;
+        c.shadowBlur=6; c.shadowColor='#aa0000';
+        c.beginPath(); c.arc(p.x,p.y,p.size,0,Math.PI*2); c.fill();
+        p.x+=p.vx; p.y+=p.vy; p.life+=0.018;
+        if(p.y>h+5){p.y=-5;p.x=Math.random()*w;}
+        if(p.x<-5)p.x=w+5; if(p.x>w+5)p.x=-5;
+      }else if(t==='void_walker'){
+        // Orbital — move particles in circles around center
+        if(p.orbital){p.angle+=p.angularV; p.x=w/2+Math.cos(p.angle)*p.dist; p.y=h/2+Math.sin(p.angle)*p.dist;}
+        else{p.x+=p.vx;p.y+=p.vy;}
+        c.fillStyle=`hsl(${p.hue},${p.sat}%,${65+Math.sin(p.life)*15}%)`;
+        c.shadowBlur=4; c.shadowColor=`hsl(${p.hue},60%,60%)`;
+        c.beginPath(); c.arc(p.x,p.y,p.size*(0.7+0.3*Math.sin(p.life)),0,Math.PI*2); c.fill();
+        p.life+=0.02;
+      }else if(t==='arcane_storm'){
+        c.fillStyle=`hsl(${p.hue},${p.sat}%,${60+Math.sin(p.life*4)*20}%)`;
+        c.shadowBlur=10; c.shadowColor=`hsl(${p.hue},100%,70%)`;
+        c.beginPath(); c.arc(p.x,p.y,p.size,0,Math.PI*2); c.fill();
+        p.x+=p.vx*(0.8+Math.random()*0.4); p.y+=p.vy*(0.8+Math.random()*0.4);
+        p.age=(p.age||0)+1; p.life+=0.04;
+        if(p.age>p.ttl||p.x<-10||p.x>w+10||p.y<-10||p.y>h+10){
+          const np=this.makeParticle(t); if(np){Object.assign(p,np);}
+        }
+      }else if(t==='crystal_frost'){
+        c.fillStyle=`hsl(${p.hue},${p.sat}%,${75+Math.sin(p.life)*15}%)`;
+        c.shadowBlur=3; c.shadowColor=`hsl(${p.hue},60%,80%)`;
+        // Draw tiny 6-pointed crystal shape
+        c.beginPath(); for(let a=0;a<6;a++){const ang=a*Math.PI/3; c.lineTo(p.x+Math.cos(ang)*p.size*2,p.y+Math.sin(ang)*p.size*2);}
+        c.closePath(); c.fill();
+        p.x+=p.vx; p.y+=p.vy; p.life+=0.008;
+        if(p.y<-5)p.y=h+5; if(p.x<-5)p.x=w+5; if(p.x>w+5)p.x=-5;
+      }else if(t==='solar_flare'){
+        // Orbital ring — advance angle + pulse radius cyclically
+        p.life+=p.angularV;
+        const r=p.baseR+Math.sin(p.pulsePhase+Date.now()*0.001)*p.pulseAmp;
+        p.x=w/2+Math.cos(p.life)*r; p.y=h/2+Math.sin(p.life)*r;
+        const bright=65+Math.sin(p.life*2)*18;
+        c.fillStyle=`hsl(${p.hue},${p.sat}%,${bright}%)`;
+        c.shadowBlur=7; c.shadowColor=`hsl(${p.hue},100%,70%)`;
+        c.beginPath(); c.arc(p.x,p.y,p.size*(0.7+0.3*Math.sin(p.life*3)),0,Math.PI*2); c.fill();
+      }else if(t==='awakening'){
+        p.hue=(p.hue+p.hueSpeed)%360;
+        c.fillStyle=`hsl(${p.hue},80%,65%)`;
+        c.shadowBlur=8; c.shadowColor=`hsl(${p.hue},80%,65%)`;
+        // Wave motion
+        p.life+=0.015; const wx=(Math.sin(p.life*p.waveFreq*100)*p.waveAmp)||0;
+        c.beginPath(); c.arc(p.x+wx*0.1,p.y,p.size,0,Math.PI*2); c.fill();
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<-5)p.x=w+5; if(p.x>w+5)p.x=-5;
+        if(p.y<-5)p.y=h+5; if(p.y>h+5)p.y=-5;
+      }
+      c.restore();
+    });
+    this.raf=requestAnimationFrame(()=>this._loop());
+  }
+};
+
+// Global wrapper so HTML onclick attrs can call applyBackground (IIFE scope issue)
+window._applyBgGlobal=function(id){
+  applyBackground(id); save();
+  if(typeof buildBgGrid==='function')buildBgGrid();
+  const m=document.getElementById('bg-celebrate-modal');
+  if(m)m.remove();
+};
+// ── BACKGROUND UNLOCK CELEBRATION MODAL ───────────────────────
+function showBgUnlockCelebration(bgId){
+  const bg=BACKGROUNDS.find(b=>b.id===bgId)||{name:'???',css:''};
+  let existing=document.getElementById('bg-celebrate-modal');
+  if(existing)existing.remove();
+  const modal=document.createElement('div');
+  modal.id='bg-celebrate-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.88);backdrop-filter:blur(12px);padding:20px;animation:fadeIn 0.4s ease';
+  modal.innerHTML=`
+    <div style="background:linear-gradient(145deg,#0d0620,#04040a);border:2px solid rgba(200,169,110,0.5);border-radius:20px;padding:32px 24px;max-width:320px;width:100%;text-align:center;position:relative;animation:cardIn 0.5s cubic-bezier(0.34,1.4,0.64,1)">
+      <div id="bcm-glyph" style="font-size:52px;margin-bottom:14px;filter:drop-shadow(0 0 20px gold);animation:goldShift 3s ease infinite">✦</div>
+      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(200,169,110,0.7);margin-bottom:6px;font-family:Cinzel,serif">Secret Discovered</div>
+      <div style="font-family:'Cinzel Decorative',serif;font-size:20px;color:var(--gold);letter-spacing:2px;margin-bottom:6px;text-shadow:0 0 20px rgba(200,169,110,0.6)">${bg.name}</div>
+      <div style="font-size:10px;color:var(--text-mid);line-height:1.6;margin-bottom:24px">You have uncovered a hidden background through the ancient arcane glyph. Few ever find this.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="window._applyBgGlobal('${bgId}')" style="font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:13px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.6);background:linear-gradient(135deg,rgba(200,169,110,0.22),rgba(200,169,110,0.08));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Apply Now ✦</button>
+        <button onclick="document.getElementById('bg-celebrate-modal').remove()" style="font-family:Cinzel,serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Save for Later</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  // Spawn gold particles
+  for(let i=0;i<12;i++) setTimeout(()=>spawnParticles('✦','#ffd700',2), i*80);
+}
+
+window.devUnlockAllBgs=function(){
+  unlockedBackgrounds=BACKGROUNDS.map(b=>b.id);
+  save(true); // skipCloud to avoid loading bar
+  if(typeof buildBgGrid==='function') buildBgGrid();
+  showToast('All 8 backgrounds unlocked for testing');
+};
+
+function applyBackground(id){
+  const bg=BACKGROUNDS.find(b=>b.id===id)||BACKGROUNDS[0];
+  // Use dedicated bg-layer div — never touches body class → no canvas square artifact
+  const bgColors={
+    'obsidian':    '#04040a',
+    'golden_dust': 'linear-gradient(160deg,#0d0700,#120a00,#0a0500,#060200)',
+    'blood_oracle':'linear-gradient(160deg,#0c0004,#12000a,#060002,#0c0004)',
+    'void_walker': 'linear-gradient(200deg,#000412,#00020e,#000214,#000412)',
+    'arcane_storm':'linear-gradient(135deg,#06000e,#0c0020,#04000a,#06000e)',
+    'crystal_frost':'linear-gradient(180deg,#000c1a,#000408,#00081a,#000c1a)',
+    'solar_flare': 'linear-gradient(160deg,#0e0600,#180a00,#0a0400,#060200)',
+    'awakening':   'linear-gradient(135deg,#030010,#060020,#03000e,#030010)',
+  };
+  const layer=document.getElementById('bg-layer');
+  if(layer){
+    layer.style.background=bgColors[id]||'#04040a';
+    layer.className=''; // clear old animation classes
+    if(id!=='obsidian') layer.classList.add('anim-'+id);
+  }
+  activeBackground=id;
+  const particleBgs=['golden_dust','blood_oracle','void_walker','arcane_storm','crystal_frost','solar_flare','awakening'];
+  if(particleBgs.includes(id)) _bgParticles.start(id);
+  else _bgParticles.stop();
+}
+
+function checkBackgrounds(){
+  const prev=unlockedBackgrounds.length;
+  if(stats.legendary>=1 && !unlockedBackgrounds.includes('golden_dust')){
+    unlockedBackgrounds.push('golden_dust');
+    showToast('✨ Background unlocked: Golden Dust!');
+  }
+  if(stats.ethereal>=1 && !unlockedBackgrounds.includes('blood_oracle')){
+    unlockedBackgrounds.push('blood_oracle');
+    showToast('🩸 Background unlocked: Blood Oracle!');
+  }
+  if(figureCollection.length>=777 && !unlockedBackgrounds.includes('void_walker')){
+    unlockedBackgrounds.push('void_walker');
+    showToast('🌌 Background unlocked: Void Walker!');
+  }
+  if((stats.figChestsOpened||0)>=444 && !unlockedBackgrounds.includes('arcane_storm')){
+    unlockedBackgrounds.push('arcane_storm');
+    showToast('⚡ Background unlocked: Arcane Storm!');
+  }
+  if(level>=111 && !unlockedBackgrounds.includes('crystal_frost')){
+    unlockedBackgrounds.push('crystal_frost');
+    showToast('❄️ Background unlocked: Crystal Frost!');
+  }
+  if(stats.total>=10000 && !unlockedBackgrounds.includes('solar_flare')){
+    unlockedBackgrounds.push('solar_flare');
+    showToast('☀️ Background unlocked: Solar Flare!');
+  }
+  if(unlockedBackgrounds.length!==prev) save();
+}
+
+function buildBgGrid(){
+  const el=document.getElementById('bg-grid');
+  if(!el) return;
+  el.innerHTML='';
+  BACKGROUNDS.forEach(bg=>{
+    const unlocked=unlockedBackgrounds.includes(bg.id);
+    const isActive=activeBackground===bg.id;
+    const card=document.createElement('div');
+    card.className='bg-card'+(isActive?' bg-active':'')+(unlocked?'':' bg-locked');
+    if(unlocked){
+      // Show preview based on the background css
+      const previewColors={
+        'obsidian':'135deg,#04040a,#0c0c18,#04040a',
+        'golden_dust':'160deg,#0d0700,#120a00,#0a0500',
+        'blood_oracle':'160deg,#0c0004,#12000a,#060002',
+        'void_walker':'200deg,#000412,#00020e,#000214',
+        'arcane_storm':'135deg,#06000e,#0c0020,#04000a',
+        'crystal_frost':'180deg,#000c1a,#000408,#00081a',
+        'solar_flare':'160deg,#0e0600,#180a00,#0a0400',
+        'awakening':'135deg,#030010,#060020,#03000e'
+      };
+      const colors=previewColors[bg.id]||'135deg,#04040a,#0c0c18';
+      card.style.background=`linear-gradient(${colors})`;
+      card.innerHTML=`
+        <div class="bgc-name">${bg.name}</div>
+        <div class="bgc-badge">${bg.animated?'✦ Animated':'◆ Static'}</div>
+        <button class="bgc-btn${isActive?' bgc-active':''}" onclick="setBg('${bg.id}')">${isActive?'Active':'Apply'}</button>
+      `;
+    } else {
+      card.style.background='#030306';
+      card.innerHTML=`
+        <div style="font-size:26px;color:rgba(255,255,255,0.1);margin-bottom:6px">?</div>
+        <div style="font-size:8px;color:rgba(255,255,255,0.2);letter-spacing:0.5px;text-align:center;font-family:Cinzel,serif;text-transform:uppercase">${bg.hint}</div>
+      `;
+    }
+    el.appendChild(card);
+  });
+}
+
+window.setBg=function(id){
+  if(!unlockedBackgrounds.includes(id)) return;
+  applyBackground(id);
+  save();
+  buildBgGrid();
+};
+
 function checkAchievements(){
   ACHIEVEMENTS.forEach(a=>{
     if(achievementsUnlocked[a.id])return;
@@ -2293,12 +3032,48 @@ function buildQuestList(type){
     const prog=isDaily?(dailyStats[q.track]||0):(questProgress[q.id]||0);
     const done=prog>=q.goal;
     const claimed=questClaimed[key];
-    const pct=Math.min(100,prog/q.goal*100);
+    const pct=Math.min(100,Math.round(prog/q.goal*100));
     const div=document.createElement('div');
-    div.className='quest-item'+(done&&!claimed?' complete':'');
-    div.innerHTML=`<div class="quest-progress-bg" style="transform:scaleX(${pct/100})"></div><div class="quest-icon">${q.icon}</div><div class="quest-body"><div class="quest-text">${q.text}</div><div class="quest-prog">${Math.min(prog,q.goal)}/${q.goal}${claimed?' · ✓ Claimed':''}</div></div><div class="quest-reward">+${q.reward.xp}xp${q.reward.spheres?` +${q.reward.spheres}⚡`:''}</div>${done&&!claimed?`<button class="claim-btn" onclick="claimQuest('${key}',${q.reward.xp},${q.reward.spheres||0})">Claim</button>`:claimed?'<div class="quest-done">✓</div>':''}`;
+    div.className='quest-card'+(claimed?' quest-done':'')+(done&&!claimed?' quest-complete':'');
+    const reward=`+${q.reward.xp} XP${q.reward.spheres?` · +${q.reward.spheres} 🔮`:''}`;
+    div.innerHTML=`
+      <div class="qc-icon">${q.icon}</div>
+      <div class="qc-body">
+        <div class="qc-title">${q.text}</div>
+        <div class="qc-progress-wrap">
+          <div class="qc-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="qc-footer">
+          <span class="qc-prog">${Math.min(prog,q.goal)} / ${q.goal}</span>
+          <span class="qc-reward">${reward}</span>
+        </div>
+      </div>
+      ${done&&!claimed?`<button class="qc-claim-btn" onclick="claimQuest('${key}',${q.reward.xp},${q.reward.spheres||0})">Claim</button>`:claimed?'<div class="qc-check">✓</div>':''}`;
     el.appendChild(div);
   });
+}
+// Add quest card CSS once
+if(!document.getElementById('quest-card-css')){
+  const qs=document.createElement('style');
+  qs.id='quest-card-css';
+  qs.textContent=`
+.quest-card{display:flex;align-items:center;gap:12px;padding:12px 12px 11px;border-radius:14px;background:linear-gradient(145deg,rgba(12,8,24,0.95),rgba(6,4,14,0.9));border:1.5px solid rgba(255,255,255,0.06);margin-bottom:8px;position:relative;overflow:hidden;transition:border-color 0.25s}
+.quest-card.quest-complete{border-color:rgba(200,169,110,0.45);background:linear-gradient(145deg,rgba(20,14,6,0.95),rgba(10,8,4,0.9))}
+.quest-card.quest-complete::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(200,169,110,0.05),transparent);pointer-events:none}
+.quest-card.quest-done{opacity:0.45;border-color:rgba(255,255,255,0.04)}
+.qc-icon{font-size:22px;flex-shrink:0;width:34px;text-align:center;filter:drop-shadow(0 0 6px rgba(255,255,255,0.2))}
+.qc-body{flex:1;min-width:0}
+.qc-title{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:0.4px;margin-bottom:6px;line-height:1.3}
+.quest-card.quest-done .qc-title{color:var(--text-dim)}
+.qc-progress-wrap{height:3px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.qc-progress-fill{height:100%;background:linear-gradient(90deg,rgba(200,169,110,0.6),rgba(200,169,110,1));border-radius:2px;transition:width 0.4s ease}
+.quest-card.quest-done .qc-progress-fill{background:rgba(255,255,255,0.2)}
+.qc-footer{display:flex;justify-content:space-between;align-items:center}
+.qc-prog{font-size:8px;color:var(--text-dim);letter-spacing:0.5px}
+.qc-reward{font-size:8px;color:var(--gold);font-family:'Cinzel',serif;letter-spacing:0.5px}
+.qc-claim-btn{flex-shrink:0;font-family:'Cinzel',serif;font-size:8.5px;font-weight:700;letter-spacing:0.8px;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(200,169,110,0.6);background:linear-gradient(135deg,rgba(200,169,110,0.22),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;text-transform:uppercase;transition:all 0.2s;white-space:nowrap}
+.qc-check{flex-shrink:0;font-size:16px;color:rgba(0,255,136,0.5);padding:0 4px}`;
+  document.head.appendChild(qs);
 }
 window.claimQuest=function(key,xpAmt,spAmt){
   questClaimed[key]=true;
@@ -2323,7 +3098,7 @@ window.questTab=function(btn,tab){
 // CANVAS CLICK
 // ═══════════════════════════════════════════════════════════════
 canvas.addEventListener('click',()=>{
-  if(spheres<=0){showToast('No spheres remaining!');return;}
+  if(spheres<=0){showToast('No Orbs remaining!');return;}
   sealIdleMode=false; // first tap activates full brightness & speed
   spheres--;
   dailyStats.dailySpheresSpent++;
@@ -2336,8 +3111,8 @@ canvas.addEventListener('click',()=>{
   gainXP(xpGain);
   generateSeal();
   dailyStats.dailyTotal++;
-  canvas.style.filter='brightness(1.18) drop-shadow(0 0 26px rgba(200,169,110,0.28))';
-  setTimeout(()=>canvas.style.filter='drop-shadow(0 0 28px rgba(200,169,110,0.08))',110);
+  canvas.style.filter='brightness(1.25)';
+  setTimeout(()=>canvas.style.filter='',110);
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -2346,7 +3121,7 @@ canvas.addEventListener('click',()=>{
 function gainXP(amount){
   xp+=amount;
   const needed=level*100;
-  if(xp>=needed){xp-=needed;level++;showToast(`⬆ Level ${level}!`);}
+  if(xp>=needed){xp-=needed;level++;showToast(`⬆ Level ${level}!`);checkBackgrounds();}
   const lv=document.getElementById('level-val'); if(lv)lv.textContent=level;
   const xv=document.getElementById('xp-val'); if(xv)xv.textContent=Math.floor(xp);
   const xm=document.getElementById('xp-max'); if(xm)xm.textContent=level*100;
@@ -2400,8 +3175,12 @@ function spawnParticles(sym,color,n){
 // ═══════════════════════════════════════════════════════════════
 function getMiningYield(){return 0.10*(1+getBonus('miningYield'));}
 
+window.collectMining=function(){
+  // Called from mining widget Collect button
+  doMine();
+};
 function doMine(){
-  if(document.getElementById('mining-btn').disabled)return;
+  const _mb=document.getElementById('mining-btn'); if(_mb&&_mb.disabled)return;
   const y=getMiningYield();
   seal+=y; updateSeal();
   stats.totalMines++;
@@ -2419,35 +3198,31 @@ function doMine(){
 function updateMiningBtn(){
   const end=parseInt(localStorage.getItem('ms5_mine')||0);
   const left=end-Date.now();
-  const fill=document.getElementById('mining-fill');
-  const label=document.getElementById('mining-label');
-  const mmwFill=document.getElementById('mmw-bar-fill');
-  const mmwBtn=document.getElementById('mmw-btn');
-  const widget=document.getElementById('main-mining-widget');
+  const mineBar=document.getElementById('mine-bar');
+  const mineTimeTxt=document.getElementById('mine-time-txt');
+  const mineWidget=document.getElementById('mine-widget');
+  // Legacy panel button
+  const panelBtn=document.getElementById('mining-btn');
   if(left>0){
-    document.getElementById('mining-btn').disabled=true;
-    if(mmwBtn)mmwBtn.disabled=true;
+    if(panelBtn){panelBtn.disabled=true;}
     const h=Math.floor(left/3600000),m=Math.floor((left%3600000)/60000),s=Math.floor((left%60000)/1000);
     const timeStr=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    document.getElementById('mining-btn').textContent=timeStr;
-    if(mmwBtn)mmwBtn.textContent=timeStr;
+    if(panelBtn) panelBtn.textContent=timeStr;
+    const mineStatusEl2=document.getElementById('mine-status');
+    if(mineStatusEl2) mineStatusEl2.textContent=timeStr; // time shown inline always
     const pct=Math.max(0,(MINING_CD-left)/MINING_CD*100);
-    if(fill)fill.style.width=pct+'%';
-    if(mmwFill)mmwFill.style.width=pct+'%';
-    if(label)label.textContent=`Mining… ${Math.round(pct)}% complete`;
-    if(widget)widget.classList.remove('ready');
+    if(mineBar) mineBar.style.width=pct+'%';
+    if(mineWidget) mineWidget.classList.remove('mine-ready');
   }else{
-    document.getElementById('mining-btn').disabled=false;
-    if(mmwBtn){mmwBtn.disabled=false;mmwBtn.textContent='Collect Yield';}
-    document.getElementById('mining-btn').textContent='Collect Yield';
-    if(fill)fill.style.width='100%';
-    if(mmwFill)mmwFill.style.width='100%';
-    if(label)label.textContent='Ready to collect!';
-    if(widget)widget.classList.add('ready');
+    if(panelBtn){panelBtn.disabled=false; panelBtn.textContent='Collect Yield';}
+    if(mineTimeTxt) mineTimeTxt.textContent='Ready!';
+    const mineStatusEl=document.getElementById('mine-status');
+    if(mineStatusEl) mineStatusEl.textContent='✦ COLLECT'; // ready state
+    if(mineBar) mineBar.style.width='100%';
+    if(mineWidget) mineWidget.classList.add('mine-ready');
   }
 }
-document.getElementById('mining-btn').addEventListener('click',doMine);
-document.getElementById('mmw-btn').addEventListener('click',doMine);
+// mine-widget uses onclick='onMineWidgetClick()' in HTML — no extra addEventListener needed
 setInterval(updateMiningBtn,1000);
 updateMiningBtn();
 
@@ -2483,16 +3258,26 @@ function updateFigChestBadge(){
 function openFigChest(type){
   const ct=FIG_CHEST_TYPES.find(c=>c.type===type);
   if(!ct||(userFigChests[type]||0)<=0)return;
+
+  const fig=makeRandomFigure(); // returns null when collection is complete
+  if(!fig){
+    // All 1920 figures discovered — refund
+    const disc=getDiscount();
+    const refund=Math.round(ct.price*(1-disc));
+    spheres+=refund; updateSpheres();
+    userFigChests[type]--;
+    buildFigChestList(); buildShopCases&&buildShopCases();
+    showToast('🏆 Collection complete! All 1920 figures discovered. Spheres refunded.');
+    save(); return;
+  }
   userFigChests[type]--;
-  const fig=makeRandomFigure(ct.pool);
   figureCollection.push(fig);
   updateUniqueShapesOwned();
   stats.figChestsOpened++;
-  checkAchievements(); checkCodex(); checkQuests();
+  checkAchievements(); checkCodex(); checkQuests(); checkBackgrounds();
   updateFigChestBadge();
   buildFigChestList();
   save();
-  // Show result modal
   showFigChestResult(fig,ct);
 }
 
@@ -2500,25 +3285,30 @@ function showFigChestResult(fig,ct){
   const overlay=document.getElementById('fig-chest-result-overlay');
   const preview=document.getElementById('fcr-preview');
   preview.innerHTML='';
+  // Just show the figure — no neon chest overlay in discovery popup
   const cv=document.createElement('canvas');
   const dpr=window.devicePixelRatio||1;
   const px=110*dpr; cv.width=px; cv.height=px;
   cv.style.width='110px'; cv.style.height='110px';
+  cv.style.margin='0 auto';
   preview.appendChild(cv);
   renderFigPreviewStatic(fig,cv,0.9);
 
   document.getElementById('fcr-shape-name').textContent=SHAPE_ICONS[fig.type]+' '+SHAPE_LABELS[fig.type];
   document.getElementById('fcr-shape-name').style.color=fig.color;
 
-  const SPEED_MAX=0.005;
-  const speedPct=SPEED_PCT[fig.speed]||Math.round((fig.speed/SPEED_MAX)*100);
+  const speedLabel=SPEED_LABELS[fig.speed]||'Med';
+  const collectedCount=figureCollection.length;
+  const pctDiscovered=Math.round(collectedCount/TOTAL_FIGURE_COMBINATIONS*100);
+  const colorName=COLOR_NAMES[fig.color]||fig.color;
+  const dirArrow=fig.direction>0?'↻':'↺';
   document.getElementById('fcr-params').innerHTML=`
     <div class="fcr-param-row"><span>Shape</span><span style="color:${fig.color}">${SHAPE_LABELS[fig.type]}</span></div>
-    <div class="fcr-param-row"><span>Colour</span><span style="color:${fig.color}">■ ${fig.color}</span></div>
-    <div class="fcr-param-row"><span>Size</span><span>${SIZE_LABELS[fig.size]}</span></div>
-    <div class="fcr-param-row"><span>Speed</span><span>${speedPct}%</span></div>
-    <div class="fcr-param-row"><span>Rotation</span><span>${fig.direction>0?'↻ Clockwise':'↺ Counter-CW'}</span></div>
-    <div class="fcr-param-row"><span>Figure #</span><span style="opacity:0.5">${fig.uid}</span></div>`;
+    <div class="fcr-param-row"><span>Colour</span><span style="color:${fig.color}">■ ${colorName}</span></div>
+    <div class="fcr-param-row"><span>Size</span><span style="color:${fig.color}">${SIZE_LABELS[fig.size]}</span></div>
+    <div class="fcr-param-row"><span>Speed</span><span style="color:${fig.color}">${SPEED_TO_NUM[fig.speed]||2}/3</span></div>
+    <div class="fcr-param-row"><span>Rotation</span><span style="font-size:18px;line-height:1;color:${fig.color}">${dirArrow}</span></div>
+    <div class="fcr-param-row"><span>Collection</span><span style="color:var(--gold)">${collectedCount} / ${TOTAL_FIGURE_COMBINATIONS} (${pctDiscovered}%)</span></div>`;
 
   overlay.classList.add('open');
 }
@@ -2530,6 +3320,49 @@ window.closeFigChestResult=function(){
   }
 };
 
+// Neon chest SVG — made of geometric neon lines matching the seal figures aesthetic
+function neonChestSVG(color, isOpen){
+  const c=color||'#FFD700';
+  const glow=`drop-shadow(0 0 5px ${c}) drop-shadow(0 0 12px ${c}55)`;
+  // Chest geometry: body, lid, bands, lock, particles
+  const lidY=isOpen?20:60; // lid lifts up when open
+  const lidRot=isOpen?'-35':0;
+  return `<svg viewBox="0 0 120 100" width="100" height="84" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:${glow}">
+    <!-- Body -->
+    <path d="M 12 60 L 12 90 L 108 90 L 108 60" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Metal band on body -->
+    <line x1="12" y1="74" x2="108" y2="74" stroke="${c}" stroke-width="1.5" opacity="0.7"/>
+    <!-- Lid -->
+    <g transform="translate(60,60) rotate(${lidRot}) translate(-60,-60)">
+      <path d="M 12 60 Q 60 ${lidY} 108 60" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Lid arch detail -->
+      <path d="M 22 60 Q 60 ${lidY+8} 98 60" stroke="${c}" stroke-width="1" opacity="0.4"/>
+    </g>
+    <!-- Lock/clasp -->
+    <rect x="50" y="70" width="20" height="14" rx="3" stroke="${c}" stroke-width="2" opacity="0.9"/>
+    <circle cx="60" cy="77" r="3" stroke="${c}" stroke-width="1.5" opacity="0.9"/>
+    <!-- Corner hinges -->
+    <circle cx="18" cy="60" r="4" stroke="${c}" stroke-width="1.8" opacity="0.8"/>
+    <circle cx="102" cy="60" r="4" stroke="${c}" stroke-width="1.8" opacity="0.8"/>
+    <!-- Inner diagonal lines (lattice texture on body) -->
+    <line x1="30" y1="62" x2="30" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
+    <line x1="50" y1="62" x2="50" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
+    <line x1="70" y1="62" x2="70" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
+    <line x1="90" y1="62" x2="90" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
+    ${isOpen?`<!-- Light rays from open chest -->
+    <line x1="60" y1="50" x2="40" y2="20" stroke="${c}" stroke-width="1" opacity="0.4" stroke-dasharray="3 4"/>
+    <line x1="60" y1="50" x2="60" y2="15" stroke="${c}" stroke-width="1.5" opacity="0.6" stroke-dasharray="4 3"/>
+    <line x1="60" y1="50" x2="80" y2="20" stroke="${c}" stroke-width="1" opacity="0.4" stroke-dasharray="3 4"/>
+    <line x1="60" y1="50" x2="30" y2="28" stroke="${c}" stroke-width="0.8" opacity="0.3" stroke-dasharray="2 5"/>
+    <line x1="60" y1="50" x2="90" y2="28" stroke="${c}" stroke-width="0.8" opacity="0.3" stroke-dasharray="2 5"/>
+    <!-- Sparkle particles -->
+    <polygon points="60,10 61.5,14 65,14 62.2,16.5 63.5,20 60,18 56.5,20 57.8,16.5 55,14 58.5,14" fill="${c}" opacity="0.8"/>
+    <polygon points="35,22 36,25 39,25 36.8,26.8 37.8,30 35,28.2 32.2,30 33.2,26.8 31,25 34,25" fill="${c}" opacity="0.5" transform="scale(0.6) translate(25,20)"/>
+    <polygon points="85,22 86,25 89,25 86.8,26.8 87.8,30 85,28.2 82.2,30 83.2,26.8 81,25 84,25" fill="${c}" opacity="0.5" transform="scale(0.6) translate(-32,20)"/>
+    `:''}
+  </svg>`;
+}
+
 function buildFigChestList(){
   const el=document.getElementById('fig-chest-list');
   el.innerHTML='';
@@ -2539,16 +3372,17 @@ function buildFigChestList(){
     const price=Math.round(ct.price*(1-disc));
     const row=document.createElement('div');
     row.className='chest-row';
-    row.style.borderColor=cnt>0?ct.color+'44':undefined;
-    row.innerHTML=`<div class="chest-icon">${ct.icon}</div>
-      <div class="chest-info">
-        <div class="chest-name">${ct.label}</div>
-        <div class="chest-rarity" style="color:${ct.color}">${ct.pool.slice(0,3).map(s=>SHAPE_LABELS[s]).join(' · ')}${ct.pool.length>3?' · …':''}</div>
-        <div class="chest-count">Owned: ${cnt} · ${price}⚡${disc>0?` <span style="color:var(--green);font-size:8px">-${Math.round(disc*100)}%</span>`:''}</div>
+    row.style.cssText=`position:relative;display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;background:linear-gradient(145deg,rgba(10,6,20,0.95),rgba(6,4,14,0.9));border:1.5px solid ${cnt>0?ct.color+'44':'rgba(255,255,255,0.06)'};margin-bottom:8px;overflow:hidden`;
+    row.innerHTML=`
+      <div style="flex-shrink:0;font-size:40px;text-align:center;width:52px;filter:drop-shadow(0 0 8px ${ct.color})">${ct.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:${ct.color};letter-spacing:0.5px;margin-bottom:3px;text-shadow:0 0 8px ${ct.color}66">${ct.label}</div>
+        <div style="font-size:8.5px;color:var(--text-dim);margin-bottom:4px">${ct.pool.slice(0,4).map(s=>SHAPE_LABELS[s]).join(' · ')}${ct.pool.length>4?' +more':''}</div>
+        <div style="font-size:9px;color:var(--text-mid)">Owned: <span style="color:${ct.color};font-weight:700">${cnt}</span> · Cost: <span style="color:var(--cyan)">${price} 🔮</span>${disc>0?` <span style="color:var(--green);font-size:8px">-${Math.round(disc*100)}% off</span>`:''}</div>
       </div>
-      <div class="chest-btns">
-        <button class="chest-open-btn" ${cnt===0?'disabled':''} onclick="openFigChest('${ct.type}')">Open</button>
-        <button class="chest-buy-btn" onclick="buyFigChest('${ct.type}',${price})">Buy</button>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+        <button style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:0.8px;padding:8px 14px;border-radius:10px;border:1.5px solid ${cnt>0?ct.color+'88':'rgba(255,255,255,0.08)'};background:${cnt>0?'linear-gradient(135deg,'+ct.color+'22,'+ct.color+'08)':'rgba(255,255,255,0.02)'};color:${cnt>0?ct.color:'var(--text-dim)'};cursor:${cnt>0?'pointer':'default'};transition:all 0.2s;text-transform:uppercase" ${cnt===0?'disabled':''} onclick="openFigChest('${ct.type}')">Open</button>
+        <button style="font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:0.8px;padding:8px 14px;border-radius:10px;border:1.5px solid rgba(0,212,255,0.35);background:rgba(0,212,255,0.08);color:var(--cyan);cursor:pointer;transition:all 0.2s;text-transform:uppercase" onclick="buyFigChest('${ct.type}',${price})">Buy</button>
       </div>`;
     el.appendChild(row);
   });
@@ -2557,7 +3391,7 @@ function buildFigChestList(){
 // Shop: Figure Cases tab
 
 window.buyFigChest=function(type,price){
-  if(spheres<price){showToast('Not enough spheres!');return;}
+  if(spheres<price){showToast('Not enough Orbs!');return;}
   spheres-=price; updateSpheres();
   userFigChests[type]=(userFigChests[type]||0)+1;
   updateFigChestBadge();
@@ -2570,6 +3404,78 @@ window.buyFigChest=function(type,price){
 // ═══════════════════════════════════════════════════════════════
 // RUNE COLLECTION
 // ═══════════════════════════════════════════════════════════════
+// ── Rune slots row (top of runes panel) ─────────────────────────────────
+function buildRuneSlotsDisplay(){
+  const el=document.getElementById('rune-slots-display');
+  if(!el) return;
+  el.innerHTML='';
+  for(let i=0;i<3;i++){
+    const runeId=userRuneSlots[i];
+    const rune=runeId!=null?RUNES.find(r=>Number(r.id)===Number(runeId)):null;
+    const slot=document.createElement('div');
+    slot.className='rsl-slot'+(rune?' rsl-filled':'');
+    if(rune) slot.style.setProperty('--rc',rune.color);
+    const slotNum=document.createElement('span');
+    slotNum.className='rsl-slot-num'; slotNum.textContent=`#${i+1}`;
+    slot.appendChild(slotNum);
+    if(rune){
+      const iconDiv=document.createElement('div'); iconDiv.className='rsl-icon';
+      iconDiv.innerHTML=`<svg viewBox="0 0 40 40" fill="none" stroke="${rune.color}" stroke-width="2" stroke-linecap="round" style="width:28px;height:28px;filter:drop-shadow(0 0 5px ${rune.color})">${(rune.svg||'').replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>`;
+      slot.appendChild(iconDiv);
+      const nameEl=document.createElement('div'); nameEl.className='rsl-name'; nameEl.textContent=rune.name;
+      slot.appendChild(nameEl);
+      const hint=document.createElement('div'); hint.className='rsl-tap-hint'; hint.textContent='Tap to remove';
+      slot.appendChild(hint);
+      slot.onclick=()=>{ userRuneSlots[i]=null; stats.runesEquipped=userRuneSlots.filter(Boolean).length; showToast(`${rune.name} unequipped`); buildRuneGrid(); updateRuneSlotsRing(); save(); };
+    } else {
+      const iconDiv=document.createElement('div'); iconDiv.className='rsl-icon';
+      iconDiv.innerHTML=`<span class="rsl-empty-icon">+</span>`;
+      slot.appendChild(iconDiv);
+      const nameEl=document.createElement('div'); nameEl.className='rsl-name'; nameEl.textContent='Tap to add';
+      slot.appendChild(nameEl);
+      // Empty slot IS interactive — tap to pick a rune
+      slot.style.cursor='pointer';
+      slot.style.opacity='0.65';
+      slot.onclick=(()=>{const si=i; return ()=>showEmptySlotPicker(si);})();
+    }
+    el.appendChild(slot);
+  }
+}
+
+// Opens a bottom-sheet rune picker when user taps an empty socket
+window.showEmptySlotPicker=function(slotIdx){
+  const owned=RUNES.filter(r=>userRunes.some(id=>Number(id)===Number(r.id))&&!userRuneSlots.some(s=>s!=null&&Number(s)===Number(r.id)));
+  if(!owned.length){showToast('Open Rune Chests to get runes first!');return;}
+  let existing=document.getElementById('slot-rune-picker');
+  if(existing)existing.remove();
+  const modal=document.createElement('div');
+  modal.id='slot-rune-picker';
+  modal.style.cssText='position:fixed;inset:0;z-index:550;display:flex;align-items:flex-end;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px)';
+  let cards='';
+  owned.forEach(r=>{
+    const rc=RARITY_COLORS[r.rarity]||'#aaa';
+    cards+=`<div onclick="quickEquip('${r.id}',${slotIdx});document.getElementById('slot-rune-picker').remove()" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:1.5px solid ${r.color}33;background:rgba(255,255,255,0.03);cursor:pointer;margin-bottom:7px">
+      <div style="width:40px;height:40px;border-radius:50%;border:1.5px solid ${r.color}55;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,${r.color}18,transparent);flex-shrink:0">
+        <svg viewBox="0 0 40 40" fill="none" stroke="${r.color}" stroke-width="2" style="width:24px;height:24px;filter:drop-shadow(0 0 4px ${r.color})">${(r.svg||''). replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:${r.color}">${r.name}</div>
+        <div style="font-size:8px;color:rgba(255,255,255,0.4);margin-top:2px">${r.bonus||''}</div>
+      </div>
+      <span style="font-size:8px;color:${rc};letter-spacing:0.8px;text-transform:uppercase;font-family:Cinzel,serif;flex-shrink:0">${r.rarity}</span>
+    </div>`;
+  });
+  modal.innerHTML=`<div style="background:linear-gradient(0deg,#06000e,#0a0018);padding:20px 18px 28px;width:100%;border-radius:20px 20px 0 0;border-top:1.5px solid rgba(255,255,255,0.08);max-height:72vh;overflow-y:auto">
+    <div style="width:36px;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;margin:0 auto 16px"></div>
+    <div style="text-align:center;font-family:'Cinzel Decorative',serif;font-size:13px;color:var(--gold);margin-bottom:4px">Slot ${slotIdx+1}</div>
+    <div style="text-align:center;font-size:9px;color:var(--text-dim);margin-bottom:16px">Choose a rune to equip</div>
+    ${cards}
+    <button onclick="document.getElementById('slot-rune-picker').remove()" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:var(--text-dim);font-family:'Cinzel',serif;font-size:9px;cursor:pointer;text-transform:uppercase;margin-top:2px">Cancel</button>
+  </div>`;
+  modal.onclick=e=>{if(e.target===modal)modal.remove();};
+  document.body.appendChild(modal);
+};
+
 function buildRuneGrid(){
   const grid=document.getElementById('rune-collection-grid');
   grid.innerHTML='';
@@ -2577,85 +3483,126 @@ function buildRuneGrid(){
   if(runeFilter==='owned')list=RUNES.filter(r=>userRunes.includes(r.id));
   else if(runeFilter==='equipped')list=RUNES.filter(r=>userRuneSlots.includes(r.id));
   else if(['Common','Rare','Epic'].includes(runeFilter))list=RUNES.filter(r=>r.rarity===runeFilter);
-  list.sort((a,b)=>{const ao=userRunes.includes(a.id)?1:0,bo=userRunes.includes(b.id)?1:0;if(ao!==bo)return bo-ao;return RARITY_ORDER[b.rarity]-RARITY_ORDER[a.rarity];});
+  list.sort((a,b)=>{
+    const ao=userRunes.includes(a.id)?1:0,bo=userRunes.includes(b.id)?1:0;
+    if(ao!==bo)return bo-ao;
+    return RARITY_ORDER[b.rarity]-RARITY_ORDER[a.rarity];
+  });
   list.forEach(rune=>{
     const owned=userRunes.includes(rune.id);
-    const equipped=userRuneSlots.includes(rune.id);
-    const cell=document.createElement('div');
-    cell.className='rune-card'+(owned?' owned':'')+(equipped?' equipped':'');
-    cell.style.setProperty('--rc',rune.color);
-    cell.innerHTML=`${equipped?`<div class="equipped-badge">ON</div>`:''}${!owned?`<div class="lock-badge">🔒</div>`:''}<div class="rune-icon-wrap">${rune.svg||''}</div><div class="rune-name">${rune.name}</div><div class="rune-rarity-dot"></div>`;
-    if(owned)cell.addEventListener('click',()=>openRuneDetail(rune));
-    grid.appendChild(cell);
+    const equippedSlot=userRuneSlots.findIndex(s=>s!=null&&Number(s)===Number(rune.id));
+    const equipped=equippedSlot>=0;
+    const card=document.createElement('div');
+    card.className='rune-card'+(owned?' owned':'')+(equipped?' equipped':'');
+    card.style.setProperty('--rc',rune.color);
+    // Rarity label
+    const rarLabel={'Common':'◇','Rare':'✧','Epic':'◈'}[rune.rarity]||'◇';
+    // Quick action buttons directly on card
+    let actionHTML='';
+    if(owned){
+      if(equipped){
+        actionHTML=`<button class="rc-action rc-unequip" onclick="quickUnequip('${rune.id}')">Slot ${equippedSlot+1} ✕</button>`;
+      } else {
+        // Find empty slot
+        const emptySlot=userRuneSlots.indexOf(null);
+        if(emptySlot>=0){
+          actionHTML=`<button class="rc-action rc-equip" onclick="quickEquip('${rune.id}',${emptySlot})">Equip →${emptySlot+1}</button>`;
+        } else {
+          actionHTML=`<button class="rc-action rc-swap" onclick="showRuneEquipPicker('${rune.id}')">Swap</button>`;
+        }
+      }
+    }
+    card.innerHTML=`
+      ${equipped?`<div class="equipped-badge">SLOT ${equippedSlot+1}</div>`:''}
+      ${!owned?`<div class="lock-badge">🔒</div>`:''}
+      <div class="rune-icon-wrap">
+        <svg viewBox="0 0 40 40" fill="none" stroke="${rune.color}" stroke-width="2" stroke-linecap="round" style="width:28px;height:28px;filter:${owned?'drop-shadow(0 0 5px '+rune.color+')':'none'}">${(rune.svg||'').replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg>
+      </div>
+      <div class="rune-name">${rune.name}</div>
+      <div style="font-size:7px;color:${RARITY_COLORS[rune.rarity]||'#aaa'};letter-spacing:1px;text-transform:uppercase;font-family:Cinzel,serif;margin-bottom:2px">${rarLabel} ${rune.rarity}</div>
+      <div class="rune-rarity-dot"></div>
+      ${owned?actionHTML:''}
+    `;
+    grid.appendChild(card);
   });
   const prc=document.getElementById('profile-rune-count');
   if(prc)prc.textContent=userRunes.length;
 }
 window.setRuneFilter=function(btn,filter){
   runeFilter=filter;
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#rune-filter-bar .filter-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  buildRuneGrid(); closeRuneDetail();
+  buildRuneGrid();
 };
-function openRuneDetail(rune){
-  selectedRune=rune;
-  const sym=document.getElementById('rd-symbol');
-  sym.innerHTML=`<div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid ${rune.color}44;background:radial-gradient(circle,${rune.color}15 0%,transparent 75%);box-shadow:0 0 14px ${rune.color}33"><svg viewBox="0 0 40 40" fill="none" stroke="${rune.color}" stroke-width="2" stroke-linecap="round" style="width:34px;height:34px;filter:drop-shadow(0 0 6px ${rune.color})">${(rune.svg||'').replace(/<svg[^>]*>/,'').replace('</svg>','')}</svg></div>`;
-  sym.style.color=rune.color;
-  document.getElementById('rd-name').textContent=rune.name; document.getElementById('rd-name').style.color=rune.color;
-  const re=document.getElementById('rd-rarity'); re.textContent=rune.rarity.toUpperCase(); re.style.color=RARITY_COLORS[rune.rarity];
-  document.getElementById('rd-bonus').textContent=rune.bonus;
-  buildDetailActions(rune);
-  document.getElementById('rune-detail').classList.add('open');
-  closeDeleteConfirm();
-  document.getElementById('slot-selector').style.display='none';
-  document.getElementById('rune-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function buildDetailActions(rune){
-  const actions=document.getElementById('rd-actions');
-  const equipped=userRuneSlots.includes(rune.id);
-  actions.innerHTML='';
-  if(equipped){
-    const ub=document.createElement('button'); ub.className='rd-btn rd-unequip'; ub.textContent='Unequip';
-    ub.onclick=()=>{userRuneSlots[userRuneSlots.indexOf(rune.id)]=null;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} unequipped`);buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();save();/* Bug #6 fix */};
-    actions.appendChild(ub);
-  } else {
-    const eb=document.createElement('button'); eb.className='rd-btn rd-equip'; eb.textContent='Equip Rune';
-    eb.onclick=()=>showSlotSelector(rune);
-    actions.appendChild(eb);
-  }
-  const db=document.createElement('button'); db.className='rd-btn rd-delete'; db.textContent='Delete';
-  db.onclick=()=>showDeleteConfirm(rune);
-  actions.appendChild(db);
-}
-function showSlotSelector(rune){
-  const ss=document.getElementById('slot-selector');
-  const pickers=document.getElementById('slot-pickers');
-  ss.style.display='flex'; pickers.innerHTML='';
+window.quickEquip=function(runeId,slotIdx){
+  // onclick attrs pass runeId as string — normalise to number to match RUNES array
+  const nid=isNaN(runeId)?runeId:Number(runeId);
+  const nslot=Number(slotIdx);
+  userRuneSlots[nslot]=nid;
+  stats.runesEquipped=userRuneSlots.filter(v=>v!=null).length;
+  const rune=RUNES.find(r=>r.id===nid);
+  showToast(`${rune?.name||'Rune'} → Slot ${nslot+1}`);
+  buildRuneGrid(); updateRuneSlotsRing(); checkAchievements(); save();
+};
+window.quickUnequip=function(runeId){
+  const nid=isNaN(runeId)?runeId:Number(runeId);
+  const idx=userRuneSlots.findIndex(s=>s!=null&&Number(s)===nid);
+  if(idx<0)return;
+  userRuneSlots[idx]=null;
+  stats.runesEquipped=userRuneSlots.filter(v=>v!=null).length;
+  const rune=RUNES.find(r=>r.id===nid);
+  showToast(`${rune?.name||'Rune'} unequipped`);
+  buildRuneGrid(); updateRuneSlotsRing(); save();
+};
+window.showRuneEquipPicker=function(runeId){
+  // Show slot pick modal when all slots are full
+  const rune=RUNES.find(r=>r.id===runeId); if(!rune)return;
+  let existing=document.getElementById('rune-equip-modal');
+  if(existing)existing.remove();
+  const modal=document.createElement('div');
+  modal.id='rune-equip-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:500;display:flex;align-items:flex-end;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px)';
+  let slotHTML='';
   for(let i=0;i<3;i++){
     const ex=userRuneSlots[i]?RUNES.find(r=>r.id===userRuneSlots[i]):null;
-    const btn=document.createElement('div');
-    btn.className='slot-picker'+(ex?' has-rune':'');
-    btn.style.borderColor=ex?ex.color:''; btn.style.color=ex?ex.color:'var(--text-dim)';
-    btn.style.fontSize='1.35em'; btn.textContent=ex?ex.symbol:'·';
-    btn.onclick=()=>{userRuneSlots[i]=rune.id;stats.runesEquipped=userRuneSlots.filter(Boolean).length;showToast(`${rune.name} → Slot ${i+1}`);ss.style.display='none';buildRuneGrid();buildDetailActions(rune);updateRuneSlotsRing();checkAchievements();checkCodex();save();/* Bug #6 fix */};
-    pickers.appendChild(btn);
+    slotHTML+=`<button onclick="quickEquip('${runeId}',${i});document.getElementById('rune-equip-modal').remove()" style="flex:1;padding:14px 6px;border-radius:12px;border:1.5px solid ${ex?ex.color+'55':'rgba(255,255,255,0.1)'};background:rgba(0,0,0,0.5);color:${ex?ex.color:'var(--text-dim)'};font-family:Cinzel,serif;font-size:9px;letter-spacing:1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span style="font-size:11px">Slot ${i+1}</span>
+      <span style="font-size:8px;opacity:0.7">${ex?'Replace '+ex.name:'Empty'}</span>
+    </button>`;
   }
-}
+  modal.innerHTML=`<div style="background:linear-gradient(0deg,#080014,#0a0018);padding:20px;width:100%;border-radius:18px 18px 0 0;border-top:1px solid rgba(255,255,255,0.08)">
+    <div style="text-align:center;font-family:'Cinzel Decorative',serif;font-size:13px;color:var(--gold);margin-bottom:16px">Choose Slot for ${rune.name}</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">${slotHTML}</div>
+    <button onclick="document.getElementById('rune-equip-modal').remove()" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--text-dim);font-family:Cinzel,serif;font-size:9px;cursor:pointer;text-transform:uppercase">Cancel</button>
+  </div>`;
+  modal.onclick=e=>{if(e.target===modal)modal.remove();};
+  document.body.appendChild(modal);
+};
+function openRuneDetail(rune){ showRuneEquipPicker(rune.id); }
+function buildDetailActions(){}
+function showSlotSelector(){}
 function showDeleteConfirm(rune){
-  document.getElementById('dc-text').textContent=`Delete "${rune.name}"? This cannot be undone.`;
-  document.getElementById('dc-yes').onclick=()=>{
-    userRunes=userRunes.filter(id=>id!==rune.id);
-    userRuneSlots=userRuneSlots.map(id=>id===rune.id?null:id);
-    showToast(`${rune.name} deleted`);
-    closeDeleteConfirm(); closeRuneDetail(); buildRuneGrid(); updateRuneSlotsRing();
-    save(); // Bug #7 fix: persist deletion
-  };
-  document.getElementById('delete-confirm').classList.add('open');
-  document.getElementById('slot-selector').style.display='none';
+  if(!confirm(`Delete "${rune.name}"? This cannot be undone.`))return;
+  userRunes=userRunes.filter(id=>id!==rune.id);
+  userRuneSlots=userRuneSlots.map(id=>id===rune.id?null:id);
+  showToast(`${rune.name} deleted`);
+  buildRuneGrid(); updateRuneSlotsRing(); save();
 }
-window.closeDeleteConfirm=function(){document.getElementById('delete-confirm').classList.remove('open');};
-function closeRuneDetail(){document.getElementById('rune-detail').classList.remove('open');selectedRune=null;}
+window.closeDeleteConfirm=function(){};
+function closeRuneDetail(){}
+
+// CSS for quick-action buttons on rune cards
+(function(){
+  const s=document.createElement('style');
+  s.textContent=`.rc-action{font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.8px;padding:5px 8px;border-radius:8px;cursor:pointer;border:1px solid;width:100%;text-transform:uppercase;transition:all 0.2s;margin-top:2px}
+  .rc-equip{background:rgba(100,200,100,0.1);border-color:rgba(100,200,100,0.35);color:#4ade80}
+  .rc-equip:hover{background:rgba(100,200,100,0.22)}
+  .rc-unequip{background:rgba(255,100,100,0.08);border-color:rgba(255,100,100,0.3);color:#f87171}
+  .rc-swap{background:rgba(200,169,110,0.1);border-color:rgba(200,169,110,0.35);color:var(--gold)}`;
+  document.head.appendChild(s);
+})();
+
+
 
 // ═══════════════════════════════════════════════════════════════
 // RUNE CHESTS
@@ -2674,7 +3621,7 @@ function buildChestList(){
       <div class="chest-info">
         <div class="chest-name">${chest.label}</div>
         <div class="chest-rarity" style="color:${chest.color}">${oddsStr}</div>
-        <div class="chest-count">Owned: ${cnt} · ${price}⚡${disc>0?` <span style="color:var(--green);font-size:8px">-${Math.round(disc*100)}%</span>`:''}</div>
+        <div class="chest-count">Owned: ${cnt} · ${price} 🔮${disc>0?` <span style="color:var(--green);font-size:8px">-${Math.round(disc*100)}%</span>`:''}</div>
       </div>
       <div class="chest-btns">
         <button class="chest-open-btn" ${cnt===0?'disabled':''} onclick="openChest('${chest.type}')">Open</button>
@@ -2689,7 +3636,7 @@ function updateChestBadge(){
   document.getElementById('chest-badge').classList.toggle('show',total>0);
 }
 window.buyChest=function(type,price){
-  if(spheres<price){showToast('Not enough spheres!');return;}
+  if(spheres<price){showToast('Not enough Orbs!');return;}
   spheres-=price; updateSpheres();
   userChests[type]=(userChests[type]||0)+1;
   showToast(`${CHESTS.find(c=>c.type===type).label} acquired!`);
@@ -2805,6 +3752,7 @@ window.shopTab=function(btn,tab){
   document.getElementById('shop-spheres').style.display=tab==='shop-spheres'?'block':'none';
   document.getElementById('shop-cases').style.display=tab==='shop-cases'?'block':'none';
   document.getElementById('shop-boosters').style.display=tab==='shop-boosters'?'block':'none';
+  document.getElementById('shop-market').style.display=tab==='shop-market'?'block':'none';
   if(tab==='shop-cases')buildShopCases();
 };
 
@@ -2889,7 +3837,7 @@ function buildShop(){
   buildShopCases();
 }
 window.buyBooster=function(id,price){
-  if(spheres<price){showToast('Not enough spheres!');return;}
+  if(spheres<price){showToast('Not enough Orbs!');return;}
   const b=BOOSTERS.find(x=>x.id===id); if(!b)return;
   spheres-=price; updateSpheres();
   if(b.duration>0){activeBoosters[id]={end:Date.now()+b.duration*1000,icon:b.icon,name:b.name};showToast(`${b.name} activated!`);}
@@ -3038,7 +3986,7 @@ window.openPanel=function(id){
   document.querySelectorAll('.panel-overlay').forEach(p=>p.classList.remove('open'));
   document.getElementById(id).classList.add('open');
   if(id==='runes-panel'){buildRuneGrid();closeRuneDetail();}
-  if(id==='profile-panel'){updateProfileStats();updateMiningBtn();}
+  if(id==='profile-panel'){updateProfileStats();updateMiningBtn();buildBgGrid();}
   if(id==='chest-panel'){buildChestList();buildFigChestList();}
   if(id==='shop-panel')buildShop();
   if(id==='quests-panel'){checkDailyReset();buildQuestList('daily');updateQuestBadge();}
@@ -3346,14 +4294,18 @@ window.addEventListener('beforeunload',()=>{
 });
 
 // Enter key on login input
-document.getElementById('login-username').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-username').addEventListener('keydown',e=>{if(e.key==='Enter')window.doLogin();});
 
 // ═══════════════════════════════════════════════════════════════
 // ONBOARDING — new user welcome, shape chooser, quick tips
 // ═══════════════════════════════════════════════════════════════
 let _obSelectedShapes=[];
+let _obConfirmStarted=false; // prevents double-tap without blocking legitimate re-use
 
 function showOnboarding(){
+  _obConfirmStarted=false;          // reset flag for clean run
+  figureCollection=[];              // clear any stale cloud-restored figures so onboarding is clean
+  figUidCounter=0;
   const ov=document.getElementById('onboarding-overlay');
   ov.style.display='flex';
   obGoSlide(1);
@@ -3408,9 +4360,12 @@ function obToggleShape(type,btn){
 }
 
 window.obConfirmShapes=function(){
-  if(_obSelectedShapes.length!==4) return;
+  if(_obSelectedShapes.length!==4||_obConfirmStarted) return;
+  _obConfirmStarted=true; // lock against double-tap
+  const confirmBtn=document.getElementById('ob-confirm-btn');
+  if(confirmBtn){confirmBtn.disabled=true;confirmBtn.classList.add('ob-btn-disabled');}
   const sizes=[110,140,170,200,225];
-  const speeds=[0.0005,0.001,0.002,0.003,0.004,0.005];
+  const speeds=FIG_SPEEDS;
   _obSelectedShapes.forEach(type=>{
     const size=sizes[Math.floor(Math.random()*sizes.length)];
     const color=FIG_COLORS[Math.floor(Math.random()*FIG_COLORS.length)];
@@ -3451,7 +4406,26 @@ window.confirmResetProgress=function(){
   location.reload();
 };
 
-// ─── Dev utility: reset to new-user state ─────────────────────
+let _miningTimerShown=false;
+let _minFigWarnShown=false; // warn user when they have only starting 4 figures
+// ── MINING WIDGET LOGIC (rebuilt) ──────────────────────────
+let _mineTimeHideTimer=null;
+let _mineStatusHideTimer=null;
+window.onMineWidgetClick=function(){
+  const w=document.getElementById('mine-widget');
+  if(!w)return;
+  if(w.classList.contains('mine-ready')){ doMine(); return; }
+  // Tap while charging: show time for 2.5s then hide
+  const st=document.getElementById('mine-status');
+  if(!st)return;
+  clearTimeout(_mineStatusHideTimer);
+  st.classList.add('show');
+  _mineStatusHideTimer=setTimeout(()=>st.classList.remove('show'),2500);
+}; // show once per session when user has only starting 4 figures
+window.closeMinFigModal=function(){
+  const m=document.getElementById('min-fig-modal');
+  if(m) m.style.display='none';
+};
 // Run in browser console: resetToNewUser()
 window.resetToNewUser=function(){
   localStorage.removeItem('ms5');
