@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
-<title>Magical Seal v30</title>
+<title>Magical Seal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet"/>
@@ -31,10 +31,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 /* TOP BAR */
 #top-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(180deg,rgba(4,4,10,0.98) 0%,transparent 100%)}
-#player-info{display:flex;align-items:center;gap:10px}
-#avatar-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;cursor:pointer;flex-shrink:0;box-shadow:0 0 12px rgba(200,169,110,0.35);transition:box-shadow 0.2s}
+#player-info{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 10px 4px 0;border-radius:14px;transition:background 0.2s;-webkit-tap-highlight-color:transparent}
+#player-info:active{background:rgba(200,169,110,0.07)}
+#avatar-btn{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;cursor:pointer;flex-shrink:0;box-shadow:0 0 12px rgba(200,169,110,0.35);transition:box-shadow 0.2s;position:relative;padding:0;display:flex;align-items:center;justify-content:center;background:none}
 #avatar-btn:hover{box-shadow:0 0 22px rgba(200,169,110,0.65)}
-#avatar-btn img{width:100%;height:100%;object-fit:cover}
+#avatar-btn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#avatar-btn svg{display:block;flex-shrink:0}
 .info-block{display:flex;flex-direction:column;gap:2px}
 .info-label{font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase}
 .info-val{font-size:12px;font-weight:700;color:var(--gold-light)}
@@ -65,15 +67,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 #mine-widget::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,0.12),transparent);pointer-events:none}
 #mine-widget.mine-ready{border-color:rgba(200,169,110,0.45);animation:mineReadyPulse 1.8s ease-in-out infinite}
 #mine-top-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
-#mine-icon{font-size:13px;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(0,255,136,0.6));transition:filter 0.35s}
+#mine-icon{font-size:18px;flex-shrink:0;filter:drop-shadow(0 0 5px rgba(0,255,136,0.6));transition:filter 0.35s}
 #mine-widget.mine-ready #mine-icon{filter:drop-shadow(0 0 8px rgba(200,169,110,0.9))}
-#mine-label{font-family:'Cinzel',serif;font-size:6px;letter-spacing:2.5px;color:rgba(0,255,136,0.45);text-transform:uppercase;flex:1;transition:color 0.35s}
-#mine-widget.mine-ready #mine-label{color:rgba(200,169,110,0.65);letter-spacing:2px}
+#mine-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:rgba(0,255,136,0.55);text-transform:uppercase;flex:1;transition:color 0.35s}
+#mine-widget.mine-ready #mine-label{color:rgba(200,169,110,0.7);letter-spacing:1.5px}
 #mine-track{height:3px;background:rgba(0,255,136,0.07);border-radius:2px;overflow:hidden;position:relative}
 #mine-bar{height:100%;width:0%;border-radius:2px;transition:width 1s linear;background:linear-gradient(90deg,#00A84A,#00FF88,#00D4AA);background-size:200% 100%;animation:mineBarShimmer 3s linear infinite}
-#mine-status{font-family:'Cinzel',serif;font-size:8px;color:rgba(0,255,136,0.75);margin-top:4px;letter-spacing:0.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 0.2s;font-weight:600;opacity:0}
+#mine-status{font-family:'Cinzel',serif;font-size:9px;color:rgba(0,255,136,0.85);margin-top:4px;letter-spacing:0.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 0.2s;font-weight:600;opacity:0}
 #mine-status.show{opacity:1}
-#mine-widget.mine-ready #mine-status{color:rgba(200,169,110,0.9);font-size:7.5px;letter-spacing:1.2px;font-weight:700;opacity:1}
+#mine-widget.mine-ready #mine-status{color:rgba(200,169,110,0.95);font-size:9px;letter-spacing:1.2px;font-weight:700;opacity:1}
 /* mine-time-row removed — time shown inline in #mine-status */
 #booster-hud{position:fixed;top:128px;left:12px;z-index:40;display:none;flex-direction:column;gap:4px}
 #booster-hud.show{display:flex}
@@ -97,11 +99,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .slot-symbol{display:none}
 .slot-rune-char{display:none}
 .slot-svg{display:block}
-#click-hint{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;pointer-events:none;animation:pulseHint 2.5s ease-in-out infinite}
+#click-hint{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;pointer-events:none;animation:pulseHint 2.5s ease-in-out infinite}
 @keyframes pulseHint{0%,100%{opacity:0.3}50%{opacity:0.7}}
 
 /* SEAL HISTORY FEED — thin oval pills, equal width, no jumping animation */
-#history-feed{position:fixed;bottom:76px;left:0;right:0;z-index:9;display:flex;justify-content:center;gap:5px;padding:0 12px;pointer-events:none;overflow:hidden;align-items:center}
+#history-feed{position:fixed;bottom:54px;left:0;right:0;z-index:9;display:flex;justify-content:center;gap:5px;padding:0 12px;pointer-events:none;overflow:hidden;align-items:center}
 .hf-pill{display:flex;align-items:center;justify-content:center;width:70px;padding:4px 0;border-radius:20px;border:1px solid;font-size:9px;letter-spacing:1px;white-space:nowrap;flex-shrink:0;backdrop-filter:blur(4px);background:rgba(0,0,0,0.4);text-align:center;transition:opacity 0.15s,border-color 0.15s,color 0.15s}
 .hf-new{opacity:1;} /* no jump — pills just update in place */
 
@@ -125,7 +127,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @keyframes rfScale{0%{transform:scale(0.4);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 
 /* BOTTOM NAV */
-#bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;justify-content:space-around;align-items:center;padding:6px 2px 10px;background:linear-gradient(0deg,rgba(4,4,10,0.98) 0%,transparent 100%);border-top:1px solid var(--border)}
+#bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;justify-content:space-around;align-items:center;padding:6px 2px 10px;background:linear-gradient(0deg,rgba(4,4,10,0.98) 0%,transparent 100%)}
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;color:var(--text-dim);font-family:'Cinzel',serif;font-size:7px;letter-spacing:0.5px;cursor:pointer;padding:3px 0;border-radius:8px;transition:color 0.2s;text-transform:uppercase;position:relative}
 .nav-btn .nav-icon{font-size:20px;line-height:1;transition:transform 0.2s;display:block;width:24px;height:22px;text-align:center;margin:0 auto}
 .nav-btn:hover,.nav-btn.active{color:var(--gold)}
@@ -163,14 +165,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @keyframes bgGoldBreathe{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.35) saturate(1.2)}}
 @keyframes bgBloodBeat{0%,100%{filter:brightness(1) hue-rotate(0deg)}45%{filter:brightness(1.5) hue-rotate(-8deg)}50%{filter:brightness(1.4) hue-rotate(-8deg)}55%{filter:brightness(1.5) hue-rotate(-8deg)}}
 @keyframes bgVoidRotate{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(20deg) brightness(1.1)}}
-@keyframes bgArcaneFlicker{0%,100%{filter:brightness(1)}20%{filter:brightness(1.4) hue-rotate(15deg)}21%{filter:brightness(1)}60%{filter:brightness(1.25) hue-rotate(-10deg)}61%{filter:brightness(1)}}
+@keyframes bgAstralVortex{0%{filter:hue-rotate(0deg) brightness(1) saturate(1.1)}50%{filter:hue-rotate(30deg) brightness(1.2) saturate(1.3)}100%{filter:hue-rotate(0deg) brightness(1) saturate(1.1)}}
 @keyframes bgFrostShimmer{0%,100%{filter:brightness(1) hue-rotate(0deg)}50%{filter:brightness(1.2) hue-rotate(10deg)}}
 @keyframes bgSolarFlare{0%,100%{filter:brightness(1) saturate(1)}40%{filter:brightness(1.4) saturate(1.3)}60%{filter:brightness(1.3) saturate(1.2)}}
 @keyframes bgAwaken{0%{filter:hue-rotate(0deg) brightness(1)}100%{filter:hue-rotate(360deg) brightness(1.15)}}
 #bg-layer.anim-golden_dust{animation:bgGoldBreathe 5s ease-in-out infinite}
 #bg-layer.anim-blood_oracle{animation:bgBloodBeat 2.8s ease-in-out infinite}
 #bg-layer.anim-void_walker{animation:bgVoidRotate 20s linear infinite}
-#bg-layer.anim-arcane_storm{animation:bgArcaneFlicker 4s ease-in-out infinite}
+#bg-layer.anim-arcane_storm{animation:bgAstralVortex 12s ease-in-out infinite}
 #bg-layer.anim-crystal_frost{animation:bgFrostShimmer 7s ease-in-out infinite}
 #bg-layer.anim-solar_flare{animation:bgSolarFlare 4s ease-in-out infinite}
 #bg-layer.anim-awakening{animation:bgAwaken 12s linear infinite}
@@ -300,17 +302,30 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .fig-progress-wrap{margin-bottom:14px}
 .fig-progress-bar-bg{height:5px;background:rgba(200,169,110,0.1);border-radius:3px;overflow:hidden;border:1px solid rgba(200,169,110,0.15)}
 .fig-progress-bar-fill{height:100%;background:linear-gradient(90deg,rgba(200,169,110,0.5),var(--gold));border-radius:3px;transition:width 0.6s ease}
-.fig-mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.fig-mini-grid{display:flex;flex-direction:column;gap:0}
 .fig-type-header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 0 5px;border-top:1px solid var(--border);margin-top:6px}
 .fig-type-header:first-of-type{border-top:none;margin-top:0}
-.fig-mini-card{background:linear-gradient(145deg,rgba(20,20,40,0.92),rgba(10,10,22,0.85));border:2px solid var(--fc,rgba(255,255,255,0.1));border-radius:10px;padding:0 0 3px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:default;transition:transform 0.18s,box-shadow 0.18s;position:relative;overflow:hidden;box-shadow:0 0 8px color-mix(in srgb,var(--fc) 12%,transparent)}
-.fig-mini-card:hover{transform:scale(1.08);z-index:2;box-shadow:0 0 14px color-mix(in srgb,var(--fc) 28%,transparent)}
-.fig-mini-locked{background:rgba(255,255,255,0.015);border:1.5px dashed rgba(255,255,255,0.07);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;gap:3px;min-height:76px}
+/* Compact matrix card — replaces old 5-col grid */
+.fig-mini-card{position:relative;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--fc,rgba(255,255,255,0.1));background:linear-gradient(135deg,color-mix(in srgb,var(--fc) 10%,rgba(8,8,20,0.95)),rgba(6,6,16,0.9));cursor:default;transition:transform 0.15s,box-shadow 0.15s;overflow:hidden}
+.fig-mini-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--fc);border-radius:3px 0 0 3px}
+.fig-mini-card:hover{transform:translateX(2px);box-shadow:0 0 12px color-mix(in srgb,var(--fc) 22%,transparent)}
+.fig-mc-icon{width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.fig-mc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.fig-mc-top{display:flex;align-items:center;gap:5px}
+.fig-mc-color{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fig-mc-colorname{font-family:'Cinzel',serif;font-size:9px;font-weight:700;color:var(--fc);letter-spacing:0.5px}
+.fig-mc-chips{display:flex;gap:4px;flex-wrap:nowrap}
+.fig-mc-chip{display:inline-flex;align-items:center;justify-content:center;height:16px;padding:0 6px;border-radius:4px;font-size:9px;font-weight:700;font-family:'Cinzel',serif;letter-spacing:0.3px;background:rgba(0,0,0,0.4);border:1px solid color-mix(in srgb,var(--fc) 30%,transparent);color:var(--fc);white-space:nowrap;flex-shrink:0}
+.fig-mc-id{font-size:7px;color:rgba(255,255,255,0.12);font-family:monospace;flex-shrink:0}
+/* Color group header inside a shape section */
+.fig-color-row-hdr{display:flex;align-items:center;gap:7px;padding:8px 10px 4px;margin-top:4px}
+.fig-color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.fig-color-row-label{font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.fig-color-row-count{font-size:8px;color:var(--text-dim);margin-left:auto}
+/* Locked placeholder row */
+.fig-mini-locked{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1.5px dashed rgba(255,255,255,0.06);background:rgba(255,255,255,0.01);opacity:0.5}
 .fig-collection-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .fig-coll-count{font-size:10px;color:var(--text-dim);letter-spacing:1px}
-.fig-sort-bar{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,0.3);border-radius:10px;padding:3px;border:1px solid var(--border)}
-.fig-sort-btn{flex:1;background:none;border:none;color:var(--text-dim);font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.5px;padding:6px 2px;border-radius:7px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;white-space:nowrap}
-.fig-sort-btn.active{background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);border:1px solid rgba(200,169,110,0.3)}
 .fig-group-header{display:flex;align-items:center;gap:8px;margin:16px 0 8px;padding:0 2px}
 .fig-group-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .fig-group-icon canvas{border-radius:6px;display:block}
@@ -556,8 +571,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 <!-- TOP BAR -->
 <div id="top-bar">
-  <div id="player-info">
-    <button id="avatar-btn"><svg viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg" style="display:block">
+  <div id="player-info" onclick="openPanel('profile-panel')">
+    <button id="avatar-btn"><img id="avatar-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;top:0;left:0"/><svg viewBox="0 0 44 44" width="46" height="46" xmlns="http://www.w3.org/2000/svg" style="display:block">
       <defs>
         <radialGradient id="avBg" cx="38%" cy="33%" r="68%">
           <stop offset="0%" stop-color="#26105a"/>
@@ -610,7 +625,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 </div>
 
 <!-- MAIN SCREEN MINING WIDGET -->
-<div id="mine-widget" onclick="onMineWidgetClick()">
+<div id="mine-widget">
   <div id="mine-top-row">
     <span id="mine-icon">⛏</span>
     <span id="mine-label">MINING</span>
@@ -638,17 +653,13 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 <!-- BOTTOM NAV -->
 <div id="bottom-nav">
-  <button class="nav-btn" onclick="openPanel('shop-panel')"><span class="nav-icon">🛒</span>Shop</button>
+  <button class="nav-btn" onclick="openPanel('shop-panel')"><span class="nav-icon">🛒</span>Shop<div class="nav-badge" id="chest-badge"></div></button>
   <button class="nav-btn" onclick="openPanel('quests-panel')"><span class="nav-icon">📜</span>Quests<div class="nav-badge" id="quest-badge"></div></button>
-  <button class="nav-btn" onclick="openPanel('profile-panel')"><span class="nav-icon">🧢</span>Profile</button>
+  <button class="nav-btn" onclick="openPanel('collection-panel')"><span class="nav-icon">✦</span>Collection<div class="nav-badge" id="figures-badge"></div></button>
   <button class="nav-btn" onclick="openPanel('lb-panel')"><span class="nav-icon">🏆</span>Ranks</button>
-  <button class="nav-btn" onclick="openPanel('runes-panel')"><span class="nav-icon">🌀</span>Runes</button>
-  <button class="nav-btn" onclick="openPanel('figures-panel')"><span class="nav-icon">✴️</span>Figures<div class="nav-badge" id="figures-badge"></div></button>
-  <button class="nav-btn" onclick="openPanel('chest-panel')"><span class="nav-icon">📦</span>Chests<div class="nav-badge" id="chest-badge"></div></button>
-  <button class="nav-btn" onclick="openPanel('codex-panel')"><span class="nav-icon">📖</span>Tome<div class="nav-badge" id="codex-badge"></div></button>
 </div>
 
-<!-- SHOP PANEL -->
+<!-- SHOP PANEL (includes Chests tab) -->
 <div class="panel-overlay" id="shop-panel" onclick="closeIfBg(event,this)">
   <div class="panel">
     <div class="panel-handle"></div>
@@ -658,11 +669,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
       <button class="ptab active" onclick="shopTab(this,'shop-spheres')">◉ Spheres</button>
       <button class="ptab" onclick="shopTab(this,'shop-cases')">📦 Cases</button>
       <button class="ptab" onclick="shopTab(this,'shop-boosters')">✨ Boost</button>
+      <button class="ptab" onclick="shopTab(this,'shop-chests')">🌀 Chests<div class="nav-badge" id="chest-badge-inner" style="position:static;display:inline-block;margin-left:3px"></div></button>
       <button class="ptab" onclick="shopTab(this,'shop-market')">🏛 Market</button>
     </div>
     <div id="shop-spheres"></div>
     <div id="shop-cases" style="display:none"></div>
     <div id="shop-boosters" style="display:none"></div>
+    <div id="shop-chests" style="display:none">
+      <div id="fig-chest-list"></div>
+      <div style="margin-top:10px" id="chest-list"></div>
+      <div id="chest-result"></div>
+    </div>
     <div id="shop-market" style="display:none">
       <div style="text-align:center;padding:40px 20px 30px">
         <div style="font-size:40px;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(200,169,110,0.4))">🏛</div>
@@ -677,7 +694,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
-<!-- QUESTS PANEL -->
+<!-- QUESTS + LORE PANEL -->
 <div class="panel-overlay" id="quests-panel" onclick="closeIfBg(event,this)">
   <div class="panel">
     <div class="panel-handle"></div>
@@ -687,21 +704,23 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
       <button class="ptab active" onclick="questTab(this,'tab-daily-q')">Daily</button>
       <button class="ptab" onclick="questTab(this,'tab-lifetime-q')">Lifetime</button>
       <button class="ptab" onclick="questTab(this,'tab-ach-q')">Badges</button>
+      <button class="ptab" onclick="questTab(this,'tab-lore-q')">✦ Lore<div class="nav-badge" id="codex-badge" style="position:static;display:inline-block;margin-left:3px"></div></button>
     </div>
     <div id="tab-daily-q"></div>
     <div id="tab-lifetime-q" style="display:none"></div>
     <div id="tab-ach-q" style="display:none"></div>
+    <div id="tab-lore-q" style="display:none"></div>
   </div>
 </div>
 
-<!-- PROFILE PANEL -->
+<!-- PROFILE PANEL (opened via avatar tap — not in bottom nav) -->
 <div class="panel-overlay" id="profile-panel" onclick="closeIfBg(event,this)">
   <div class="panel">
     <div class="panel-handle"></div>
     <button class="panel-close" onclick="closePanel('profile-panel')">✕</button>
     <h2>Chronicle</h2>
     <div id="profile-header">
-      <div style="width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1a0a40,#04020a);border:2px solid rgba(200,169,110,0.5);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold);box-shadow:0 0 16px rgba(200,169,110,0.25);flex-shrink:0">✦</div>
+      <div style="width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1a0a40,#04020a);border:2px solid rgba(200,169,110,0.5);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold);box-shadow:0 0 16px rgba(200,169,110,0.25);flex-shrink:0;overflow:hidden;position:relative"><span id="profile-avatar-fallback">✦</span><img id="profile-avatar-img" src="" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%"/></div>
       <div>
         <div style="font-size:14px;font-weight:700;color:var(--gold-light)">Seal Mage</div>
         <div style="font-size:10px;color:var(--text-dim);margin-top:3px">Level <span id="profile-level">1</span> · <span id="profile-xp">0</span>/<span id="profile-xp-max">100</span> XP</div>
@@ -720,12 +739,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div id="mining-section">
       <div class="mining-header">
         <span class="mining-title">⛏ Mining</span>
-        <button id="mining-btn">Collect Yield</button>
+        <button id="mining-btn" onclick="collectMining()">Collect Yield</button>
       </div>
       <div id="mining-progress-bar"><div id="mining-fill"></div></div>
       <div id="mining-label">Ready to collect</div>
     </div>
-    <!-- Reset section — for testing / starting fresh -->
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);text-align:center">
       <div style="margin-top:16px">
         <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px">✦ Backgrounds</div>
@@ -734,10 +752,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
       </div>
       <div style="font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,0.18);text-transform:uppercase;margin-bottom:8px;margin-top:18px">Developer</div>
       <button onclick="devUnlockAllBgs()" style="background:rgba(0,200,100,0.06);border:1px solid rgba(0,200,100,0.2);color:rgba(0,200,100,0.5);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:8px 20px;border-radius:8px;cursor:pointer;width:100%;margin-bottom:8px;text-transform:uppercase">Unlock All Backgrounds 🎨</button>
+      <button onclick="closePanel('profile-panel');setTimeout(showOnboarding,200)" style="background:rgba(0,180,255,0.06);border:1px solid rgba(0,180,255,0.2);color:rgba(0,180,255,0.5);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:8px 20px;border-radius:8px;cursor:pointer;width:100%;margin-bottom:8px;text-transform:uppercase">Replay Tutorial ✦</button>
       <button id="reset-progress-btn" onclick="showResetConfirm()" style="background:rgba(255,68,102,0.06);border:1px solid rgba(255,68,102,0.2);color:rgba(255,68,102,0.5);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:8px 20px;border-radius:8px;cursor:pointer;width:100%;transition:all 0.2s;text-transform:uppercase">Reset All Progress</button>
     </div>
-    <!-- Confirmation row (hidden by default) -->
-    <div id="reset-confirm-row" style="display:none;margin-top:8px;display:none;gap:8px">
+    <div id="reset-confirm-row" style="display:none;margin-top:8px;gap:8px">
       <div style="font-size:9px;color:var(--text-dim);text-align:center;margin-bottom:8px">Are you sure? This cannot be undone.</div>
       <div style="display:flex;gap:8px">
         <button onclick="confirmResetProgress()" style="flex:1;background:rgba(255,68,102,0.18);border:1px solid rgba(255,68,102,0.5);color:var(--red);font-family:'Cinzel',serif;font-size:9px;padding:8px;border-radius:8px;cursor:pointer">Yes, Reset</button>
@@ -747,103 +765,61 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </div>
 
-<!-- RUNES PANEL -->
-<div class="panel-overlay" id="runes-panel" onclick="closeIfBg(event,this)">
+<!-- COLLECTION PANEL: Runes + Figures + Gallery -->
+<div class="panel-overlay" id="collection-panel" onclick="closeIfBg(event,this)">
   <div class="panel">
     <div class="panel-handle"></div>
-    <button class="panel-close" onclick="closePanel('runes-panel')">✕</button>
-    <h2>Rune Grimoire</h2>
-
-    <!-- Equipped slots — 3 circles showing currently equipped runes -->
-    <div class="rune-slots-row" id="rune-slots-display"></div>
-
-    <!-- Filter bar -->
-    <div class="filter-bar" id="rune-filter-bar" style="margin-top:14px">
-      <button class="filter-btn active" onclick="setRuneFilter(this,'all')">All</button>
-      <button class="filter-btn" onclick="setRuneFilter(this,'owned')">Owned</button>
-      <button class="filter-btn" onclick="setRuneFilter(this,'equipped')">Equipped</button>
-      <button class="filter-btn" onclick="setRuneFilter(this,'Common')">Common</button>
-      <button class="filter-btn" onclick="setRuneFilter(this,'Rare')">Rare</button>
-      <button class="filter-btn" onclick="setRuneFilter(this,'Epic')">Epic</button>
+    <button class="panel-close" onclick="closePanel('collection-panel')">✕</button>
+    <h2>Collection</h2>
+    <div class="panel-tabs">
+      <button class="ptab active" onclick="collectionTab(this,'col-runes')">🌀 Runes</button>
+      <button class="ptab" onclick="collectionTab(this,'col-figures')">✴️ Figures</button>
+      <button class="ptab" onclick="collectionTab(this,'col-gallery')">🖼 Gallery</button>
     </div>
-    <div class="rune-grid" id="rune-collection-grid"></div>
-    <div id="rune-detail">
-      <div class="rd-header">
-        <div class="rd-symbol" id="rd-symbol"></div>
-        <div class="rd-info">
-          <div class="rd-name" id="rd-name"></div>
-          <div class="rd-rarity" id="rd-rarity"></div>
-          <div class="rd-bonus" id="rd-bonus"></div>
+    <!-- RUNES -->
+    <div id="col-runes">
+      <div class="rune-slots-row" id="rune-slots-display"></div>
+      <div class="filter-bar" id="rune-filter-bar" style="margin-top:14px">
+        <button class="filter-btn active" onclick="setRuneFilter(this,'all')">All</button>
+        <button class="filter-btn" onclick="setRuneFilter(this,'owned')">Owned</button>
+        <button class="filter-btn" onclick="setRuneFilter(this,'equipped')">Equipped</button>
+        <button class="filter-btn" onclick="setRuneFilter(this,'Common')">Common</button>
+        <button class="filter-btn" onclick="setRuneFilter(this,'Rare')">Rare</button>
+        <button class="filter-btn" onclick="setRuneFilter(this,'Epic')">Epic</button>
+      </div>
+      <div class="rune-grid" id="rune-collection-grid"></div>
+      <div id="rune-detail">
+        <div class="rd-header">
+          <div class="rd-symbol" id="rd-symbol"></div>
+          <div class="rd-info">
+            <div class="rd-name" id="rd-name"></div>
+            <div class="rd-rarity" id="rd-rarity"></div>
+            <div class="rd-bonus" id="rd-bonus"></div>
+          </div>
+        </div>
+        <div class="rd-actions" id="rd-actions"></div>
+        <div class="slot-selector" id="slot-selector" style="display:none">
+          <span class="slot-picker-label">Equip in slot:</span>
+          <div id="slot-pickers"></div>
+        </div>
+        <div id="delete-confirm">
+          <div class="dc-text" id="dc-text"></div>
+          <div class="dc-btns">
+            <button class="dc-yes" id="dc-yes">Delete Forever</button>
+            <button class="dc-no" onclick="closeDeleteConfirm()">Cancel</button>
+          </div>
         </div>
       </div>
-      <div class="rd-actions" id="rd-actions"></div>
-      <div class="slot-selector" id="slot-selector" style="display:none">
-        <span class="slot-picker-label">Equip in slot:</span>
-        <div id="slot-pickers"></div>
-      </div>
-      <div id="delete-confirm">
-        <div class="dc-text" id="dc-text"></div>
-        <div class="dc-btns">
-          <button class="dc-yes" id="dc-yes">Delete Forever</button>
-          <button class="dc-no" onclick="closeDeleteConfirm()">Cancel</button>
-        </div>
-      </div>
     </div>
-  </div>
-</div>
-
-<!-- FIGURES PANEL -->
-<div class="panel-overlay" id="figures-panel" onclick="closeIfBg(event,this)">
-  <div class="panel">
-    <div class="panel-handle"></div>
-    <button class="panel-close" onclick="closePanel('figures-panel')">✕</button>
-    <h2>Figure Collection</h2>
-
-    <!-- Sort bar -->
-    <div class="fig-sort-bar">
-      <button class="fig-sort-btn active" onclick="setFigSort(this,'shape')" title="Group by shape">◈ Shape</button>
-      <button class="fig-sort-btn" onclick="setFigSort(this,'size')" title="Group by size">↕ Size</button>
-      <button class="fig-sort-btn" onclick="setFigSort(this,'speed')" title="Sort by speed">⚡ Speed</button>
-      <button class="fig-sort-btn" onclick="setFigSort(this,'color')" title="Sort by colour">◉ Colour</button>
+    <!-- FIGURES -->
+    <div id="col-figures" style="display:none">
+      <div id="fig-collection-count" class="fig-coll-count" style="margin-bottom:10px;font-size:10px;color:var(--text-dim);letter-spacing:1px">0 figures owned</div>
+      <div id="fig-collection-grid"></div>
     </div>
-
-    <div id="fig-collection-count" class="fig-coll-count" style="margin-bottom:10px;font-size:10px;color:var(--text-dim);letter-spacing:1px">0 figures owned</div>
-    <div id="fig-collection-grid"></div>
-  </div>
-</div>
-
-<!-- CHESTS PANEL -->
-<div class="panel-overlay" id="chest-panel" onclick="closeIfBg(event,this)">
-  <div class="panel">
-    <div class="panel-handle"></div>
-    <button class="panel-close" onclick="closePanel('chest-panel')">✕</button>
-    <h2>Sacred Reliquary</h2>
-    <div class="panel-tabs">
-      <button class="ptab active" onclick="chestTab(this,'tab-fig-chests')">📦 Figure Cases</button>
-      <button class="ptab" onclick="chestTab(this,'tab-rune-chests')">🌀 Rune Chests</button>
+    <!-- GALLERY -->
+    <div id="col-gallery" style="display:none">
+      <div id="tab-gallery"></div>
     </div>
-    <div id="tab-fig-chests">
-      <div id="fig-chest-list"></div>
-    </div>
-    <div id="tab-rune-chests" style="display:none">
-      <div id="chest-list"></div>
-      <div id="chest-result"></div>
-    </div>
-  </div>
-</div>
-
-<!-- CODEX PANEL -->
-<div class="panel-overlay" id="codex-panel" onclick="closeIfBg(event,this)">
-  <div class="panel">
-    <div class="panel-handle"></div>
-    <button class="panel-close" onclick="closePanel('codex-panel')">✕</button>
-    <h2>Seal Tome</h2>
-    <div class="panel-tabs">
-      <button class="ptab active" onclick="codexTab(this,'tab-gallery')">🖼 Gallery</button>
-      <button class="ptab" onclick="codexTab(this,'tab-codex-entries')">📖 Lore</button>
-    </div>
-    <div id="tab-gallery"></div>
-    <div id="tab-codex-entries" style="display:none"></div>
   </div>
 </div>
 
@@ -1046,7 +1022,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div style="font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);margin-bottom:10px;letter-spacing:2px">Only 4 Figures!</div>
     <div style="font-size:11px;color:var(--text-mid);line-height:1.6;margin-bottom:22px">You're using the same combination every tap.<br>Open <strong style="color:var(--gold)">Figure Cases</strong> to discover new shapes and unlock truly unique seals.</div>
     <div style="display:flex;flex-direction:column;gap:9px">
-      <button onclick="closeMinFigModal();setTimeout(()=>openPanel('chest-panel'),150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests 📦</button>
+      <button onclick="closeMinFigModal();setTimeout(()=>{openPanel('shop-panel');setTimeout(()=>{const btn=document.querySelector('#shop-panel .ptab:nth-child(4)');if(btn)shopTab(btn,'shop-chests');},60);},150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests 📦</button>
       <button onclick="closeMinFigModal()" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Continue Tapping</button>
     </div>
   </div>
@@ -1118,9 +1094,9 @@ const BACKGROUNDS=[
   {id:'golden_dust',  name:'Golden Dust',   hint:'Find your first Legendary seal.',css:'bg-golden',   animated:true},
   {id:'blood_oracle', name:'Blood Oracle',  hint:'Find your first Mythic seal.',   css:'bg-blood',    animated:true},
   {id:'void_walker',  name:'Void Walker',   hint:'Collect 777 figures in your collection.',     css:'bg-void',     animated:true},
-  {id:'arcane_storm', name:'Arcane Storm',  hint:'Open 50 Figure Cases.',          css:'bg-arcane',   animated:true},
-  {id:'crystal_frost',name:'Crystal Frost', hint:'Reach player Level 111.',         css:'bg-crystal',  animated:false},
-  {id:'solar_flare',  name:'Solar Flare',   hint:'Tap the seal 10,000 times.',        css:'bg-solar',    animated:false},
+  {id:'arcane_storm', name:'Arcane Storm',  hint:'A secret of the midnight hour…', css:'bg-arcane',   animated:true},
+  {id:'crystal_frost',name:'Crystal Frost', hint:'Reach player Level 111.',         css:'bg-crystal',  animated:true},
+  {id:'solar_flare',  name:'Solar Flare',   hint:'Tap the seal 10,000 times.',        css:'bg-solar',    animated:true},
   {id:'awakening',    name:'The Awakening', hint:'???',                            css:'bg-awakening',animated:true},
 ];
 const FIG_SIZES=[110,140,170,200,225];
@@ -1342,20 +1318,23 @@ window.doLogin=async function(){
   const btn=document.getElementById('login-btn');
   btn.disabled=true;
   document.getElementById('login-status').textContent='Connecting...';
-  currentUserId=getDeviceId();
-  currentUsername=name;
-  // Try to load existing save from cloud
-  const loaded=await cloudLoad();
-  if(!loaded){
-    // New player — save initial state
-    await cloudSave();
+  try{
+    currentUserId=getDeviceId();
+    currentUsername=name;
+    // cloudLoad will find nothing if this is a fresh device ID (after reset or brand new player).
+    // If it finds data, the player is returning — apply it. Either way, proceed.
+    const loaded=await cloudLoad();
+    if(!loaded) await cloudSave(); // save fresh state for new players
+    localStorage.setItem('ms_username',name);
+    document.getElementById('login-overlay').classList.add('hidden');
+    hideLoadingScreen();
+    afterLoad();
+    _setGameReady();
+  }catch(err){
+    // Network or unexpected error — re-enable button so user can retry
+    btn.disabled=false;
+    document.getElementById('login-status').textContent='Connection failed — tap to try again';
   }
-  localStorage.setItem('ms_username',name);
-  document.getElementById('login-overlay').classList.add('hidden');
-  hideLoadingScreen();
-  afterLoad();
-  gameReady=true;
-  canvas.style.pointerEvents='auto';
 };
 
 async function cloudSave(){
@@ -1375,7 +1354,8 @@ async function cloudSave(){
         achievementsUnlocked,codexDiscovered,
         sealGallery:cloudGallery,onboardingDone,
         figureCollection,activeSealConfig,figUidCounter,
-        sealFigures,dailyStats,runesVisible,lastSeen:Date.now()
+        sealFigures,dailyStats,runesVisible,lastSeen:Date.now(),
+        mineNextAvailable:parseInt(localStorage.getItem('ms5_mine')||0)
       }
     };
     // Use fetch directly instead of supa.upsert() — the Supabase SDK uses
@@ -1436,7 +1416,7 @@ function applyLoadedData(d){
   // ── Normalise colours and speeds to current valid sets ────────
   figureCollection=figureCollection.map(f=>({
     ...f,
-    color: FIG_COLORS.includes(f.color)?f.color:FIG_COLORS[Math.floor(Math.random()*FIG_COLORS.length)],
+    color: FIG_COLORS.includes(f.color)?f.color:FIG_COLORS[(f.uid||0)%FIG_COLORS.length],
     speed: SPEED_NORMALIZE[f.speed]||0.003
   }));
   // ── Enforce no-duplicates: keep first occurrence of each fingerprint
@@ -1468,6 +1448,10 @@ function applyLoadedData(d){
   applyBackground(activeBackground);
   // Restore dailyStats — persists per-session daily counters across page reloads
   if(d.dailyStats){dailyStats=Object.assign({dailyTotal:0,dailyRarePlus:0,dailySpheresSpent:0,lastDailyDate:''},d.dailyStats);}
+  // Restore mining cooldown — prevents bypassing the 8-hour timer on new devices
+  if(d.mineNextAvailable&&d.mineNextAvailable>Date.now()){
+    localStorage.setItem('ms5_mine',d.mineNextAvailable);
+  }
   // Restore sealFigures — keeps the exact same seal visible when reopening the app
   if(d.sealFigures&&d.sealFigures.length>0){
     sealFigures=d.sealFigures.map(f=>({...f}));
@@ -1475,7 +1459,11 @@ function applyLoadedData(d){
   if(d.lastSeen){
     const away=Math.min(now-d.lastSeen,OFFLINE_CAP);
     if(away>120000){
-      const earned=(away/3600000)*0.05;
+      // Use the same per-hour rate as active mining, including any rune yield bonuses.
+      // getMiningYield() returns the per-collect amount (0.10 base + rune bonus).
+      // Divide by MINING_CD hours to get per-hour rate.
+      const hourlyRate=getMiningYield()/(MINING_CD/3600000);
+      const earned=(away/3600000)*hourlyRate;
       seal+=earned;
       const mins=Math.round(away/60000);
       document.getElementById('offline-val').textContent=`+${earned.toFixed(4)} $SEAL`;
@@ -1488,7 +1476,7 @@ function applyLoadedData(d){
 // Debounced save — waits 3s after last action before saving to avoid hammering DB
 function save(skipCloud=false){
   // Always save to localStorage immediately as backup
-  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,runesVisible,onboardingDone,unlockedBackgrounds,activeBackground,lastSeen:Date.now()}));}catch(e){}
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,runesVisible,onboardingDone,unlockedBackgrounds,activeBackground,mineNextAvailable:parseInt(localStorage.getItem('ms5_mine')||0),lastSeen:Date.now()}));}catch(e){}
   // Cloud save debounced — skipped when called from animations to avoid browser loading bar
   if(!skipCloud){
     clearTimeout(saveDebounceTimer);
@@ -1552,8 +1540,22 @@ function afterLoad(){
   }
   // Update username display and avatars
   const avatarUrl=`https://i.pravatar.cc/100?u=${encodeURIComponent(currentUsername||'seal')}`;
-  const ai=document.getElementById('avatar-img'); if(ai)ai.src=avatarUrl;
-  const pai=document.getElementById('profile-avatar-img'); if(pai)pai.src=avatarUrl;
+  const ai=document.getElementById('avatar-img');
+  if(ai){
+    ai.src=avatarUrl;
+    ai.style.display='none';
+    ai.onload=()=>{ai.style.display='block';const avSvg=document.getElementById('avatar-svg');if(avSvg)avSvg.style.display='none';};
+  }
+  const pai=document.getElementById('profile-avatar-img');
+  if(pai){
+    pai.src=avatarUrl;
+    pai.style.display='none';
+    pai.onload=()=>{
+      pai.style.display='block';
+      const fallback=document.getElementById('profile-avatar-fallback');
+      if(fallback)fallback.style.display='none';
+    };
+  }
   const lbl=document.getElementById('info-label-text'); if(lbl)lbl.textContent=currentUsername||'Seal Mage';
   // Apply saved rune ring visibility — persists across sessions
   const slotsRingEl=document.getElementById('rune-slots-ring');
@@ -1777,7 +1779,7 @@ function drawShapeAtRadius(ctx2, type, r, color, lineW, blurPx){
     // Control pts at 20% rad near center = gentle inward curves, open center.
     // Split-bezier: moveTo at smooth midpoint → no Skia closePath flicker.
     ctx2.lineJoin='miter'; ctx2.miterLimit=20;
-    const rad=r*0.60, cf=0.20; // r*0.60: tips extend further, visual mass matches other figures
+    const rad=r*0.68, cf=0.20; // 0.68: visually matches circle/pentagon/star at same slot radius
     const vx=[],vy=[],cpx=[],cpy=[];
     for(let i=0;i<3;i++){
       const a=i*2*Math.PI/3-Math.PI/2;
@@ -1860,8 +1862,8 @@ function renderFigPreviewStatic(fig, canvasEl, scale){
   c.save(); c.translate(cr,cr);
   // Use thin stroke + modest blur so every shape reads as an outline, not filled.
   // lineW=1.2*dpr and blur=2.5*dpr keep strokes visually consistent across all types.
-  // Tri has inward-curved sides that reduce visual mass — scale up to match other shapes
-  const figR = (fig.type==='tri') ? cr*s*1.5 : cr*s;
+  // All shapes use the same scale — Tri visual mass is now corrected at the draw level
+  const figR = cr*s;
   drawShapeAtRadius(c,fig.type,figR,fig.color,1.2*dpr,2.5*dpr);
   c.restore();
 }
@@ -2002,6 +2004,13 @@ function appendFigCards(el, figs){
   el.appendChild(grid);
 }
 
+// ── Figure Collection Drill-Down State ───────────────────────
+// Level 0: shape overview cards
+// Level 1: colour swatches for a chosen shape
+// Level 2: figure list for chosen shape+colour
+let _figDrillShape=null;  // null = level 0
+let _figDrillColor=null;  // null = level 1
+
 function buildFigGrid(){
   const el=document.getElementById('fig-collection-grid');
   el.innerHTML='';
@@ -2009,7 +2018,7 @@ function buildFigGrid(){
   const owned=figureCollection.length;
   const pct=Math.round(owned/total*100);
 
-  // ── Progress header ──────────────────────────────────────────
+  // ── Progress bar ─────────────────────────────────────────────
   const progressWrap=document.createElement('div');
   progressWrap.className='fig-progress-wrap';
   progressWrap.innerHTML=`
@@ -2025,146 +2034,197 @@ function buildFigGrid(){
     return;
   }
 
-  // ── Shape Tabs — the primary navigation ────────────────────
-  // One tab per shape type. Tap = filter to that shape. Active = highlighted.
   const discoveredTypes=new Set(figureCollection.map(f=>f.type));
-  let activeShapeFilter=null; // null = show all discovered shapes
+  const countEl=document.getElementById('fig-collection-count');
+  if(countEl)countEl.textContent=`${owned} / ${total} · ${discoveredTypes.size}/${ALL_SHAPES.length} shapes`;
 
-  // Persistent filter state key on the el for rebuild
-  if(el._shapeFilter!==undefined) activeShapeFilter=el._shapeFilter;
+  // ── BREADCRUMB NAV ───────────────────────────────────────────
+  if(_figDrillShape!==null){
+    const bc=document.createElement('div');
+    bc.style.cssText='display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap';
+    const backAll=document.createElement('button');
+    backAll.style.cssText='display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;border:1px solid rgba(200,169,110,0.3);background:rgba(200,169,110,0.07);color:var(--gold);font-family:"Cinzel",serif;font-size:9px;cursor:pointer;letter-spacing:0.5px';
+    backAll.innerHTML='← All Shapes';
+    backAll.onclick=()=>{_figDrillShape=null;_figDrillColor=null;buildFigGrid();};
+    bc.appendChild(backAll);
+    const sep=document.createElement('span');
+    sep.style.cssText='color:var(--text-dim);font-size:10px';
+    sep.textContent='›';
+    bc.appendChild(sep);
+    const IS=14,IR=5;
+    const shapeSvg=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="var(--text)" stroke-width="1.8">${shapePathStr(_figDrillShape,IR,IS/2,IS/2)}</svg>`;
+    const shapeLabel=document.createElement('span');
+    shapeLabel.style.cssText='display:flex;align-items:center;gap:4px;font-family:"Cinzel",serif;font-size:9px;color:var(--text)';
+    shapeLabel.innerHTML=`${shapeSvg} ${SHAPE_LABELS[_figDrillShape]}`;
+    if(_figDrillColor!==null){
+      shapeLabel.style.cursor='pointer';
+      shapeLabel.onclick=()=>{_figDrillColor=null;buildFigGrid();};
+    }
+    bc.appendChild(shapeLabel);
+    if(_figDrillColor!==null){
+      const sep2=document.createElement('span');
+      sep2.style.cssText='color:var(--text-dim);font-size:10px';
+      sep2.textContent='›';
+      bc.appendChild(sep2);
+      const colorLabel=document.createElement('span');
+      colorLabel.style.cssText='display:flex;align-items:center;gap:4px;font-family:"Cinzel",serif;font-size:9px';
+      colorLabel.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:${_figDrillColor};display:inline-block;box-shadow:0 0 5px ${_figDrillColor}"></span><span style="color:${_figDrillColor}">${COLOR_NAMES[_figDrillColor]||_figDrillColor}</span>`;
+      bc.appendChild(colorLabel);
+    }
+    el.appendChild(bc);
+  }
 
-  const tabRow=document.createElement('div');
-  tabRow.style.cssText='display:flex;gap:4px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none';
-  // "All" tab first
-  const allTab=document.createElement('button');
-  allTab.style.cssText=`flex-shrink:0;padding:6px 12px;border-radius:20px;border:1.5px solid ${activeShapeFilter===null?'rgba(200,169,110,0.6)':'rgba(255,255,255,0.08)'};background:${activeShapeFilter===null?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.3)'};color:${activeShapeFilter===null?'var(--gold)':'var(--text-dim)'};font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.8px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap`;
-  allTab.textContent='All';
-  allTab.onclick=()=>{el._shapeFilter=null;buildFigGrid();};
-  tabRow.appendChild(allTab);
-
-  ALL_SHAPES.forEach(type=>{
-    const has=discoveredTypes.has(type);
-    if(!has)return; // only show discovered shapes as tabs
-    const count=figureCollection.filter(f=>f.type===type).length;
-    const sampleCol=figureCollection.find(f=>f.type===type)?.color||'#FFD700';
-    const isActive=activeShapeFilter===type;
-    const IS=16,IR=6;
-    const btn=document.createElement('button');
-    btn.style.cssText=`flex-shrink:0;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:20px;border:1.5px solid ${isActive?sampleCol+'88':'rgba(255,255,255,0.08)'};background:${isActive?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.3)'};cursor:pointer;transition:all 0.2s;white-space:nowrap`;
-    btn.innerHTML=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${sampleCol}" stroke-width="1.8" style="flex-shrink:0;filter:${isActive?'drop-shadow(0 0 3px '+sampleCol+')':'none'}">${shapePathStr(type,IR,IS/2,IS/2)}</svg><span style="font-family:'Cinzel',serif;font-size:8px;color:${isActive?sampleCol:'var(--text-dim)'};letter-spacing:0.3px">${count}</span>`;
-    btn.onclick=()=>{el._shapeFilter=type;buildFigGrid();};
-    tabRow.appendChild(btn);
-  });
-  el.appendChild(tabRow);
-
-  // ── Per-shape groups (filtered) ──────────────────────────────
-  const TOTAL_PER_SHAPE=total/ALL_SHAPES.length; // 240 per shape
-  const miniGrid=document.createElement('div');
-  miniGrid.className='fig-mini-grid';
-
-  const shapesToShow=activeShapeFilter?[activeShapeFilter]:ALL_SHAPES;
-
-  shapesToShow.forEach(type=>{
-    const group=figureCollection.filter(f=>f.type===type);
-    if(!group.length)return;
-
-    // Sort within group
-    if(figSortMode==='size') group.sort((a,b)=>b.size-a.size);
-    else if(figSortMode==='speed') group.sort((a,b)=>b.speed-a.speed);
-    else if(figSortMode==='color') group.sort((a,b)=>FIG_COLORS.indexOf(a.color)-FIG_COLORS.indexOf(b.color));
-    else group.sort((a,b)=>a.uid-b.uid);
-
-    // Color filter state per type
-    const colorFilterKey='_colorFilter_'+type;
-    const activeColorFilter=el[colorFilterKey]||null;
-    const colorCounts=FIG_COLORS.map(col=>({col,n:group.filter(f=>f.color===col).length}));
-
-    const hdr=document.createElement('div');
-    hdr.className='fig-type-header';
-    hdr.id='fig-group-'+type;
-    const IS=26,IR=10;
-    const sampleColor=group[0]?.color||'#FFD700';
-    const iconSvg=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${sampleColor}" stroke-width="2" style="filter:drop-shadow(0 0 4px ${sampleColor})">${shapePathStr(type,IR,IS/2,IS/2)}</svg>`;
-    hdr.innerHTML=`<div style="width:${IS}px;height:${IS}px">${iconSvg}</div><span style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:1.5px;flex:1">${SHAPE_LABELS[type]}</span><span style="font-size:8.5px;color:var(--text-dim);background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:2px 7px">${group.length}/${TOTAL_PER_SHAPE}</span>`;
-    miniGrid.appendChild(hdr);
-
-    // Color filter bar — clickable to filter stamps by color
-    const colorBar=document.createElement('div');
-    colorBar.style.cssText='display:flex;gap:3px;margin-bottom:8px;padding:0 2px;flex-wrap:wrap';
-    // "All colors" pill
-    const allPill=document.createElement('button');
-    const allActive=activeColorFilter===null;
-    allPill.style.cssText=`display:flex;align-items:center;gap:2px;padding:3px 7px;border-radius:10px;background:${allActive?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.3)'};border:1px solid ${allActive?'rgba(200,169,110,0.5)':'rgba(255,255,255,0.06)'};cursor:pointer`;
-    allPill.innerHTML=`<span style="font-size:8px;color:${allActive?'var(--gold)':'var(--text-dim)'};font-family:'Cinzel',serif;letter-spacing:0.5px">All</span>`;
-    allPill.onclick=()=>{el[colorFilterKey]=null;buildFigGrid();};
-    colorBar.appendChild(allPill);
-
-    colorCounts.forEach(({col,n})=>{
-      if(n===0)return; // skip colors not owned
-      const isColActive=activeColorFilter===col;
-      const pill=document.createElement('button');
-      pill.style.cssText=`display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:10px;background:${isColActive?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.3)'};border:1.5px solid ${isColActive?col+'99':col+'33'};cursor:pointer;transition:all 0.18s`;
-      pill.innerHTML=`<span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;box-shadow:${isColActive?'0 0 6px '+col:'none'}"></span><span style="font-size:8px;color:${isColActive?col:'rgba(255,255,255,0.55)'};font-family:'Cinzel',serif">${n}</span>`;
-      pill.onclick=()=>{el[colorFilterKey]=isColActive?null:col;buildFigGrid();};
-      colorBar.appendChild(pill);
+  // ══════════════════════════════════════════════════
+  // LEVEL 0 — Shape overview grid
+  // ══════════════════════════════════════════════════
+  if(_figDrillShape===null){
+    const TOTAL_PER_SHAPE=total/ALL_SHAPES.length;
+    const grid=document.createElement('div');
+    grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    ALL_SHAPES.forEach(type=>{
+      const group=figureCollection.filter(f=>f.type===type);
+      const typeOwned=group.length;
+      const discovered=typeOwned>0;
+      const shapePct=Math.round(typeOwned/TOTAL_PER_SHAPE*100);
+      // Pick most-represented color for the card accent
+      const colorCounts={};
+      group.forEach(f=>colorCounts[f.color]=(colorCounts[f.color]||0)+1);
+      const topColor=Object.keys(colorCounts).sort((a,b)=>colorCounts[b]-colorCounts[a])[0]||'#c8a96e';
+      const IS=60,IR=22;
+      const card=document.createElement('div');
+      card.style.cssText=`position:relative;border-radius:16px;padding:14px 12px 12px;border:1.5px solid ${discovered?topColor+'44':'rgba(255,255,255,0.05)'};background:${discovered?`linear-gradient(145deg,color-mix(in srgb,${topColor} 8%,rgba(8,8,20,0.95)),rgba(5,5,14,0.9))`:'rgba(255,255,255,0.02)'};cursor:${discovered?'pointer':'default'};transition:all 0.2s;overflow:hidden`;
+      if(discovered){
+        card.onmouseenter=()=>{card.style.transform='translateY(-2px)';card.style.boxShadow=`0 6px 24px color-mix(in srgb,${topColor} 20%,transparent)`;};
+        card.onmouseleave=()=>{card.style.transform='';card.style.boxShadow='';};
+        card.onclick=()=>{_figDrillShape=type;_figDrillColor=null;buildFigGrid();};
+      }
+      const topBar=`<div style="position:absolute;top:0;left:0;right:0;height:2px;background:${discovered?topColor:'rgba(255,255,255,0.04)'}"></div>`;
+      const svgStr=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${discovered?topColor:'rgba(255,255,255,0.1)'}" stroke-width="2" style="display:block;margin:6px auto;filter:${discovered?`drop-shadow(0 0 8px ${topColor}66)`:'none'}">${shapePathStr(type,IR,IS/2,IS/2)}</svg>`;
+      const progBar=discovered?`<div style="height:2px;background:rgba(255,255,255,0.06);border-radius:2px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${shapePct}%;background:${topColor};border-radius:2px;transition:width 0.4s ease"></div></div>`:'';
+      const countBadge=discovered?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px"><span style="font-size:9px;color:${topColor};font-weight:700;font-family:'Cinzel',serif">${typeOwned}</span><span style="font-size:8px;color:var(--text-dim)">${shapePct}%</span></div>`:`<div style="text-align:center;margin-top:8px;font-size:8px;color:rgba(255,255,255,0.15)">Undiscovered</div>`;
+      card.innerHTML=`${topBar}${svgStr}<div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:${discovered?topColor:'rgba(255,255,255,0.2)'};text-align:center;letter-spacing:1px;text-transform:uppercase">${SHAPE_LABELS[type]}</div>${progBar}${countBadge}`;
+      grid.appendChild(card);
     });
-    miniGrid.appendChild(colorBar);
+    el.appendChild(grid);
+    return;
+  }
 
-    // Filter stamps by active color if set
-    const filtered=activeColorFilter?group.filter(f=>f.color===activeColorFilter):group;
+  // ══════════════════════════════════════════════════
+  // LEVEL 1 — Colour swatch grid for selected shape
+  // ══════════════════════════════════════════════════
+  if(_figDrillColor===null){
+    const group=figureCollection.filter(f=>f.type===_figDrillShape);
+    const TOTAL_PER_SHAPE=total/ALL_SHAPES.length;
+    const shapePct=Math.round(group.length/TOTAL_PER_SHAPE*100);
+    // Shape summary header
+    const sumHdr=document.createElement('div');
+    sumHdr.style.cssText='text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)';
+    const IS=52,IR=20;
+    const topColor=group[0]?.color||'#c8a96e';
+    sumHdr.innerHTML=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${topColor}" stroke-width="2" style="display:block;margin:0 auto 8px;filter:drop-shadow(0 0 10px ${topColor}66)">${shapePathStr(_figDrillShape,IR,IS/2,IS/2)}</svg><div style="font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);letter-spacing:2px;margin-bottom:4px">${SHAPE_LABELS[_figDrillShape]}</div><div style="font-size:9px;color:var(--text-dim)">${group.length} / ${TOTAL_PER_SHAPE} variants discovered (${shapePct}%)</div>`;
+    el.appendChild(sumHdr);
 
-    filtered.forEach(fig=>{
+    // Colour swatch grid — 4 per row
+    const swatchLabel=document.createElement('div');
+    swatchLabel.style.cssText='font-family:"Cinzel",serif;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px';
+    swatchLabel.textContent='Choose a colour';
+    el.appendChild(swatchLabel);
+
+    const swGrid=document.createElement('div');
+    swGrid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px';
+    FIG_COLORS.forEach(col=>{
+      const count=group.filter(f=>f.color===col).length;
+      const discovered=count>0;
+      const colorName=COLOR_NAMES[col]||'Color';
+      const IS2=44,IR2=16;
+      const swatch=document.createElement('div');
+      swatch.style.cssText=`border-radius:14px;padding:10px 6px 8px;border:1.5px solid ${discovered?col+'55':'rgba(255,255,255,0.05)'};background:${discovered?`linear-gradient(145deg,color-mix(in srgb,${col} 12%,rgba(6,6,18,0.95)),rgba(4,4,12,0.9))`:'rgba(255,255,255,0.02)'};cursor:${discovered?'pointer':'default'};transition:all 0.2s;text-align:center;position:relative`;
+      if(discovered){
+        swatch.onmouseenter=()=>{swatch.style.transform='translateY(-2px)';swatch.style.boxShadow=`0 4px 16px ${col}44`;};
+        swatch.onmouseleave=()=>{swatch.style.transform='';swatch.style.boxShadow='';};
+        swatch.onclick=()=>{_figDrillColor=col;buildFigGrid();};
+      }
+      const svgStr=`<svg viewBox="0 0 ${IS2} ${IS2}" width="${IS2}" height="${IS2}" fill="none" stroke="${discovered?col:'rgba(255,255,255,0.08)'}" stroke-width="2" style="display:block;margin:0 auto 6px;filter:${discovered?`drop-shadow(0 0 6px ${col}88)`:'none'}">${shapePathStr(_figDrillShape,IR2,IS2/2,IS2/2)}</svg>`;
+      const dot=`<div style="width:6px;height:6px;border-radius:50%;background:${col};margin:0 auto 4px;box-shadow:${discovered?`0 0 6px ${col}`:'none'};opacity:${discovered?1:0.15}"></div>`;
+      const nameEl=`<div style="font-family:'Cinzel',serif;font-size:8px;font-weight:700;color:${discovered?col:'rgba(255,255,255,0.15)'};letter-spacing:0.5px">${colorName}</div>`;
+      const cnt=discovered?`<div style="font-size:8px;color:var(--text-dim);margin-top:2px">${count}</div>`:'<div style="font-size:8px;color:rgba(255,255,255,0.1);margin-top:2px">?</div>';
+      swatch.innerHTML=`${svgStr}${dot}${nameEl}${cnt}`;
+      swGrid.appendChild(swatch);
+    });
+    el.appendChild(swGrid);
+    return;
+  }
+
+  // ══════════════════════════════════════════════════
+  // LEVEL 2 — Figure list for shape + colour
+  // ══════════════════════════════════════════════════
+  const figs=figureCollection.filter(f=>f.type===_figDrillShape&&f.color===_figDrillColor);
+  figs.sort((a,b)=>b.size-a.size||a.direction-b.direction||a.speed-b.speed);
+
+  // Summary line
+  const sumLine=document.createElement('div');
+  sumLine.style.cssText='font-size:9px;color:var(--text-dim);letter-spacing:1px;margin-bottom:10px;text-align:center';
+  sumLine.textContent=`${figs.length} figure${figs.length!==1?'s':''} · ${SHAPE_LABELS[_figDrillShape]} × ${COLOR_NAMES[_figDrillColor]||_figDrillColor}`;
+  el.appendChild(sumLine);
+
+  const listWrap=document.createElement('div');
+  listWrap.style.cssText='display:flex;flex-direction:column;gap:6px';
+
+  // Group by size for clarity
+  const sizeGroups=new Map();
+  figs.forEach(f=>{
+    if(!sizeGroups.has(f.size))sizeGroups.set(f.size,[]);
+    sizeGroups.get(f.size).push(f);
+  });
+  // Sort sizes descending
+  const sortedSizes=[...sizeGroups.keys()].sort((a,b)=>b-a);
+
+  sortedSizes.forEach(size=>{
+    const sizeFigs=sizeGroups.get(size);
+    const sizeLabel=SIZE_LABELS[size]||'?';
+    // Size sub-header
+    const shdr=document.createElement('div');
+    shdr.style.cssText='display:flex;align-items:center;gap:6px;padding:6px 0 2px;margin-top:4px';
+    shdr.innerHTML=`<span style="font-family:'Cinzel',serif;font-size:8px;font-weight:700;letter-spacing:1.5px;color:${_figDrillColor};background:color-mix(in srgb,${_figDrillColor} 12%,transparent);border:1px solid ${_figDrillColor}44;border-radius:5px;padding:2px 8px">${sizeLabel}</span><span style="height:1px;flex:1;background:${_figDrillColor}22"></span><span style="font-size:8px;color:var(--text-dim)">${sizeFigs.length}</span>`;
+    listWrap.appendChild(shdr);
+
+    sizeFigs.forEach(fig=>{
+      const normSpd=SPEED_NORMALIZE[fig.speed]||fig.speed;
+      const speedNum=SPEED_TO_NUM[normSpd]||2;
+      const speedLabel=SPEED_LABELS[normSpd]||'Med';
+      const dirArrow=fig.direction>0?'↻':'↺';
+      const dirColor=fig.direction>0?'#00d4ff':'#ff80ab';
       const card=document.createElement('div');
       card.className='fig-mini-card';
       card.style.setProperty('--fc',fig.color);
-      card.style.background=`linear-gradient(145deg,color-mix(in srgb,${fig.color} 14%,rgba(14,14,28,0.95)),rgba(8,8,18,0.9))`;
-      const svg=`<svg viewBox="0 0 60 60" width="100%" style="display:block;filter:drop-shadow(0 0 10px ${fig.color})" fill="none" stroke="${fig.color}" stroke-width="2.2">${shapePathStr(fig.type,26,30,30)}</svg>`;
-      const normSpd=SPEED_NORMALIZE[fig.speed]||fig.speed;
-      const speedNum=SPEED_TO_NUM[normSpd]||2;
-      const sizeLabel=SIZE_LABELS[fig.size]||'?';
-      const speedBadge=speedDirBadgeHTML(fig.direction,speedNum,fig.color,22);
-      const shapeMicro=(SHAPE_LABELS[fig.type]||'?').toUpperCase();
+      const IS=36,IR=13;
+      const iconSvg=`<svg viewBox="0 0 ${IS} ${IS}" width="${IS}" height="${IS}" fill="none" stroke="${fig.color}" stroke-width="2" style="filter:drop-shadow(0 0 6px ${fig.color})">${shapePathStr(fig.type,IR,IS/2,IS/2)}</svg>`;
       card.innerHTML=`
-        <div style="font-size:6px;font-family:'Cinzel',serif;letter-spacing:1px;color:${fig.color};opacity:0.65;text-align:center;padding:2px 0 0;line-height:1">${shapeMicro}</div>
-        ${svg}
-        <div style="display:flex;justify-content:center;align-items:center;width:100%;gap:5px;padding:0 2px;margin-top:2px">
-          <span style="display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,0.45);border:1px solid ${fig.color}44;font-size:11px;font-weight:700;color:${fig.color};font-family:'Cinzel',serif;letter-spacing:0.5px;line-height:1">${sizeLabel}</span>
-          <span style="display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,0.45);border:1px solid ${fig.color}44;font-size:11px;font-weight:700;color:${fig.color};font-family:'Cinzel',serif;letter-spacing:0.5px;line-height:1">${fig.direction>0?'↻':'↺'}${speedNum}</span>
-        </div>`;
-      miniGrid.appendChild(card);
+        <div class="fig-mc-icon" style="width:36px;height:36px">${iconSvg}</div>
+        <div class="fig-mc-info">
+          <div class="fig-mc-chips">
+            <span class="fig-mc-chip">${sizeLabel}</span>
+            <span class="fig-mc-chip" style="color:${dirColor};border-color:${dirColor}44">${dirArrow} ${speedNum} ${speedLabel}</span>
+          </div>
+        </div>
+        <span class="fig-mc-id">#${fig.uid}</span>`;
+      listWrap.appendChild(card);
     });
-
-    // Undiscovered count placeholder (if any remain)
-    const remaining=TOTAL_PER_SHAPE-group.length;
-    if(remaining>0){
-      const lockCard=document.createElement('div');
-      lockCard.className='fig-mini-locked';
-      lockCard.innerHTML=`<div style="font-size:16px;opacity:0.25">?</div><div style="font-size:6px;opacity:0.3;letter-spacing:0.5px">${remaining} left</div>`;
-      miniGrid.appendChild(lockCard);
-    }
   });
 
-  // Shapes not yet discovered at all
-  const undiscoveredTypes=ALL_SHAPES.filter(t=>!discoveredTypes.has(t));
-  if(undiscoveredTypes.length>0){
-    const hdr=document.createElement('div');
-    hdr.className='fig-type-header';
-    hdr.style.opacity='0.4';
-    hdr.innerHTML=`<span style="font-size:20px">?</span><span style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim);flex:1">${undiscoveredTypes.length} shape${undiscoveredTypes.length!==1?'s':''} undiscovered</span>`;
-    miniGrid.appendChild(hdr);
+  // Undiscovered permutations count
+  const TOTAL_PER_COLOR=TOTAL_FIGURE_COMBINATIONS/ALL_SHAPES.length/FIG_COLORS.length; // 30
+  const remaining=TOTAL_PER_COLOR-figs.length;
+  if(remaining>0){
+    const remRow=document.createElement('div');
+    remRow.style.cssText=`display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px dashed rgba(255,255,255,0.07);background:rgba(255,255,255,0.01);margin-top:4px`;
+    remRow.innerHTML=`<span style="font-size:14px;opacity:0.2">?</span><span style="font-size:9px;color:var(--text-dim)">${remaining} more variant${remaining!==1?'s':''} undiscovered for this combination</span>`;
+    listWrap.appendChild(remRow);
   }
 
-  el.appendChild(miniGrid);
-  const countEl=document.getElementById('fig-collection-count');
-  if(countEl)countEl.textContent=`${owned} / ${total} · ${discoveredTypes.size}/${ALL_SHAPES.length} shapes`;
+  el.appendChild(listWrap);
 }
 
-window.setFigSort=function(btn,mode){
-  figSortMode=mode;
-  document.querySelectorAll('.fig-sort-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  buildFigGrid();
-};
 
 // (updateFiguresBadge removed — updateFigChestBadge handles this; Bug #11 fix)
 
@@ -2335,6 +2395,7 @@ function pushHistoryFeed(rarity){
   feed.innerHTML='';
   sealHistory.forEach((r,idx)=>{
     const m=RARITY_META[r];
+    if(!m)return; // guard against corrupted/unknown rarity strings
     const p=document.createElement('div');
     // Only the newest pill (idx===0) animates; all others are static
     p.className='hf-pill'+(idx===0?' hf-new':'');
@@ -2356,7 +2417,7 @@ function saveToGallery(rarity){
   sealGallery.unshift({snap,rarity,figures:figSnap.map(f=>({type:f.type,color:f.color,size:f.size,speed:f.speed,direction:f.direction,rotation:f.rotation})),ts:Date.now()});
   stats.gallerySaves++;
   // Live-update gallery card list if the gallery tab is currently visible
-  const galleryTab=document.getElementById('tab-gallery');
+  const galleryTab=document.getElementById('col-gallery')||document.getElementById('tab-gallery');
   if(galleryTab&&galleryTab.style.display!=='none'){buildGallery();}
 }
 // ═══════════════════════════════════════════════════════════════
@@ -2402,8 +2463,8 @@ function shapePathStr(type,r,cx,cy){
   }
   // Tri: organic deep-concave 3-arm shape matching the canvas version
   if(type==='tri'){
-    // Tri SVG: diamond-style matching canvas exactly — rad=0.50, cf=0.20, split-bezier
-    const rad=r*0.60, cf=0.20;
+    // Tri SVG: rad=0.68 matches canvas drawShapeAtRadius for consistent visual size
+    const rad=r*0.68, cf=0.20;
     const vx=[],vy=[],cpxa=[],cpya=[];
     for(let i=0;i<3;i++){
       const a=i*2*Math.PI/3-Math.PI/2;
@@ -2429,7 +2490,7 @@ function shapePathStr(type,r,cx,cy){
 }
 
 function buildGallery(){
-  const el=document.getElementById('tab-gallery');
+  const el=document.getElementById('col-gallery')||document.getElementById('tab-gallery');
   if(!sealGallery.length){el.innerHTML='<div class="gallery-empty">No seals captured yet.<br/>Rare+ seals are automatically saved here.</div>';return;}
   el.innerHTML='<div class="gallery-grid"></div>';
   const grid=el.querySelector('.gallery-grid');
@@ -2527,7 +2588,8 @@ function updateCodexBadge(){
   document.getElementById('codex-badge').classList.toggle('show',Object.keys(codexDiscovered).length>0&&CODEX_ENTRIES.some(e=>!codexDiscovered[e.id]));
 }
 function buildCodex(){
-  const el=document.getElementById('tab-codex-entries');
+  // Lore now lives in tab-lore-q (Quests panel) — fall back gracefully
+  const el=document.getElementById('tab-lore-q')||document.getElementById('tab-codex-entries');
   el.innerHTML='';
 
   // ── WORLD LORE INTRO ──────────────────────────────────────────
@@ -2644,13 +2706,8 @@ window.loreGlyphTap=function(){
     }
   }
 };
-window.codexTab=function(btn,tab){
-  document.querySelectorAll('#codex-panel .ptab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('tab-codex-entries').style.display=tab==='tab-codex-entries'?'block':'none';
-  document.getElementById('tab-gallery').style.display=tab==='tab-gallery'?'block':'none';
-  if(tab==='tab-gallery')buildGallery(); else buildCodex();
-};
+// codexTab is deprecated — Lore is now in questTab('tab-lore-q'), Gallery in collectionTab('col-gallery')
+window.codexTab=function(btn,tab){};
 
 // ═══════════════════════════════════════════════════════════════
 // ACHIEVEMENTS
@@ -2694,9 +2751,17 @@ const _bgParticles={
         dist,alpha:Math.random()*0.8+0.2,hue:210+Math.random()*40,sat:70,orbital:true};
     }
     if(type==='arcane_storm'){
-      // Electric sparks — fast chaotic movement, appear/disappear
-      return{...base,size:Math.random()*1.0+0.3,vx:(Math.random()-0.5)*2.5,vy:(Math.random()-0.5)*2.5,
-        alpha:Math.random()*0.8+0.2,hue:265+Math.random()*40,sat:100,ttl:Math.random()*80+20,age:0};
+      // Astral Vortex — 3 spiral galaxy arms orbiting center, each particle trails light
+      const arm=Math.floor(Math.random()*3);
+      const armOffset=arm*(Math.PI*2/3);
+      const dist=15+Math.random()*Math.min(w,h)*0.46;
+      const baseAngle=armOffset+dist*0.008;
+      return{x:w/2+Math.cos(baseAngle)*dist,y:h/2+Math.sin(baseAngle)*dist,
+        life:Math.random()*Math.PI*2,dist,angle:baseAngle,arm,
+        angularV:0.004+0.003*(1-dist/(Math.min(w,h)*0.5)),
+        hue:200+arm*40+Math.random()*30,sat:100,
+        size:Math.random()*0.9+0.25,alpha:Math.random()*0.7+0.25,
+        trail:[],shape:Math.floor(Math.random()*3)};
     }
     if(type==='crystal_frost'){
       // Frost crystals — ultra-slow float, mostly static shimmer
@@ -2771,14 +2836,30 @@ const _bgParticles={
         c.beginPath(); c.arc(p.x,p.y,p.size*(0.7+0.3*Math.sin(p.life)),0,Math.PI*2); c.fill();
         p.life+=0.02;
       }else if(t==='arcane_storm'){
-        c.fillStyle=`hsl(${p.hue},${p.sat}%,${60+Math.sin(p.life*4)*20}%)`;
-        c.shadowBlur=10; c.shadowColor=`hsl(${p.hue},100%,70%)`;
-        c.beginPath(); c.arc(p.x,p.y,p.size,0,Math.PI*2); c.fill();
-        p.x+=p.vx*(0.8+Math.random()*0.4); p.y+=p.vy*(0.8+Math.random()*0.4);
-        p.age=(p.age||0)+1; p.life+=0.04;
-        if(p.age>p.ttl||p.x<-10||p.x>w+10||p.y<-10||p.y>h+10){
-          const np=this.makeParticle(t); if(np){Object.assign(p,np);}
-        }
+        // Astral Vortex: particle spirals outward along galaxy arm, leaving a glowing trail
+        p.angle+=p.angularV; p.dist+=0.08; p.life+=0.015;
+        p.x=w/2+Math.cos(p.angle)*p.dist; p.y=h/2+Math.sin(p.angle)*p.dist;
+        if(!p.trail)p.trail=[];
+        p.trail.push({x:p.x,y:p.y});
+        if(p.trail.length>7)p.trail.shift();
+        // Draw fading trail
+        p.trail.forEach((pt,ti)=>{
+          const tf=(ti+1)/p.trail.length;
+          c.save(); c.globalAlpha=p.alpha*tf*0.45;
+          c.fillStyle=`hsl(${p.hue+ti*5},${p.sat}%,${50+tf*28}%)`;
+          c.shadowBlur=5*tf; c.shadowColor=`hsl(${p.hue},100%,70%)`;
+          const ts=p.size*(0.3+tf*0.7);
+          if(p.shape===1){c.beginPath();c.moveTo(pt.x,pt.y-ts*1.6);c.lineTo(pt.x+ts*0.9,pt.y);c.lineTo(pt.x,pt.y+ts*1.6);c.lineTo(pt.x-ts*0.9,pt.y);c.closePath();c.fill();}
+          else if(p.shape===2){c.fillRect(pt.x-ts*0.3,pt.y-ts*1.5,ts*0.6,ts*3);c.fillRect(pt.x-ts*1.5,pt.y-ts*0.3,ts*3,ts*0.6);}
+          else{c.beginPath();c.arc(pt.x,pt.y,ts,0,Math.PI*2);c.fill();}
+          c.restore();
+        });
+        // Bright head dot
+        c.save(); c.globalAlpha=p.alpha;
+        c.fillStyle=`hsl(${p.hue},100%,${72+Math.sin(p.life*3)*12}%)`;
+        c.shadowBlur=14; c.shadowColor=`hsl(${p.hue},100%,80%)`;
+        c.beginPath(); c.arc(p.x,p.y,p.size*1.3,0,Math.PI*2); c.fill(); c.restore();
+        if(p.dist>Math.max(w,h)*0.7){const np=this.makeParticle(t);if(np)Object.assign(p,np);}
       }else if(t==='crystal_frost'){
         c.fillStyle=`hsl(${p.hue},${p.sat}%,${75+Math.sin(p.life)*15}%)`;
         c.shadowBlur=3; c.shadowColor=`hsl(${p.hue},60%,80%)`;
@@ -2859,7 +2940,7 @@ function applyBackground(id){
     'golden_dust': 'linear-gradient(160deg,#0d0700,#120a00,#0a0500,#060200)',
     'blood_oracle':'linear-gradient(160deg,#0c0004,#12000a,#060002,#0c0004)',
     'void_walker': 'linear-gradient(200deg,#000412,#00020e,#000214,#000412)',
-    'arcane_storm':'linear-gradient(135deg,#06000e,#0c0020,#04000a,#06000e)',
+    'arcane_storm':'linear-gradient(135deg,#02000e,#06001e,#020010,#050018)',
     'crystal_frost':'linear-gradient(180deg,#000c1a,#000408,#00081a,#000c1a)',
     'solar_flare': 'linear-gradient(160deg,#0e0600,#180a00,#0a0400,#060200)',
     'awakening':   'linear-gradient(135deg,#030010,#060020,#03000e,#030010)',
@@ -2921,7 +3002,7 @@ function buildBgGrid(){
         'golden_dust':'160deg,#0d0700,#120a00,#0a0500',
         'blood_oracle':'160deg,#0c0004,#12000a,#060002',
         'void_walker':'200deg,#000412,#00020e,#000214',
-        'arcane_storm':'135deg,#06000e,#0c0020,#04000a',
+        'arcane_storm':'135deg,#02000e,#06001e,#020010',
         'crystal_frost':'180deg,#000c1a,#000408,#00081a',
         'solar_flare':'160deg,#0e0600,#180a00,#0a0400',
         'awakening':'135deg,#030010,#060020,#03000e'
@@ -2930,7 +3011,7 @@ function buildBgGrid(){
       card.style.background=`linear-gradient(${colors})`;
       card.innerHTML=`
         <div class="bgc-name">${bg.name}</div>
-        <div class="bgc-badge">${bg.animated?'✦ Animated':'◆ Static'}</div>
+        <div class="bgc-badge">${bg.id==='obsidian'?'· Plain Black':bg.animated?'✦ Animated':'◈ Dynamic'}</div>
         <button class="bgc-btn${isActive?' bgc-active':''}" onclick="setBg('${bg.id}')">${isActive?'Active':'Apply'}</button>
       `;
     } else {
@@ -3087,11 +3168,14 @@ window.claimQuest=function(key,xpAmt,spAmt){
 window.questTab=function(btn,tab){
   document.querySelectorAll('#quests-panel .ptab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  ['tab-daily-q','tab-lifetime-q','tab-ach-q'].forEach(id=>document.getElementById(id).style.display='none');
-  document.getElementById(tab).style.display='block';
+  ['tab-daily-q','tab-lifetime-q','tab-ach-q','tab-lore-q'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+  const target=document.getElementById(tab);if(target)target.style.display='block';
   if(tab==='tab-daily-q'){checkDailyReset();buildQuestList('daily');}
   else if(tab==='tab-lifetime-q')buildQuestList('lifetime');
-  else buildAchievements();
+  else if(tab==='tab-ach-q')buildAchievements();
+  else if(tab==='tab-lore-q'){buildCodex();updateCodexBadge();}
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -3099,7 +3183,12 @@ window.questTab=function(btn,tab){
 // ═══════════════════════════════════════════════════════════════
 canvas.addEventListener('click',()=>{
   if(spheres<=0){showToast('No Orbs remaining!');return;}
-  sealIdleMode=false; // first tap activates full brightness & speed
+  // First tap: exit idle mode and hide the hint permanently
+  if(sealIdleMode){
+    sealIdleMode=false;
+    const hint=document.getElementById('click-hint');
+    if(hint) hint.style.display='none';
+  }
   spheres--;
   dailyStats.dailySpheresSpent++;
   const sr=getBonus('sphereBonus');
@@ -3199,7 +3288,6 @@ function updateMiningBtn(){
   const end=parseInt(localStorage.getItem('ms5_mine')||0);
   const left=end-Date.now();
   const mineBar=document.getElementById('mine-bar');
-  const mineTimeTxt=document.getElementById('mine-time-txt');
   const mineWidget=document.getElementById('mine-widget');
   // Legacy panel button
   const panelBtn=document.getElementById('mining-btn');
@@ -3215,7 +3303,6 @@ function updateMiningBtn(){
     if(mineWidget) mineWidget.classList.remove('mine-ready');
   }else{
     if(panelBtn){panelBtn.disabled=false; panelBtn.textContent='Collect Yield';}
-    if(mineTimeTxt) mineTimeTxt.textContent='Ready!';
     const mineStatusEl=document.getElementById('mine-status');
     if(mineStatusEl) mineStatusEl.textContent='✦ COLLECT'; // ready state
     if(mineBar) mineBar.style.width='100%';
@@ -3250,8 +3337,6 @@ setInterval(updateBoosterHud,1000);
 // ═══════════════════════════════════════════════════════════════
 function updateFigChestBadge(){
   const total=Object.values(userFigChests).reduce((a,b)=>a+b,0);
-  const badge=document.getElementById('figchest-badge');
-  if(badge) badge.style.display=total>0?'inline-block':'none';
   document.getElementById('figures-badge').classList.toggle('show',total>0);
 }
 
@@ -3315,7 +3400,7 @@ function showFigChestResult(fig,ct){
 
 window.closeFigChestResult=function(){
   document.getElementById('fig-chest-result-overlay').classList.remove('open');
-  if(document.getElementById('figures-panel').classList.contains('open')){
+  if(document.getElementById('collection-panel').classList.contains('open')){
     buildFigGrid();
   }
 };
@@ -3426,7 +3511,7 @@ function buildRuneSlotsDisplay(){
       slot.appendChild(nameEl);
       const hint=document.createElement('div'); hint.className='rsl-tap-hint'; hint.textContent='Tap to remove';
       slot.appendChild(hint);
-      slot.onclick=()=>{ userRuneSlots[i]=null; stats.runesEquipped=userRuneSlots.filter(Boolean).length; showToast(`${rune.name} unequipped`); buildRuneGrid(); updateRuneSlotsRing(); save(); };
+      slot.onclick=()=>{ userRuneSlots[i]=null; stats.runesEquipped=userRuneSlots.filter(Boolean).length; showToast(`${rune.name} unequipped`); buildRuneSlotsDisplay(); buildRuneGrid(); updateRuneSlotsRing(); save(); };
     } else {
       const iconDiv=document.createElement('div'); iconDiv.className='rsl-icon';
       iconDiv.innerHTML=`<span class="rsl-empty-icon">+</span>`;
@@ -3542,7 +3627,7 @@ window.quickEquip=function(runeId,slotIdx){
   stats.runesEquipped=userRuneSlots.filter(v=>v!=null).length;
   const rune=RUNES.find(r=>r.id===nid);
   showToast(`${rune?.name||'Rune'} → Slot ${nslot+1}`);
-  buildRuneGrid(); updateRuneSlotsRing(); checkAchievements(); save();
+  buildRuneSlotsDisplay(); buildRuneGrid(); updateRuneSlotsRing(); checkAchievements(); save();
 };
 window.quickUnequip=function(runeId){
   const nid=isNaN(runeId)?runeId:Number(runeId);
@@ -3552,7 +3637,7 @@ window.quickUnequip=function(runeId){
   stats.runesEquipped=userRuneSlots.filter(v=>v!=null).length;
   const rune=RUNES.find(r=>r.id===nid);
   showToast(`${rune?.name||'Rune'} unequipped`);
-  buildRuneGrid(); updateRuneSlotsRing(); save();
+  buildRuneSlotsDisplay(); buildRuneGrid(); updateRuneSlotsRing(); save();
 };
 window.showRuneEquipPicker=function(runeId){
   // Show slot pick modal when all slots are full
@@ -3579,17 +3664,18 @@ window.showRuneEquipPicker=function(runeId){
   document.body.appendChild(modal);
 };
 function openRuneDetail(rune){ showRuneEquipPicker(rune.id); }
-function buildDetailActions(){}
-function showSlotSelector(){}
 function showDeleteConfirm(rune){
   if(!confirm(`Delete "${rune.name}"? This cannot be undone.`))return;
-  userRunes=userRunes.filter(id=>id!==rune.id);
-  userRuneSlots=userRuneSlots.map(id=>id===rune.id?null:id);
+  userRunes=userRunes.filter(id=>id!==Number(rune.id));
+  userRuneSlots=userRuneSlots.map(id=>id===Number(rune.id)?null:id);
   showToast(`${rune.name} deleted`);
-  buildRuneGrid(); updateRuneSlotsRing(); save();
+  buildRuneSlotsDisplay(); buildRuneGrid(); updateRuneSlotsRing(); save();
 }
 window.closeDeleteConfirm=function(){};
-function closeRuneDetail(){}
+function closeRuneDetail(){
+  const rd=document.getElementById('rune-detail');
+  if(rd){rd.classList.remove('open');rd.style.display='none';}
+}
 
 // CSS for quick-action buttons on rune cards
 (function(){
@@ -3661,7 +3747,7 @@ window.openChest=function(type){
     save(); return;
   }
   const rune=pool[Math.floor(Math.random()*pool.length)];
-  userRunes.push(rune.id); userChests[type]--;
+  userRunes.push(Number(rune.id)); userChests[type]--;
   stats.chestsOpened++;
   checkQuests(); checkAchievements(); checkCodex();
   buildChestList(); buildRuneGrid(); buildShopRuneChests();
@@ -3720,7 +3806,7 @@ window.runeFoundEquip=function(){
     btn.addEventListener('mouseenter',()=>{btn.style.transform='scale(1.1)';btn.style.borderColor=rune.color;});
     btn.addEventListener('mouseleave',()=>{btn.style.transform='';btn.style.borderColor=ex?ex.color:'rgba(200,169,110,0.35)';});
     btn.onclick=()=>{
-      userRuneSlots[i]=rune.id;
+      userRuneSlots[i]=Number(rune.id);
       stats.runesEquipped=userRuneSlots.filter(Boolean).length;
       showToast(`${rune.name} equipped in Slot ${i+1}!`);
       buildRuneGrid(); updateRuneSlotsRing(); checkAchievements(); checkCodex(); save();
@@ -3749,11 +3835,11 @@ window.chestTab=function(btn,tab){
 window.shopTab=function(btn,tab){
   document.querySelectorAll('#shop-panel .ptab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById('shop-spheres').style.display=tab==='shop-spheres'?'block':'none';
-  document.getElementById('shop-cases').style.display=tab==='shop-cases'?'block':'none';
-  document.getElementById('shop-boosters').style.display=tab==='shop-boosters'?'block':'none';
-  document.getElementById('shop-market').style.display=tab==='shop-market'?'block':'none';
+  ['shop-spheres','shop-cases','shop-boosters','shop-chests','shop-market'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display=tab===id?'block':'none';
+  });
   if(tab==='shop-cases')buildShopCases();
+  if(tab==='shop-chests'){buildFigChestList();buildChestList();}
 };
 
 // Combined Figure Cases + Rune Chests in one unified section
@@ -3768,7 +3854,8 @@ function buildShopCases(){
   figHead.textContent='Figure Cases';
   el.appendChild(figHead);
 
-  const figDef={type:'figure_case',icon:'📦',label:'Figure Case',desc:'Contains 1 random figure shape with random size, color & speed',price:60};
+  // Single source of truth: FIG_CHEST_TYPES[0] — price:15
+  const figDef=FIG_CHEST_TYPES.find(c=>c.type==='figure_case');
   const figPrice=Math.round(figDef.price*(1-disc));
   const figOwned=userFigChests['figure_case']||0;
   const figItem=document.createElement('div');
@@ -3922,11 +4009,24 @@ async function buildLeaderboard(){
       const rankLabel=medals[i]||(i+1);
       const row=document.createElement('div');
       row.className='lb-row'+(isMe?' is-me':'');
-      row.innerHTML=`
-        <div class="lb-rank${i<3?' gold-rank':''}">${rankLabel}</div>
-        <div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(e.username||'anon')}" alt="" loading="lazy"/></div>
-        <div class="lb-name">${e.username||'Unknown'}${isMe?' <span style="color:var(--gold);font-size:8px">(You)</span>':''}</div>
-        <div class="lb-score">${val}</div>`;
+      // Build DOM nodes for username to prevent XSS — never inject username via innerHTML
+      const rankDiv=document.createElement('div');
+      rankDiv.className='lb-rank'+(i<3?' gold-rank':'');
+      rankDiv.textContent=rankLabel;
+      const avatarDiv=document.createElement('div');
+      avatarDiv.className='lb-avatar';
+      const img=document.createElement('img');
+      img.src=`https://i.pravatar.cc/40?u=${encodeURIComponent(e.username||'anon')}`;
+      img.alt=''; img.loading='lazy';
+      avatarDiv.appendChild(img);
+      const nameDiv=document.createElement('div');
+      nameDiv.className='lb-name';
+      nameDiv.textContent=(e.username||'Unknown');
+      if(isMe){const badge=document.createElement('span');badge.style.cssText='color:var(--gold);font-size:8px;margin-left:4px';badge.textContent='(You)';nameDiv.appendChild(badge);}
+      const scoreDiv=document.createElement('div');
+      scoreDiv.className='lb-score';
+      scoreDiv.textContent=val;
+      row.appendChild(rankDiv); row.appendChild(avatarDiv); row.appendChild(nameDiv); row.appendChild(scoreDiv);
       el.appendChild(row);
     });
 
@@ -3945,11 +4045,16 @@ async function buildLeaderboard(){
 
       const row=document.createElement('div');
       row.className='lb-row is-me';
-      row.innerHTML=`
-        <div class="lb-rank">${myPos>=0?myPos+1:'?'}</div>
-        <div class="lb-avatar"><img src="https://i.pravatar.cc/40?u=${encodeURIComponent(currentUsername)}" alt="" loading="lazy"/></div>
-        <div class="lb-name">${currentUsername} <span style="color:var(--gold);font-size:8px">(You)</span></div>
-        <div class="lb-score">${myVal}</div>`;
+      const myRankDiv=document.createElement('div'); myRankDiv.className='lb-rank'; myRankDiv.textContent=myPos>=0?myPos+1:'?';
+      const myAvatarDiv=document.createElement('div'); myAvatarDiv.className='lb-avatar';
+      const myImg=document.createElement('img'); myImg.src=`https://i.pravatar.cc/40?u=${encodeURIComponent(currentUsername)}`; myImg.alt=''; myImg.loading='lazy';
+      myAvatarDiv.appendChild(myImg);
+      const myNameDiv=document.createElement('div'); myNameDiv.className='lb-name';
+      myNameDiv.textContent=currentUsername;
+      const myBadge=document.createElement('span'); myBadge.style.cssText='color:var(--gold);font-size:8px;margin-left:4px'; myBadge.textContent='(You)';
+      myNameDiv.appendChild(myBadge);
+      const myScoreDiv=document.createElement('div'); myScoreDiv.className='lb-score'; myScoreDiv.textContent=myVal;
+      row.appendChild(myRankDiv); row.appendChild(myAvatarDiv); row.appendChild(myNameDiv); row.appendChild(myScoreDiv);
       el.appendChild(row);
     }
 
@@ -3984,19 +4089,40 @@ function updateProfileStats(){
 // ═══════════════════════════════════════════════════════════════
 window.openPanel=function(id){
   document.querySelectorAll('.panel-overlay').forEach(p=>p.classList.remove('open'));
-  document.getElementById(id).classList.add('open');
-  if(id==='runes-panel'){buildRuneGrid();closeRuneDetail();}
+  const panel=document.getElementById(id);
+  if(!panel)return;
+  panel.classList.add('open');
+  if(id==='collection-panel'){buildRuneSlotsDisplay();buildRuneGrid();closeRuneDetail();}
   if(id==='profile-panel'){updateProfileStats();updateMiningBtn();buildBgGrid();}
-  if(id==='chest-panel'){buildChestList();buildFigChestList();}
   if(id==='shop-panel')buildShop();
   if(id==='quests-panel'){checkDailyReset();buildQuestList('daily');updateQuestBadge();}
-  if(id==='codex-panel'){buildGallery();updateCodexBadge();}
   if(id==='lb-panel')buildLeaderboard();
-  if(id==='figures-panel'){buildFigGrid();}
 };
-window.closePanel=function(id){document.getElementById(id).classList.remove('open');};
-window.closeIfBg=function(e,el){if(e.target===el)el.classList.remove('open');};
-document.getElementById('avatar-btn').addEventListener('click',()=>openPanel('profile-panel'));
+
+// collectionTab — switches between Runes / Figures / Gallery inside Collection panel
+window.collectionTab=function(btn,tab){
+  document.querySelectorAll('#collection-panel .ptab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['col-runes','col-figures','col-gallery'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+  const target=document.getElementById(tab);if(target)target.style.display='block';
+  if(tab==='col-runes'){buildRuneSlotsDisplay();buildRuneGrid();}
+  else if(tab==='col-figures'){_figDrillShape=null;_figDrillColor=null;buildFigGrid();}
+  else if(tab==='col-gallery'){buildGallery();}
+};
+window.closePanel=function(id){
+  document.getElementById(id).classList.remove('open');
+  // Stop the leaderboard loading animation if the LB panel is being closed
+  if(id==='lb-panel') stopLbAnimation();
+};
+window.closeIfBg=function(e,el){
+  if(e.target===el){
+    el.classList.remove('open');
+    if(el.id==='lb-panel') stopLbAnimation();
+  }
+};
+// Profile panel opens via #player-info onclick (entire row is the tap target)
 window.openFigChest=openFigChest;
 
 // ═══════════════════════════════════════════════════════════════
@@ -4235,7 +4361,15 @@ render();
 // Block canvas clicks until fully logged in
 let gameReady=false;
 canvas.style.pointerEvents='none';
-canvas.addEventListener('click',e=>{if(!gameReady){e.stopImmediatePropagation();e.preventDefault();}},{capture:true,passive:false});
+// Store reference so we can remove this guard once the game is ready
+const _canvasGuard=(e=>{if(!gameReady){e.stopImmediatePropagation();e.preventDefault();}});
+canvas.addEventListener('click',_canvasGuard,{capture:true,passive:false});
+function _setGameReady(){
+  gameReady=true;
+  canvas.style.pointerEvents='auto';
+  // Remove the guard handler — it's only needed until login completes
+  canvas.removeEventListener('click',_canvasGuard,{capture:true});
+}
 
 // Check if returning player
 const savedUsername=localStorage.getItem('ms_username');
@@ -4247,21 +4381,18 @@ if(savedUsername){
   // Load from cloud in background, fall back to localStorage after 4s
   const loginTimeout=setTimeout(()=>{
     afterLoad();
-    gameReady=true;
-    canvas.style.pointerEvents='auto';
+    _setGameReady();
     hideLoadingScreen();
   },4000);
   cloudLoad().then(()=>{
     clearTimeout(loginTimeout);
     afterLoad();
-    gameReady=true;
-    canvas.style.pointerEvents='auto';
+    _setGameReady();
     hideLoadingScreen();
   }).catch(()=>{
     clearTimeout(loginTimeout);
     afterLoad();
-    gameReady=true;
-    canvas.style.pointerEvents='auto';
+    _setGameReady();
     hideLoadingScreen();
   });
 } else {
@@ -4275,22 +4406,12 @@ if(savedUsername){
 
 // Auto-save to cloud every 30s — only when Supabase is reachable (not sandboxed/offline)
 setInterval(()=>{if(currentUserId&&_cloudReachable)cloudSave();},30000);
+// On page close: flush to localStorage immediately (sendBeacon can't send Supabase auth headers).
+// The debounced cloudSave() running every 30s + on every tap is the cloud sync path.
+// This ensures the very latest state (e.g. final tap before closing) survives in localStorage
+// and is pushed to Supabase on the next session open via cloudLoad() → cloudSave().
 window.addEventListener('beforeunload',()=>{
-  if(!currentUserId || !_cloudReachable)return;
-  // sendBeacon is fire-and-forget — browser guarantees delivery even on page close,
-  // unlike fetch() which is immediately cancelled by the browser on unload.
-  try{
-    const cloudGallery=sealGallery.map(({snap:_,...rest})=>rest);
-    const payload=JSON.stringify({
-      user_id:currentUserId,
-      username:currentUsername,
-      seal:parseFloat(seal.toFixed(4)),
-      updated_at:new Date().toISOString(),
-      data:{spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery:cloudGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,lastSeen:Date.now()}
-    });
-    const blob=new Blob([payload],{type:'application/json'});
-    navigator.sendBeacon(`${SUPA_URL}/rest/v1/Players?on_conflict=user_id`,blob);
-  }catch(e){/* silent on unload */}
+  try{localStorage.setItem('ms5',JSON.stringify({spheres,xp,level,seal,stats,userRunes,userRuneSlots,userChests,userFigChests,questProgress,questClaimed,activeBoosters,currentStreak,loginStreak,lastLoginDate,dailyClaimed,achievementsUnlocked,codexDiscovered,sealGallery,sealHistory,figureCollection,activeSealConfig,figUidCounter,sealFigures,dailyStats,runesVisible,onboardingDone,unlockedBackgrounds,activeBackground,mineNextAvailable:parseInt(localStorage.getItem('ms5_mine')||0),lastSeen:Date.now()}));}catch(e){}
 });
 
 // Enter key on login input
@@ -4302,14 +4423,27 @@ document.getElementById('login-username').addEventListener('keydown',e=>{if(e.ke
 let _obSelectedShapes=[];
 let _obConfirmStarted=false; // prevents double-tap without blocking legitimate re-use
 
-function showOnboarding(){
+window.showOnboarding=function showOnboarding(){
   _obConfirmStarted=false;          // reset flag for clean run
+  _obSelectedShapes=[];             // clear any previous selections
   figureCollection=[];              // clear any stale cloud-restored figures so onboarding is clean
   figUidCounter=0;
   const ov=document.getElementById('onboarding-overlay');
   ov.style.display='flex';
   obGoSlide(1);
+  // Always rebuild shape grid fresh (required for replay tutorial button)
+  const grid=document.getElementById('ob-shape-grid');
+  if(grid) grid.innerHTML=''; // force rebuild regardless of previous state
   buildObShapeGrid();
+  // Reset confirm button state
+  const confirmBtn=document.getElementById('ob-confirm-btn');
+  if(confirmBtn){
+    confirmBtn.disabled=true;
+    confirmBtn.classList.add('ob-btn-disabled');
+    confirmBtn.style.opacity='0.3';
+    confirmBtn.style.cursor='not-allowed';
+  }
+  document.getElementById('ob-counter').textContent='0 / 4 selected';
 }
 
 window.obGoSlide=function(n){
@@ -4400,9 +4534,53 @@ window.cancelResetConfirm=function(){
   document.getElementById('reset-confirm-row').style.display='none';
   document.getElementById('reset-progress-btn').style.display='block';
 };
-window.confirmResetProgress=function(){
+window.confirmResetProgress=async function(){
+  const btn=document.querySelector('[onclick="confirmResetProgress()"]');
+  if(btn){btn.textContent='Resetting...';btn.disabled=true;}
+
+  // 1. Best-effort: overwrite cloud record with blank slate BEFORE generating new ID
+  //    so the old userId's record is wiped. Uses current userId, still valid at this point.
+  if(_cloudReachable && currentUserId){
+    try{
+      const blank={
+        user_id:currentUserId, username:'', seal:0,
+        updated_at:new Date().toISOString(),
+        data:{spheres:100,xp:0,level:1,seal:0,
+          stats:{total:0,rare:0,mythic:0,legendary:0,ethereal:0,chestsOpened:0,
+                 runesEquipped:0,maxStreak:0,totalMines:0,gallerySaves:0,
+                 figChestsOpened:0,uniqueShapesOwned:0},
+          userRunes:[],userRuneSlots:[null,null,null],
+          userChests:{rune:0},userFigChests:{figure_case:0},
+          questProgress:{},questClaimed:{},activeBoosters:{},
+          currentStreak:0,loginStreak:0,lastLoginDate:'',dailyClaimed:false,
+          achievementsUnlocked:{},codexDiscovered:{},
+          sealGallery:[],sealHistory:[],figureCollection:[],
+          activeSealConfig:[null,null,null,null],figUidCounter:0,sealFigures:[],
+          dailyStats:{dailyTotal:0,dailyRarePlus:0,dailySpheresSpent:0,lastDailyDate:''},
+          runesVisible:true,onboardingDone:false,
+          unlockedBackgrounds:['obsidian'],activeBackground:'obsidian',
+          mineNextAvailable:0,lastSeen:0}
+      };
+      await fetch(`${SUPA_URL}/rest/v1/Players`,{
+        method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,
+                 'Content-Type':'application/json',
+                 'Prefer':'resolution=merge-duplicates,return=minimal'},
+        body:JSON.stringify(blank)
+      });
+    }catch(e){/* silent — device ID rotation guarantees fresh start regardless */}
+  }
+
+  // 2. Remove ALL local data keys — including ms_device_id.
+  //    Removing ms_device_id means getDeviceId() generates a BRAND NEW ID on next
+  //    session, so cloudLoad() finds no record at all — the most reliable reset guarantee.
   localStorage.removeItem('ms5');
-  sessionStorage.clear();
+  localStorage.removeItem('ms_username');
+  localStorage.removeItem('ms5_mine');
+  localStorage.removeItem('ms_device_id'); // ← key fix: forces fresh cloud identity
+
+  // 3. Reload — new player path will trigger since ms_username is gone.
+  //    No sessionStorage flag needed; new device ID is the guarantee.
   location.reload();
 };
 
@@ -4411,6 +4589,139 @@ let _minFigWarnShown=false; // warn user when they have only starting 4 figures
 // ── MINING WIDGET LOGIC (rebuilt) ──────────────────────────
 let _mineTimeHideTimer=null;
 let _mineStatusHideTimer=null;
+
+// ═══════════════════════════════════════════════════════════════
+// MIDNIGHT EASTER EGG — hold mine widget at 00:00–00:01 for 30s
+// ═══════════════════════════════════════════════════════════════
+let _midnightHoldTimer=null;
+let _midnightHoldProgress=null;
+let _midnightHoldInterval=null;
+let _midnightHoldSeconds=0;
+const MIDNIGHT_HOLD_DURATION=30; // seconds
+
+let _midnightOverride=false; // set to true via console: _midnightOverride=true
+function _isMidnightWindow(){
+  if(_midnightOverride)return true; // dev testing shortcut
+  const now=new Date();
+  const h=now.getHours(), m=now.getMinutes();
+  return h===0&&m===0; // 00:00–00:00:59 local device time
+}
+// DEV: To test midnight egg without waiting → open browser console and type:
+//   _midnightOverride = true
+// Then hold the mine widget for 30 seconds.
+
+// Mine widget unified tap-vs-hold handler
+// Tap (<400ms)  → onMineWidgetClick behaviour
+// Hold (≥30s at midnight only) → Easter egg
+(function(){
+  const widget=document.getElementById('mine-widget');
+  if(!widget)return;
+  let _pressStart=0;
+  let _pressTimer=null;
+
+  function onPressStart(e){
+    _pressStart=Date.now();
+    // Start midnight hold detection only if in the midnight window
+    if(_isMidnightWindow()&&!unlockedBackgrounds.includes('arcane_storm')){
+      _midnightHoldSeconds=0;
+      widget.style.boxShadow='0 0 0 2px rgba(0,200,255,0.5)';
+      widget.style.transition='box-shadow 0.2s';
+      showToast('✦ Hold... 30s remaining');
+      _midnightHoldInterval=setInterval(()=>{
+        _midnightHoldSeconds++;
+        const remaining=MIDNIGHT_HOLD_DURATION-_midnightHoldSeconds;
+        const st=document.getElementById('mine-status');
+        if(st){st.textContent=`✦ ${remaining}s`;st.classList.add('show');}
+        if(_midnightHoldSeconds>=MIDNIGHT_HOLD_DURATION) _onMidnightHoldComplete();
+      },1000);
+    }
+  }
+
+  function onPressEnd(e){
+    const held=Date.now()-_pressStart;
+    // Cancel midnight hold tracking
+    if(_midnightHoldInterval){
+      clearInterval(_midnightHoldInterval);
+      _midnightHoldInterval=null;
+      _midnightHoldSeconds=0;
+      widget.style.boxShadow='';
+      const st=document.getElementById('mine-status');
+      if(st)st.classList.remove('show');
+    }
+    // Short tap → normal mine click behaviour
+    if(held<400) onMineWidgetClick();
+  }
+
+  function onPressCancel(){
+    if(_midnightHoldInterval){
+      clearInterval(_midnightHoldInterval);
+      _midnightHoldInterval=null;
+      _midnightHoldSeconds=0;
+      widget.style.boxShadow='';
+      const st=document.getElementById('mine-status');
+      if(st)st.classList.remove('show');
+    }
+  }
+
+  widget.addEventListener('mousedown', onPressStart);
+  widget.addEventListener('mouseup',   onPressEnd);
+  widget.addEventListener('mouseleave',onPressCancel);
+  widget.addEventListener('touchstart',e=>{ e.preventDefault(); onPressStart(e); },{passive:false});
+  widget.addEventListener('touchend',  e=>{ e.preventDefault(); onPressEnd(e); },{passive:false});
+  widget.addEventListener('touchcancel',onPressCancel);
+})();
+// Legacy global refs (kept for compatibility)
+window.onMineWidgetHoldStart=function(){};
+window.onMineWidgetHoldEnd=function(){};
+
+function _onMidnightHoldComplete(){
+  clearInterval(_midnightHoldInterval);
+  _midnightHoldInterval=null;
+  _midnightHoldSeconds=0;
+
+  const w=document.getElementById('mine-widget');
+  if(w){w.style.boxShadow='';}
+  const st=document.getElementById('mine-status');
+  if(st)st.classList.remove('show');
+
+  // Unlock Arcane Storm
+  if(!unlockedBackgrounds.includes('arcane_storm')){
+    unlockedBackgrounds.push('arcane_storm');
+    save(true);
+    if(typeof buildBgGrid==='function')buildBgGrid();
+  }
+
+  // Show custom midnight celebration modal
+  _showMidnightModal();
+}
+
+function _showMidnightModal(){
+  let existing=document.getElementById('midnight-egg-modal');
+  if(existing)existing.remove();
+
+  const modal=document.createElement('div');
+  modal.id='midnight-egg-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:620;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);backdrop-filter:blur(14px);padding:20px;animation:fadeIn 0.4s ease';
+  modal.innerHTML=`
+    <div style="background:linear-gradient(145deg,#000614,#00021a);border:2px solid rgba(0,180,255,0.45);border-radius:20px;padding:32px 24px;max-width:320px;width:100%;text-align:center;position:relative;animation:cardIn 0.5s cubic-bezier(0.34,1.4,0.64,1)">
+      <div style="font-size:54px;margin-bottom:16px;filter:drop-shadow(0 0 24px rgba(0,180,255,0.8));animation:goldShift 4s ease infinite">⛏</div>
+      <div style="font-size:8px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(0,200,255,0.7);margin-bottom:8px;font-family:Cinzel,serif">Secret of Midnight</div>
+      <div style="font-family:'Cinzel Decorative',serif;font-size:18px;color:#00d4ff;letter-spacing:2px;margin-bottom:12px;text-shadow:0 0 20px rgba(0,212,255,0.7)">Astral Vortex</div>
+      <div style="font-size:10px;color:rgba(180,200,220,0.75);line-height:1.7;margin-bottom:22px">
+        At the stroke of midnight, you pressed your hand upon the mining stone and held fast for thirty seconds.<br/><br/>
+        Few have ever discovered this. The cosmos noticed.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="window._applyBgGlobal('arcane_storm');document.getElementById('midnight-egg-modal').remove()" style="font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:13px;border-radius:12px;border:1.5px solid rgba(0,212,255,0.6);background:linear-gradient(135deg,rgba(0,212,255,0.18),rgba(0,212,255,0.06));color:#00d4ff;cursor:pointer;width:100%;text-transform:uppercase">Apply Now ✦</button>
+        <button onclick="document.getElementById('midnight-egg-modal').remove()" style="font-family:Cinzel,serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:rgba(200,200,200,0.5);cursor:pointer;width:100%;text-transform:uppercase">Save for Later</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  // Cyan particle burst
+  for(let i=0;i<14;i++) setTimeout(()=>spawnParticles('✦','#00d4ff',2), i*60);
+}
+
 window.onMineWidgetClick=function(){
   const w=document.getElementById('mine-widget');
   if(!w)return;
@@ -4427,11 +4738,7 @@ window.closeMinFigModal=function(){
   if(m) m.style.display='none';
 };
 // Run in browser console: resetToNewUser()
-window.resetToNewUser=function(){
-  localStorage.removeItem('ms5');
-  sessionStorage.clear();
-  location.reload();
-};
+window.resetToNewUser=function(){window.confirmResetProgress();};
 
 })();
 </script>
