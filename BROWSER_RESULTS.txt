@@ -1,0 +1,24 @@
+login  balance 100 errors []
+lifetime cards 11
+claim [['/snapshot', {}], ['/action', {'request': '00000000-0000-4000-8000-000000000001', 'action': 'lifetime', 'args': {'ritual': 'lq1'}}], ['/snapshot', {}]]
+ranking Global top 20 · $SEAL
+1
+P
+Player A
+12.3450
+$SEAL
+YOUR POSITION
+25
+P
+Test
+YOU
+0.0000
+$SEAL
+errors []
+referral counts and share
+per-account preferences
+move pack checkout
+server Fate roulette without local double-credit
+errors []
+server Gallery thumbnail and animated viewer; six paid packs disabled
+422 clears outbox; 500 retains request; recovery reuses UUID; no page errors

@@ -1,0 +1,63 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json,uuid
+html=Path(__file__).with_name('index.html').read_text(); uid=str(uuid.uuid4());figs=[dict(id=str(uuid.uuid4()),shape=s,color=c,size=170,speed=3,direction=1,mastery_xp=0) for s,c in zip(['circle','triangle','compass','star'],['#39FF14','#00FFCC','#00E5FF','#FFD300'])]
+snap=dict(spheres='100',seal_units='0',total_xp='122500',revision='1',octagram=False,figures=figs,cores=[dict(name='Genesis',stage=1,mastery_xp=100,color_level=1,equipped=False)],inventory={'figure_case':'10','rune_chest':'3'},pending_rewards=[],lifetime={'progress':{'lq1':50,'lq7':5},'claimed':[]},rituals=dict(day='2026-11-29',week='2026-11-23',progress={'dq1':0,'dq2':0,'dq3':0,'wq1':0,'wq2':0,'wq3':0,'wq4':0},claimed=[],unlocked=True),daily_seal=dict(shapes=['circle','circle','circle','triangle'],completed=False),stats=dict(total=0,rare=0,mythic=0,legendary=0,ethereal=0),mining={},streak={},milestones=[],unlocks=[],runes=[],boosters=[],protocol=[],aporia={},aporia_records=[])
+snap['aporia']={'cell':999999,'visited':[999999],'trace':[],'daily':5,'bonus':0,'paid':0,'fates':0,'activeFate':0,'nextAt':int(__import__('time').time()*1000)+86400000,'opened':[],'keys':[]}
+snap['referral']={'invited':4,'active':2,'mining_bonus':2,'reached_level10':1,'link':'https://t.me/testbot/game?startapp=ref_123'}
+snap['move_shop']={'packs':[{'moves':15,'stars':32}],'orders':[]}
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);errs=[];calls=[];page.on('pageerror',lambda e:errs.append(str(e)))
+ def route(r):
+  url=r.request.url
+  if url=='http://127.0.0.1:8765/':return r.fulfill(status=200,content_type='text/html',body=html)
+  if url.startswith('https://telegram.org/'):return r.fulfill(status=200,content_type='application/javascript',body="window.Telegram={WebApp:{initData:'mock',initDataUnsafe:{user:{id:1,first_name:'Test'}},openInvoice:()=>{},ready:()=>{},expand:()=>{}}};")
+  if url.startswith('http://127.0.0.1:8765/'):
+   path=url.split('127.0.0.1:8765')[1]; b=r.request.post_data_json or {};calls.append((path,b))
+   if path=='/snapshot': data=snap
+   elif path=='/login':data={'account':{'player_id':uid},'session':{'token':'x'*43}}
+   elif path=='/action':
+    if b['action']=='generate':snap['spheres']='99';snap['stats']['total']=1;data={'figures':figs,'classification':{'rarity':'common'}}
+    elif b['action']=='mine':snap['seal_units']='1000000000';snap['mining']={'total_mines':1};data={'ok':True}
+    elif b['action']=='core':snap['cores'][0]['equipped']=True;data={'ok':True}
+    else:data={'ok':True}
+   elif path=='/aporia':data={'cell':999998};snap['aporia']={'cell':999998,'visited':[999999,999998],'trace':['999998:999999'],'daily':4,'nextAt':1796000000000,'opened':[],'keys':[]}
+   elif path=='/market':data={'rows':[],'next_offset':None}
+   else:data={}
+   return r.fulfill(status=200,content_type='application/json',body=json.dumps(data))
+  return r.abort()
+ page.route('**/*',route);#page.add_init_script(f"sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));")
+ mock=f"""<script>window.Telegram={{WebApp:{{initData:'mock',initDataUnsafe:{{user:{{id:1,first_name:'Test'}}}},openInvoice:(url,cb)=>{{window._invoice=url;cb?.('paid');}},openTelegramLink:url=>{{window._share=url;}},ready:()=>{{}},expand:()=>{{}}}}}};const makeStorage=()=>{{const m=new Map();return {{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}}}};Object.defineProperty(window,'sessionStorage',{{value:makeStorage()}});Object.defineProperty(window,'localStorage',{{value:makeStorage()}});Object.defineProperty(navigator,'locks',{{value:{{request:async(k,f)=>f()}}}});if(!crypto.randomUUID)crypto.randomUUID=()=> '00000000-0000-4000-8000-000000000001';sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));window._snap={json.dumps(snap)};window._calls=[];window.fetch=async(path,opts)=>{{const b=JSON.parse(opts?.body||'{{}}');_calls.push([path,b]);let data={{ok:true}};if(path==='/snapshot')data=_snap;else if(path==='/action'&&b.action==='ranking')data={{metric:b.args.metric,rows:[{{position:1,name:'Player A',score:'123450000000',is_me:false}},{{position:25,name:'Player B',score:'0',is_me:true}}]}};else if(path==='/action'&&b.action==='lifetime'){{_snap.lifetime.claimed.push(b.args.ritual);_snap.spheres='115';data={{ritual:b.args.ritual}};}}else if(path==='/action'&&b.action==='generate'){{_snap.spheres='99';_snap.stats.total=1;data={{figures:_snap.figures,classification:{{rarity:'common'}}}};}}else if(path==='/action'&&b.action==='mine'){{_snap.seal_units='1000000000';}}else if(path==='/action'&&b.action==='core')_snap.cores[0].equipped=true;else if(path==='/stars/order'){{data={{invoiceUrl:'https://t.me/$mock'}};_snap.aporia.paid=15;}}else if(path==='/aporia'){{_snap.aporia={{cell:999998,visited:[999999,999998],trace:['999998:999999'],daily:4,nextAt:Date.now()+86400000,opened:[],keys:[],fates:1,paid:15}};data={{cell:999998,discovery:{{cell:999998,event:'fate',outcome:'fate'}}}};}}return {{ok:true,json:async()=>structuredClone(data)}};}};</script>"""
+ html=html.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>',mock);page.set_content(html,wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
+ print('login',page.locator('#login-status').inner_text(), 'balance',page.locator('#sphere-count').inner_text(), 'errors',errs)
+ page.evaluate("window.openPanel('quests-panel')");page.wait_for_timeout(200);page.evaluate("window.questTab(document.querySelector('#quests-panel .ptab[onclick*=tab-lifetime-q]'),'tab-lifetime-q')");page.wait_for_timeout(200)
+ print('lifetime cards',page.locator('#tab-lifetime-q .quest-card').count());assert page.locator('#tab-lifetime-q .quest-card').count()==11
+ page.locator('#tab-lifetime-q .qc-claim-btn').first.evaluate('(el)=>el.click()');page.wait_for_timeout(700);assert page.locator('#tab-lifetime-q .quest-done').count()==1;assert page.locator('#sphere-count').inner_text()=='115';print('claim',page.evaluate('window._calls.slice(-3)'))
+ page.evaluate("window.openPanel('lb-panel')");page.wait_for_timeout(800);assert page.locator('#lb-list .lb-row').count()==2;assert '25' in page.locator('#lb-list .is-me .lb-rank').inner_text();assert '12.3450' in page.locator('#lb-list .lb-score').first.inner_text();print('ranking',page.locator('#lb-list').inner_text());print('errors',errs);assert not errs,errs
+ page.evaluate("document.querySelector('#referral-panel button').click()")
+ assert page.evaluate('window._share').startswith('https://t.me/share/url?url=');assert page.locator('#referral-panel .sc-val').all_text_contents()==['4','2'];print('referral counts and share')
+ page.evaluate("window.setFeedbackPref('volume',35)");assert page.evaluate("JSON.parse(localStorage.getItem('ms937:preferences:"+uid+"')).volume")==35;print('per-account preferences')
+ page.evaluate('window.openAporia()');page.wait_for_timeout(1800);f=page.frame_locator('#aporia-frame');f.locator('#shopQuick').evaluate('(el)=>el.click()');page.wait_for_timeout(200);assert '32 Stars' in f.locator('#journal').inner_text();f.get_by_text('Buy with Stars',exact=True).evaluate('(el)=>el.click()');page.wait_for_timeout(1000);assert page.evaluate('window._invoice')=='https://t.me/$mock';assert any(x[0]=='/stars/order' and x[1]['product']=='moves' and x[1]['pack']==15 for x in page.evaluate('window._calls'));print('move pack checkout')
+ f.locator('#closejournal').evaluate('(el)=>el.click()');f.locator('[data-d]:not([disabled])').first.evaluate('(el)=>el.click()');page.wait_for_timeout(900);assert f.locator('#found').is_visible(),(page.evaluate('window._calls.slice(-5)'),errs,f.locator('#log').inner_text());f.locator('#foundClose').evaluate('(el)=>el.click()');page.wait_for_timeout(2200);assert 'Fate Seal acquired' in f.locator('#compass').inner_text();page.wait_for_timeout(1500);assert 'Fate 1' in f.locator('#reserve').inner_text();print('server Fate roulette without local double-credit');print('errors',errs);assert not errs,errs
+ # Server archive and retry behavior on original UI; mocked network only.
+ page.evaluate("""() => { _snap.gallery=[{request_id:'archive-1',rarity:'rare',created_at:'2026-11-29T00:00:00Z',figures:structuredClone(_snap.figures)}]; _snap.checkout_enabled=false; _snap.revision='2'; }""")
+ page.evaluate("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.wait_for_timeout(700)
+ page.evaluate("window.collectionTab(document.querySelector('[onclick*=col-gallery]'),'col-gallery')")
+ page.wait_for_timeout(300)
+ assert page.locator('#col-gallery .archive918-card').count()==1,errs
+ page.locator('#col-gallery .archive918-card').first.evaluate('(el)=>el.click()');page.wait_for_timeout(300)
+ assert page.locator('#seal-viewer-overlay').evaluate("el=>el.classList.contains('open')")
+ page.evaluate('window.closeSealViewer()');assert page.locator('#shop-spheres .shop-btn[disabled]').count()==6
+ print('server Gallery thumbnail and animated viewer; six paid packs disabled')
+ page.evaluate("""() => {const previous=window.fetch; window._attempts=[];window._failure=422;window.fetch=async (path,opts)=>{const b=JSON.parse(opts?.body||'{}');if(path==='/action'&&b.action==='generate'){_attempts.push(b.request);if(_failure)return {ok:false,status:_failure};}return previous(path,opts);};} """)
+ page.evaluate('window.msServerTap()');page.wait_for_timeout(400)
+ assert page.evaluate("localStorage.getItem('ms935:pending:"+uid+"')") is None
+ page.evaluate('window._failure=500;window.msServerTap()');page.wait_for_timeout(400)
+ pending=page.evaluate("JSON.parse(localStorage.getItem('ms935:pending:"+uid+"'))");assert pending and pending['b']['action']=='generate'
+ page.evaluate("window._failure=0;Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.wait_for_timeout(600)
+ assert page.evaluate("localStorage.getItem('ms935:pending:"+uid+"')") is None
+ assert page.evaluate('window._attempts.at(-1)')==pending['b']['request'];assert not errs,errs
+ print('422 clears outbox; 500 retains request; recovery reuses UUID; no page errors')
+ browser.close()
