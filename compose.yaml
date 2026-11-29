@@ -1,0 +1,20 @@
+# Disposable development database; loopback only. Never expose to the internet.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: magical_seal_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local_test_admin_only
+    ports:
+      - "127.0.0.1:55494:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./local-db/bootstrap.sql:/docker-entrypoint-initdb.d/01-bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d magical_seal_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  dbdata:

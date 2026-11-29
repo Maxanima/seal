@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {DurableSealClient} from './Magical_Seal_v93_0_7_6_Client_Adapter.mjs';
+const m=new Map(), storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+let busy=false;const locks={request:async(k,o,fn)=>{if(busy)return fn(null);busy=true;try{return await fn({});}finally{busy=false;}}};
+let uid='a',fail=true,calls=[];const db={auth:{getUser:async()=>({data:{user:{id:uid}}})},schema:()=>({rpc:async(n,p)=>{calls.push(p);return fail?{error:Error('network')}:{data:{ok:true}};}})};
+let c=new DurableSealClient(db,'a',storage,locks);
+await assert.rejects(c.action('mine'));assert(c.hasPending());console.log('PASS persisted before network failure');
+c=new DurableSealClient(db,'a',storage,locks);await assert.rejects(c.action('mine'));console.log('PASS blocks new action after restart');
+uid='b';await assert.rejects(c.retry());assert.equal(calls.length,1);console.log('PASS account mismatch');
+const b=new DurableSealClient(db,'b',storage,locks);assert(!b.hasPending());console.log('PASS account isolation');
+uid='a';fail=false;await c.retry();assert.deepEqual(calls[0],calls[1]);assert(!c.hasPending());console.log('PASS identical retry and cleanup');

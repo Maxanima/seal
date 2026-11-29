@@ -1,0 +1,33 @@
+import {createServer} from 'node:http';
+import {createGateway} from './Magical_Seal_v93_4_1_Gateway.mjs';
+import {createAccountLogin} from './Magical_Seal_v93_1_1_Account_Login.mjs';
+import {authenticated} from './Magical_Seal_v93_2_2_Stars.mjs';
+const routes=new Set(['/login','/snapshot','/logout','/action','/market','/aporia','/aporia/map','/stars/order','/stars/webhook']);
+export function httpServer(gateway,{origin,webhookSecret,log=()=>{}}={}){
+ return createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
+ const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
+ try{
+ if(req.headers.origin){if(req.headers.origin!==origin)return send(403,{error:'Origin forbidden'});res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
+ if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');return send(204,null);}
+ if(req.url==='/health'&&req.method==='GET')return send(200,{ok:true});
+ if(!routes.has(req.url))return send(404,{error:'Not found'});
+ if(req.method!=='POST')return send(405,{error:'Method not allowed'});
+ if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return send(415,{error:'JSON required'});
+ const webhook=req.url==='/stars/webhook';
+ if(webhook&&!authenticated(webhookSecret,req.headers['x-telegram-bot-api-secret-token']))return send(401,{error:'Unauthorized'});
+ const token=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'')?.[1];
+ if(!webhook&&req.url!=='/login'&&!token)return send(401,{error:'Unauthorized'});
+ let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){return send(413,{error:'Body too large'});}chunks.push(chunk);}
+ let body;try{body=JSON.parse(Buffer.concat(chunks).toString());if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return send(400,{error:'Invalid JSON'});}
+ const result=webhook?await gateway.starsWebhook(body,req.headers['x-telegram-bot-api-secret-token']):await gateway.dispatch(req.url,token,body);
+ return send(200,result??{ok:true});
+ }catch(e){const unauthorized=/^unauthorized$/i.test(e.message);log({route:req.url,code:e.code||'request_failed'});const rejected=e.code==='P0001'||e.code==='22023'||e.code==='MS_REJECTED';return send(unauthorized?401:rejected?422:500,{error:unauthorized?'Unauthorized':rejected?'Operation rejected':'Request failed'});}
+ });
+}
+// Names originate exclusively from trusted gateway code, never HTTP input.
+export function databaseRPC(pool){return async(name,args)=>{if(!/^[a-z_]+$/.test(name)||Object.keys(args).some(k=>!/^[a-z_]+$/.test(k)))throw Error('Invalid RPC');const entries=Object.entries(args);const sql=`SELECT magical_seal.${name}(${entries.map(([k],i)=>`${k} => $${i+1}`).join(',')}) AS result`;return (await pool.query(sql,entries.map(([,v])=>v))).rows[0]?.result;};}
+export function buildServer({pool,botToken,resolveIdentity,telegram,origin,webhookSecret,log}){
+ const rpc=databaseRPC(pool);let gateway;
+ const login=createAccountLogin({botToken,resolveIdentity,consumeProof:(proof,date)=>rpc('consume_telegram_proof',{p_proof:proof,p_auth_date:date}),provision:(uid,id,shapes)=>rpc('provision_account',{p_uid:uid,p_telegram:id,p_shapes:shapes}),issueSession:uid=>gateway.sessions.issueSession(uid)});
+ gateway=createGateway({rpc,login,pool,telegram,webhookSecret});return httpServer(gateway,{origin,webhookSecret,log});
+}

@@ -1,0 +1,7 @@
+Actual Supabase PostgreSQL transaction test (Closed Beta staging, 2026-11-29)
+Initial players=0; aporia_trace and aporia_legacy_view absent. Existing hosted schema was not a full RC3 deployment.
+PASS: synthetic legacy history (2 edges and 1 claim) transferred and projected, duplicate JSON keys removed.
+PASS: full aporia-history-smoke fixture: duplicate edge, reversed edge, diagonal, row wrap, missing endpoint, duplicate reward, unvisited reward, delete visit with claim rejected; legacy projection, separate players, ACL, account cascade.
+PASS: final transaction rollback verified by query.
+Exact returned result: [{"result":"PASS: migration backfill and constraints","players":0,"trace":null,"legacy_view":null}]
+No permanent cloud migration was applied. Full HTTP acceptance, real simultaneous movements, load and malformed-history backfill rejection not executed.

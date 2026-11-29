@@ -1,0 +1,19 @@
+{
+  "name": "magical-seal-staging",
+  "version": "94.5.1-beta.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node --test *_Tests.mjs *_Tests.cjs tests.mjs",
+    "preflight": "node beta-preflight.mjs",
+    "db:install": "node db-install.mjs",
+    "test:db": "node real-db-smoke.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

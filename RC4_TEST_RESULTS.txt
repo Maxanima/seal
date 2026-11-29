@@ -1,0 +1,703 @@
+
+> magical-seal-staging@94.3.0-rc.4 test
+> node --test *_Tests.mjs *_Tests.cjs tests.mjs
+
+TAP version 13
+# PASS new cell costs one; input unchanged
+# PASS revisit free
+# PASS invalid direction
+# PASS no moves
+# PASS fate priority
+# PASS bonus priority
+# PASS paid fallback
+# PASS daily refresh
+# PASS all gates block interior and allow retreat
+# PASS matching key opens gate once
+# PASS wrong key rejected
+# PASS portal travel only visited
+# PASS pending discovery blocks further moves
+# PASS fate activation
+# 14 tests passed
+# Subtest: Magical_Seal_v93_0_5_3_Tests.cjs
+ok 1 - Magical_Seal_v93_0_5_3_Tests.cjs
+  ---
+  duration_ms: 126.485869
+  type: 'test'
+  ...
+# PASS cache
+# PASS greatercache
+# PASS vault
+# PASS casehoard
+# PASS rune
+# PASS runecoffer
+# PASS crystal
+# PASS shrine
+# PASS starshrine
+# PASS fate
+# PASS waystone
+# PASS fatecrown
+# PASS all 100 fragments
+# PASS locked relic
+# PASS orb duplicate
+# PASS final reward
+# PASS forged event
+# PASS duplicate claim
+# PASS inscription
+# 19 tests passed
+# Subtest: Magical_Seal_v93_0_5_4_Tests.cjs
+ok 2 - Magical_Seal_v93_0_5_4_Tests.cjs
+  ---
+  duration_ms: 294.229
+  type: 'test'
+  ...
+# PASS persisted before network failure
+# PASS blocks new action after restart
+# PASS account mismatch
+# PASS account isolation
+# PASS identical retry and cleanup
+# Subtest: Magical_Seal_v93_0_7_6_Tests.mjs
+ok 3 - Magical_Seal_v93_0_7_6_Tests.mjs
+  ---
+  duration_ms: 46.745468
+  type: 'test'
+  ...
+# Subtest: issue and authenticate
+ok 4 - issue and authenticate
+  ---
+  duration_ms: 1.53351
+  type: 'test'
+  ...
+# Subtest: distinct tokens and accounts
+ok 5 - distinct tokens and accounts
+  ---
+  duration_ms: 0.265162
+  type: 'test'
+  ...
+# Subtest: revocation
+ok 6 - revocation
+  ---
+  duration_ms: 0.413496
+  type: 'test'
+  ...
+# Subtest: invalid token
+ok 7 - invalid token
+  ---
+  duration_ms: 0.294646
+  type: 'test'
+  ...
+# Subtest: valid identity
+ok 8 - valid identity
+  ---
+  duration_ms: 1.596386
+  type: 'test'
+  ...
+# Subtest: tampered user
+ok 9 - tampered user
+  ---
+  duration_ms: 0.451823
+  type: 'test'
+  ...
+# Subtest: expired
+ok 10 - expired
+  ---
+  duration_ms: 0.470673
+  type: 'test'
+  ...
+# Subtest: future
+ok 11 - future
+  ---
+  duration_ms: 0.23803
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 12 - duplicate
+  ---
+  duration_ms: 0.23178
+  type: 'test'
+  ...
+# Subtest: invalid ID
+ok 13 - invalid ID
+  ---
+  duration_ms: 0.214485
+  type: 'test'
+  ...
+# Subtest: wrong token
+ok 14 - wrong token
+  ---
+  duration_ms: 0.318853
+  type: 'test'
+  ...
+# Subtest: missing provider
+ok 15 - missing provider
+  ---
+  duration_ms: 0.130318
+  type: 'test'
+  ...
+# Subtest: valid payment
+ok 16 - valid payment
+  ---
+  duration_ms: 2.642939
+  type: 'test'
+  ...
+# Subtest: comment
+ok 17 - comment
+  ---
+  duration_ms: 0.602031
+  type: 'test'
+  ...
+# Subtest: amount
+ok 18 - amount
+  ---
+  duration_ms: 0.341346
+  type: 'test'
+  ...
+# Subtest: network
+ok 19 - network
+  ---
+  duration_ms: 0.259312
+  type: 'test'
+  ...
+# Subtest: finality
+ok 20 - finality
+  ---
+  duration_ms: 0.163117
+  type: 'test'
+  ...
+# Subtest: failure
+ok 21 - failure
+  ---
+  duration_ms: 0.215947
+  type: 'test'
+  ...
+# Subtest: bounce
+ok 22 - bounce
+  ---
+  duration_ms: 0.133472
+  type: 'test'
+  ...
+# Subtest: recipient
+ok 23 - recipient
+  ---
+  duration_ms: 0.16522
+  type: 'test'
+  ...
+# Subtest: expired
+ok 24 - expired
+  ---
+  duration_ms: 0.486506
+  type: 'test'
+  ...
+# Subtest: early
+ok 25 - early
+  ---
+  duration_ms: 0.627059
+  type: 'test'
+  ...
+# Subtest: hash
+ok 26 - hash
+  ---
+  duration_ms: 0.536142
+  type: 'test'
+  ...
+# Subtest: testnet order
+ok 27 - testnet order
+  ---
+  duration_ms: 0.20494
+  type: 'test'
+  ...
+# Subtest: invoice
+ok 28 - invoice
+  ---
+  duration_ms: 1.104671
+  type: 'test'
+  ...
+# Subtest: valid payment
+ok 29 - valid payment
+  ---
+  duration_ms: 0.966432
+  type: 'test'
+  ...
+# Subtest: amount
+ok 30 - amount
+  ---
+  duration_ms: 0.497963
+  type: 'test'
+  ...
+# Subtest: currency
+ok 31 - currency
+  ---
+  duration_ms: 0.190749
+  type: 'test'
+  ...
+# Subtest: user
+ok 32 - user
+  ---
+  duration_ms: 0.196297
+  type: 'test'
+  ...
+# Subtest: payload
+ok 33 - payload
+  ---
+  duration_ms: 0.220353
+  type: 'test'
+  ...
+# Subtest: webhook secret
+ok 34 - webhook secret
+  ---
+  duration_ms: 0.265161
+  type: 'test'
+  ...
+# Subtest: precheckout
+ok 35 - precheckout
+  ---
+  duration_ms: 0.220093
+  type: 'test'
+  ...
+# Subtest: paid order precheckout rejected
+ok 36 - paid order precheckout rejected
+  ---
+  duration_ms: 0.496532
+  type: 'test'
+  ...
+# 6 assertions passed
+# Subtest: Magical_Seal_v93_3_4_Market_Tests.mjs
+ok 8 - Magical_Seal_v93_3_4_Market_Tests.mjs
+  ---
+  duration_ms: 36.229871
+  type: 'test'
+  ...
+# Subtest: APORIA ignores forged player and reward
+ok 38 - APORIA ignores forged player and reward
+  ---
+  duration_ms: 2.021198
+  type: 'test'
+  ...
+# Subtest: invalid move rejected
+ok 39 - invalid move rejected
+  ---
+  duration_ms: 0.448038
+  type: 'test'
+  ...
+# Subtest: Stars order server price
+ok 40 - Stars order server price
+  ---
+  duration_ms: 0.313264
+  type: 'test'
+  ...
+# Subtest: invalid pack
+ok 41 - invalid pack
+  ---
+  duration_ms: 0.186623
+  type: 'test'
+  ...
+# Subtest: webhook rejects invalid secret
+ok 42 - webhook rejects invalid secret
+  ---
+  duration_ms: 0.313714
+  type: 'test'
+  ...
+# Subtest: payment settles verified fields
+ok 43 - payment settles verified fields
+  ---
+  duration_ms: 0.259853
+  type: 'test'
+  ...
+# Subtest: HTTP boundary
+ok 44 - HTTP boundary
+  ---
+  duration_ms: 44.964789
+  type: 'test'
+  ...
+# Subtest: RPC parameter binding
+ok 45 - RPC parameter binding
+  ---
+  duration_ms: 1.04376
+  type: 'test'
+  ...
+# Subtest: single atomic RPC and hashed session
+ok 46 - single atomic RPC and hashed session
+  ---
+  duration_ms: 2.254622
+  type: 'test'
+  ...
+# Subtest: invalid signature never reaches database
+ok 47 - invalid signature never reaches database
+  ---
+  duration_ms: 0.651045
+  type: 'test'
+  ...
+# Subtest: database failure does not issue token
+ok 48 - database failure does not issue token
+  ---
+  duration_ms: 0.743054
+  type: 'test'
+  ...
+# Subtest: returning player can omit starter shapes
+ok 49 - returning player can omit starter shapes
+  ---
+  duration_ms: 0.542211
+  type: 'test'
+  ...
+# Subtest: snapshot ignores forged identity
+ok 50 - snapshot ignores forged identity
+  ---
+  duration_ms: 1.7319
+  type: 'test'
+  ...
+# Subtest: action uses session identity and request
+ok 51 - action uses session identity and request
+  ---
+  duration_ms: 0.302528
+  type: 'test'
+  ...
+# Subtest: reject arbitrary currency action
+ok 52 - reject arbitrary currency action
+  ---
+  duration_ms: 0.288657
+  type: 'test'
+  ...
+# Subtest: reject malformed session
+ok 53 - reject malformed session
+  ---
+  duration_ms: 0.192021
+  type: 'test'
+  ...
+# Subtest: market uses session identity
+ok 54 - market uses session identity
+  ---
+  duration_ms: 0.253383
+  type: 'test'
+  ...
+# Subtest: cache hit avoids transport
+ok 55 - cache hit avoids transport
+  ---
+  duration_ms: 1.641714
+  type: 'test'
+  ...
+# Subtest: corner and edge
+ok 56 - corner and edge
+  ---
+  duration_ms: 0.290699
+  type: 'test'
+  ...
+# Subtest: invalid coordinates and no scope
+ok 57 - invalid coordinates and no scope
+  ---
+  duration_ms: 0.468609
+  type: 'test'
+  ...
+# Subtest: concurrent identical requests coalesce
+ok 58 - concurrent identical requests coalesce
+  ---
+  duration_ms: 1.522183
+  type: 'test'
+  ...
+# Subtest: TTL expires
+ok 59 - TTL expires
+  ---
+  duration_ms: 0.315748
+  type: 'test'
+  ...
+# Subtest: bounded LRU
+ok 60 - bounded LRU
+  ---
+  duration_ms: 0.23168
+  type: 'test'
+  ...
+# Subtest: account switch rejects late response
+ok 61 - account switch rejects late response
+  ---
+  duration_ms: 1.184542
+  type: 'test'
+  ...
+# Subtest: invalidation refetches
+ok 62 - invalidation refetches
+  ---
+  duration_ms: 0.461418
+  type: 'test'
+  ...
+# Subtest: network failure is retryable
+ok 63 - network failure is retryable
+  ---
+  duration_ms: 0.395458
+  type: 'test'
+  ...
+# Subtest: malformed response leaves cache empty
+ok 64 - malformed response leaves cache empty
+  ---
+  duration_ms: 0.452835
+  type: 'test'
+  ...
+# Subtest: immutable cells
+ok 65 - immutable cells
+  ---
+  duration_ms: 0.248817
+  type: 'test'
+  ...
+# Subtest: overlapping late response cannot remove visits
+ok 66 - overlapping late response cannot remove visits
+  ---
+  duration_ms: 0.228726
+  type: 'test'
+  ...
+# Subtest: delta merges into loaded chunk without request
+ok 67 - delta merges into loaded chunk without request
+  ---
+  duration_ms: 0.861523
+  type: 'test'
+  ...
+# Subtest: duplicate and reordered deltas are idempotent
+ok 68 - duplicate and reordered deltas are idempotent
+  ---
+  duration_ms: 0.236948
+  type: 'test'
+  ...
+# Subtest: delta does not mark unknown chunk complete
+ok 69 - delta does not mark unknown chunk complete
+  ---
+  duration_ms: 0.206021
+  type: 'test'
+  ...
+# Subtest: old account delta rejected
+ok 70 - old account delta rejected
+  ---
+  duration_ms: 0.123427
+  type: 'test'
+  ...
+# Subtest: invalid delta is atomic
+ok 71 - invalid delta is atomic
+  ---
+  duration_ms: 0.177218
+  type: 'test'
+  ...
+# Subtest: delta does not extend TTL
+ok 72 - delta does not extend TTL
+  ---
+  duration_ms: 0.188685
+  type: 'test'
+  ...
+# Subtest: pending snapshot invalidated by committed delta
+ok 73 - pending snapshot invalidated by committed delta
+  ---
+  duration_ms: 0.17848
+  type: 'test'
+  ...
+# Subtest: Closed beta: signed permitted account, reject others and removed sessions
+ok 74 - Closed beta: signed permitted account, reject others and removed sessions
+  ---
+  duration_ms: 42.656707
+  type: 'test'
+  ...
+# Subtest: APORIA rejection is definitive, database or unknown error remains retryable
+ok 75 - APORIA rejection is definitive, database or unknown error remains retryable
+  ---
+  duration_ms: 11.605961
+  type: 'test'
+  ...
+# Subtest: Checkout disabled: no order created, reject precheckout, settle already paid notification
+ok 76 - Checkout disabled: no order created, reject precheckout, settle already paid notification
+  ---
+  duration_ms: 12.348435
+  type: 'test'
+  ...
+# Subtest: all 31 migrations and four rollback smoke files have validated outer transactions
+ok 77 - all 31 migrations and four rollback smoke files have validated outer transactions
+  ---
+  duration_ms: 1.144472
+  type: 'test'
+  ...
+# Subtest: single atomic commit after rollback of smoke fixtures
+ok 78 - single atomic commit after rollback of smoke fixtures
+  ---
+  duration_ms: 0.947945
+  type: 'test'
+  ...
+# Subtest: no commit on migration2
+ok 79 - no commit on migration2
+  ---
+  duration_ms: 0.488419
+  type: 'test'
+  ...
+# Subtest: no commit on smoke1
+ok 80 - no commit on smoke1
+  ---
+  duration_ms: 0.200434
+  type: 'test'
+  ...
+# Subtest: refuse existing schema without running migrations
+ok 81 - refuse existing schema without running migrations
+  ---
+  duration_ms: 0.42974
+  type: 'test'
+  ...
+# Subtest: RC2 normalized reserve, new visit, delta and no duplicated reserve fields in stored JSON
+ok 82 - RC2 normalized reserve, new visit, delta and no duplicated reserve fields in stored JSON
+  ---
+  duration_ms: 2.615888
+  type: 'test'
+  ...
+# Subtest: RC2 revisits are free and do not insert duplicate visits
+ok 83 - RC2 revisits are free and do not insert duplicate visits
+  ---
+  duration_ms: 0.364872
+  type: 'test'
+  ...
+# Subtest: RC2 exact replay has no reserve or map writes
+ok 84 - RC2 exact replay has no reserve or map writes
+  ---
+  duration_ms: 0.208535
+  type: 'test'
+  ...
+# Subtest: RC2 rollback requested after failure during action write
+ok 85 - RC2 rollback requested after failure during action write
+  ---
+  duration_ms: 1.584377
+  type: 'test'
+  ...
+# Subtest: RC2 no moves prevents writes to reserve and visits
+ok 86 - RC2 no moves prevents writes to reserve and visits
+  ---
+  duration_ms: 0.344281
+  type: 'test'
+  ...
+# Subtest: RC2 inconsistent visit state fails closed
+ok 87 - RC2 inconsistent visit state fails closed
+  ---
+  duration_ms: 0.204038
+  type: 'test'
+  ...
+# Subtest: RC2 map HTTP uses session identity, validates coordinates and rejects missing auth
+ok 88 - RC2 map HTTP uses session identity, validates coordinates and rejects missing auth
+  ---
+  duration_ms: 76.790046
+  type: 'test'
+  ...
+# Subtest: RC3 bounded visit query and capacity on 100000 visited cells
+ok 89 - RC3 bounded visit query and capacity on 100000 visited cells
+  ---
+  duration_ms: 14.471717
+  type: 'test'
+  ...
+# Subtest: RC3 sparse visit state retains capacity at all thresholds
+ok 90 - RC3 sparse visit state retains capacity at all thresholds
+  ---
+  duration_ms: 0.827182
+  type: 'test'
+  ...
+# Subtest: RC3 inscription hint matches full-history discovery
+ok 91 - RC3 inscription hint matches full-history discovery
+  ---
+  duration_ms: 4.733353
+  type: 'test'
+  ...
+# Subtest: RC3 portal destination membership retained without global history
+ok 92 - RC3 portal destination membership retained without global history
+  ---
+  duration_ms: 1.634594
+  type: 'test'
+  ...
+# Subtest: RC4 trace uses canonical edge and strips trace/claims from persisted state
+ok 93 - RC4 trace uses canonical edge and strips trace/claims from persisted state
+  ---
+  duration_ms: 50.796373
+  type: 'test'
+  ...
+# Subtest: RC4 reverse traversal writes same canonical edge without charging a move
+ok 94 - RC4 reverse traversal writes same canonical edge without charging a move
+  ---
+  duration_ms: 0.478164
+  type: 'test'
+  ...
+# Subtest: RC4 portals never manufacture a physical edge
+ok 95 - RC4 portals never manufacture a physical edge
+  ---
+  duration_ms: 1.190582
+  type: 'test'
+  ...
+# Subtest: RC4 duplicate legacy arrays fail closed before reserve writes
+ok 96 - RC4 duplicate legacy arrays fail closed before reserve writes
+  ---
+  duration_ms: 0.260564
+  type: 'test'
+  ...
+# Subtest: RC4 discovery stores only normalized claim before currency credit
+ok 97 - RC4 discovery stores only normalized claim before currency credit
+  ---
+  duration_ms: 0.895405
+  type: 'test'
+  ...
+# Subtest: RC4 claim uniqueness conflict requests rollback before reward writes
+ok 98 - RC4 claim uniqueness conflict requests rollback before reward writes
+  ---
+  duration_ms: 0.562
+  type: 'test'
+  ...
+# Subtest: signed invite enters atomic registration; body invite ignored
+ok 99 - signed invite enters atomic registration; body invite ignored
+  ---
+  duration_ms: 2.763902
+  type: 'test'
+  ...
+# Subtest: tampering signed invitation rejected before SQL
+ok 100 - tampering signed invitation rejected before SQL
+  ---
+  duration_ms: 0.657465
+  type: 'test'
+  ...
+# Subtest: invalid signed start parameter is not a referral
+ok 101 - invalid signed start parameter is not a referral
+  ---
+  duration_ms: 0.501099
+  type: 'test'
+  ...
+# Subtest: move order uses verified user, product, and server price
+ok 102 - move order uses verified user, product, and server price
+  ---
+  duration_ms: 1.316472
+  type: 'test'
+  ...
+# Subtest: reject wrong product and cross-product packs
+ok 103 - reject wrong product and cross-product packs
+  ---
+  duration_ms: 0.46256
+  type: 'test'
+  ...
+# Subtest: legacy Sphere invoices and shared unique payment payload unchanged
+ok 104 - legacy Sphere invoices and shared unique payment payload unchanged
+  ---
+  duration_ms: 0.146051
+  type: 'test'
+  ...
+# Subtest: move payment uses shared verified webhook settlement
+ok 105 - move payment uses shared verified webhook settlement
+  ---
+  duration_ms: 0.368227
+  type: 'test'
+  ...
+# Subtest: invite link generated from server config, never request body
+ok 106 - invite link generated from server config, never request body
+  ---
+  duration_ms: 31.628868
+  type: 'test'
+  ...
+# Subtest: same origin original HTML plus authenticated visual snapshot and inventory routes
+ok 107 - same origin original HTML plus authenticated visual snapshot and inventory routes
+  ---
+  duration_ms: 56.018981
+  type: 'test'
+  ...
+# Subtest: lifetime and ranking authenticated routes, strict identifiers, demo query
+ok 108 - lifetime and ranking authenticated routes, strict identifiers, demo query
+  ---
+  duration_ms: 31.15376
+  type: 'test'
+  ...
+1..108
+# tests 108
+# suites 0
+# pass 108
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 900.568071

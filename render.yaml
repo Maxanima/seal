@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: magical-seal-beta
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm run preflight && npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: ENABLE_STARS
+        value: '0'
+      - key: DATABASE_URL
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: BETA_TELEGRAM_IDS
+        sync: false
+      - key: MINI_APP_URL
+        sync: false

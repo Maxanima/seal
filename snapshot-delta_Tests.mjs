@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {snapshotDelta} from './snapshot-delta.mjs';import {mergeSnapshot} from './snapshot-merge.mjs';import {readFileSync} from 'node:fs';
+const sample={revision:1,spheres:100,aporia:{visited:[1,2,3]},figures:[{id:'a'}],daily_seal:{completed:false}};
+const first=snapshotDelta(sample,{snapshot_protocol:1});
+test('legacy clients receive original snapshot',()=>assert.equal(snapshotDelta(sample,{}),sample));
+test('first sync reconstructs all fields',()=>assert.deepEqual(mergeSnapshot(first,null,{}).snapshot,sample));
+test('unchanged fields omitted',()=>assert.deepEqual(snapshotDelta(sample,{snapshot_protocol:1,known:first.hashes}).changed,{}));
+test('mutation changes only affected fields',()=>{const updated={...sample,revision:2,spheres:99};const d=snapshotDelta(updated,{snapshot_protocol:1,known:first.hashes});assert.deepEqual(Object.keys(d.changed),['revision','spheres']);assert.deepEqual(mergeSnapshot(d,sample,first.hashes).snapshot,updated);});
+test('same revision time-sensitive data still updated',()=>{const updated={...sample,daily_seal:{completed:true}};assert.deepEqual(Object.keys(snapshotDelta(updated,{snapshot_protocol:1,known:first.hashes}).changed),['daily_seal']);});
+test('removed fields disappear',()=>{const {figures,...updated}=sample;assert.deepEqual(mergeSnapshot(snapshotDelta(updated,{snapshot_protocol:1,known:first.hashes}),sample,first.hashes).snapshot,updated);});
+test('missing base rejects and requires full sync',()=>assert.throws(()=>mergeSnapshot(snapshotDelta(sample,{snapshot_protocol:1,known:first.hashes}),null,{}),/Missing delta base/));
+test('wrong hash base rejects',()=>assert.throws(()=>mergeSnapshot(snapshotDelta(sample,{snapshot_protocol:1,known:first.hashes}),sample,{}),/Missing delta base/));
+test('invalid known hashes trigger full data',()=>assert.deepEqual(snapshotDelta(sample,{snapshot_protocol:1,known:{revision:'bad'}}).changed,sample));
+test('unexpected keys rejected',()=>assert.throws(()=>mergeSnapshot({...first,changed:{...first.changed,extra:1}},null,{}),/manifest/));
+test('malformed manifest rejects prototype pollution',()=>assert.throws(()=>mergeSnapshot({snapshot_protocol:1,hashes:JSON.parse('{"__proto__":"x"}'),changed:{}},null,{}),/manifest/));
+test('client helper matches tested module',()=>assert.ok(readFileSync(new URL('./index.html',import.meta.url),'utf8').includes(readFileSync(new URL('./snapshot-merge.mjs',import.meta.url),'utf8').replace('export function','function'))));

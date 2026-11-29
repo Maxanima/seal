@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac,createHash} from 'node:crypto';
+import {atomicLogin} from './Magical_Seal_v93_4_3_Database.mjs';
+const botToken='test-secret';
+function proof(id=123){const p=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id})});const s=[...p].sort().map(([k,v])=>`${k}=${v}`).join('\n');p.set('hash',createHmac('sha256',createHmac('sha256','WebAppData').update(botToken).digest()).update(s).digest('hex'));return p.toString();}
+test('single atomic RPC and hashed session',async()=>{let calls=0,args;const login=atomicLogin({botToken,rpc:async(n,a)=>{calls++;assert.equal(n,'exchange_telegram_login');args=a;return {player_id:'test'};}});const r=await login({initData:proof(),shapes:['circle','star','ring','tri'],telegramId:999});assert.equal(calls,1);assert.equal(args.p_telegram,'123');assert.equal(args.p_hash,createHash('sha256').update(r.session.token).digest('hex'));assert.equal(r.session.expires_in,86400);});
+test('invalid signature never reaches database',async()=>{const login=atomicLogin({botToken,rpc:async()=>assert.fail()});await assert.rejects(login({initData:proof().replace('123','456')}));});
+test('database failure does not issue token',async()=>{const login=atomicLogin({botToken,rpc:async()=>{throw Error('rollback');}});await assert.rejects(login({initData:proof()}),/rollback/);});
+test('returning player can omit starter shapes',async()=>{const login=atomicLogin({botToken,rpc:async(n,a)=>{assert.equal(a.p_shapes,null);return {created:false};}});assert.equal((await login({initData:proof()})).account.created,false);});

@@ -1,0 +1,12 @@
+import {createMarketAPI} from './Magical_Seal_v93_3_4_Market_API.mjs';
+import assert from 'node:assert/strict';
+const id='12345678-1234-1234-1234-123456789abc';
+const api=createMarketAPI({authenticate:async t=>{if(t!=='valid')throw Error('Unauthorized');return id},rpc:async(name,args)=>({name,args})});
+const a={op:'action',kind:'buy',id,request:id,price:'125000000000'};
+assert.equal((await api('valid',{op:'catalog',player:'fake'})).args.p_player,id);
+assert.equal((await api('valid',a)).args.p_price,a.price);
+await assert.rejects(api('valid',{...a,price:125}));
+await assert.rejects(api('valid',{...a,price:'100000001'}));
+await assert.rejects(api('invalid',a));
+assert.equal((await api('valid',{...a,kind:'cancel'})).args.p_price,null);
+console.log('6 assertions passed');
