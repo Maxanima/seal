@@ -1,3 +1,4 @@
+import {playerDirectory,playerDetail} from './player-management.mjs';
 import {fraudSQL,recordReview} from './fraud-review.mjs';
 import {integritySQL,systemReport} from './system-integrity.mjs';
 import {economySQL,economyScenarios} from './economy-analytics.mjs';
@@ -76,5 +77,13 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
   if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
   return recordReview(pool,uid,body);
  }
- return {permitted,overview,economy,system,fraud,review};
+ async function players(uid,body){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  return playerDirectory(pool,body);
+ }
+ async function player(uid,body){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  return playerDetail(pool,body);
+ }
+ return {permitted,overview,economy,system,fraud,review,players,player};
 }

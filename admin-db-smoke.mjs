@@ -25,6 +25,12 @@ try{
  const q2=await admin.fraud(uid);assert.ok(q2.queue.some(x=>x.player_id===other&&x.decision==='monitor'&&!x.current_signal));assert.equal(q2.history.filter(x=>x.request_id===review.request).length,1);
  await admin.review(uid,{...review,request:randomUUID(),decision:'cleared'});assert.ok(!(await admin.fraud(uid)).queue.some(x=>x.player_id===other));
  assert.deepEqual((await pool.query('SELECT spheres,seal_units,revision FROM magical_seal.players WHERE id=$1',[other])).rows[0],before);
+ const dir=await admin.players(uid,{});assert.equal(dir.players.length,20);assert.ok(dir.next_cursor);const next=await admin.players(uid,{cursor:dir.next_cursor});assert.ok(next.players.every(x=>!dir.players.some(y=>y.player_id===x.player_id)));
+ const exact=await admin.players(uid,{search:'930000000002'});assert.equal(exact.players[0].player_id,other);assert.equal(exact.players.length,1);
+ const found=await admin.player(uid,{player_id:other});assert.equal(found.player.player_id,other);assert.equal(found.player.spheres,before.spheres);assert.equal(found.player.reviews.length,2);
+ const owner=await admin.player(uid,{player_id:uid});assert.ok(owner.player.operations.some(x=>x.action==='referral_registration'&&x.movements.some(l=>l.delta==='200')));
+ assert.ok(!JSON.stringify(found).includes('token_hash'));assert.ok(!JSON.stringify(found).includes('invite_code'));await assert.rejects(admin.players(other,{}),x=>x.code==='MS_FORBIDDEN');await assert.rejects(admin.player(other,{player_id:uid}),x=>x.code==='MS_FORBIDDEN');
+ console.log('PLAYER MANAGEMENT DB PASS: paginated directory, exact search, ledger, review history, access control');
  console.log('FRAUD DB PASS: real queue, durable review, duplicate protection, no balance changes');
  console.log('SYSTEM DB PASS: actual integrity checks and authorization');
  console.log('ECONOMY DB PASS: actual ledger, 3 periods, exact totals and authorization');
