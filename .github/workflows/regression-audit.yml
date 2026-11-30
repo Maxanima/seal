@@ -1,7 +1,7 @@
 name: Magical Seal regression audit
 on:
   push:
-    branches: ['main','audit/2026-11-30','release/mass-readiness-01','release/mass-readiness-02','release/mass-readiness-03','release/mass-readiness-04','release/mass-readiness-05','release/mass-readiness-06','release/mass-readiness-07','release/mass-readiness-08']
+    branches: ['main','audit/2026-11-30','release/mass-readiness-01','release/mass-readiness-02','release/mass-readiness-03','release/mass-readiness-04','release/mass-readiness-05','release/mass-readiness-06','release/mass-readiness-07','release/mass-readiness-08','release/mass-readiness-09']
   pull_request:
     branches: ['main']
 permissions:

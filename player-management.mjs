@@ -37,6 +37,8 @@ export const playerSQL=`SELECT jsonb_build_object(
  'operations',coalesce((SELECT jsonb_agg(jsonb_build_object('action',a.action,'created_at',a.created_at,'request_id',a.request_id,
  'movements',coalesce((SELECT jsonb_agg(jsonb_build_object('currency',l.currency,'delta',l.delta::text) ORDER BY l.currency) FROM magical_seal.ledger l WHERE l.player_id=p.id AND l.request_id=a.request_id),'[]'::jsonb)) ORDER BY a.created_at DESC,a.request_id DESC)
  FROM (SELECT action,created_at,request_id FROM magical_seal.actions WHERE player_id=p.id ORDER BY created_at DESC,request_id DESC LIMIT 30) a),'[]'::jsonb),
+ 'restriction',(SELECT jsonb_build_object('active',until_at>clock_timestamp(),'until_at',until_at,'reason',reason) FROM magical_seal.account_restrictions WHERE player_id=p.id),
+ 'restriction_history',coalesce((SELECT jsonb_agg(to_jsonb(e) ORDER BY created_at DESC,request_id DESC) FROM (SELECT request_id,command,reason,created_at,result->'restriction'->>'until_at' AS until_at FROM magical_seal.restriction_events WHERE player_id=p.id ORDER BY created_at DESC,request_id DESC LIMIT 20) e),'[]'::jsonb),
  'reviews',coalesce((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.created_at DESC,v.request_id DESC) FROM
  (SELECT request_id,decision,reason,created_at FROM magical_seal.fraud_review_events WHERE player_id=p.id ORDER BY created_at DESC,request_id DESC LIMIT 20) v),'[]'::jsonb)
  ) AS result FROM magical_seal.players p WHERE p.id=$1::uuid`;

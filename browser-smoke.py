@@ -109,6 +109,20 @@ with sync_playwright() as p:
  assert page.evaluate("window._promoWrites[0].max_uses")==100
  assert page.evaluate("window._promoWrites[0].spheres")==100
  print('Promo UI: campaign creation, reward budget, detail and private history')
+ page.evaluate("""() => {const previous=window.fetch;window._blocks=[];const id='12345678-1234-1234-1234-123456789def';window.fetch=async(path,opts)=>{if(path==='/admin/restrictions')return {ok:true,json:async()=>({accounts:[],next_cursor:null})};if(path==='/admin/restriction-write'){_blocks.push(JSON.parse(opts.body));return {ok:true,json:async()=>({active:true})};}if(path==='/admin/player'){const r=await previous(path,opts),data=await r.json();data.player.restriction=_blocks.length?{active:_blocks.at(-1).command==='restrict',until_at:'2026-12-01T00:00:00Z',reason:'Test reason'}:null;data.player.restriction_history=[];return {ok:true,json:async()=>data};}return previous(path,opts);};}""")
+ page.get_by_role('button',name='Account Restrictions',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('No active restrictions.')")
+ page.get_by_role('button',name='Find player to restrict',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('Player · 12345678-1234-1234-1234-123456789def')")
+ page.get_by_role('button',name='View player',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('Access · Unrestricted')")
+ page.get_by_label('Restriction reason').evaluate("(el)=>el.value='Test reason'")
+ page.get_by_role('button',name='Restrict account',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("window._blocks.length===1 && document.body.textContent.includes('Access · Temporarily restricted')")
+ page.get_by_label('Restriction reason').evaluate("(el)=>el.value='Review complete'")
+ page.get_by_role('button',name='Lift restriction',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("window._blocks.length===2 && document.body.textContent.includes('Access · Unrestricted')")
+ print('Restrictions UI: list, confirmation, restrict and lift')
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")

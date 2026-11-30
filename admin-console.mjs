@@ -1,3 +1,4 @@
+import {restrictionList,restrictionCommand} from './account-restrictions.mjs';
 import {promoList,promoDetail,promoCommand} from './promo-management.mjs';
 import {playerDirectory,playerDetail} from './player-management.mjs';
 import {fraudSQL,recordReview} from './fraud-review.mjs';
@@ -84,10 +85,12 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
  }
  async function player(uid,body){
   if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
-  return playerDetail(pool,body);
+  const r=await playerDetail(pool,body);if(r.player)r.player.admin_protected=ids.has(r.player.telegram_id);return r;
  }
  async function promos(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoList(pool,body);}
  async function promo(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoDetail(pool,body);}
  async function promoWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoCommand(pool,uid,body);}
- return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite};
+ async function restrictions(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return restrictionList(pool,body);}
+ async function restrictionWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return restrictionCommand(pool,uid,ids,body);}
+ return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite,restrictions,restrictionWrite};
 }

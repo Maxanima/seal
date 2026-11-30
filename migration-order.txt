@@ -42,3 +42,4 @@ Magical_Seal_v94_14_Operations_Indexes.sql
 Magical_Seal_v94_15_Fraud_Review.sql
 Magical_Seal_v94_16_Player_Management_Read.sql
 Magical_Seal_v94_17_Promo_Management.sql
+Magical_Seal_v94_18_Account_Restrictions.sql
