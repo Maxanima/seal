@@ -6239,7 +6239,7 @@ if(MS_SERVER){
  const refSync=document.createElement('p');refSync.style.cssText='font:11px system-ui;color:#9a9090;margin:8px 0';refSync.setAttribute('role','status');
  const refHistory=document.createElement('details');refHistory.className='profile-fold';const refSummary=document.createElement('summary');refSummary.textContent='Recent referral rewards';const refList=document.createElement('div');refHistory.append(refSummary,refList);refPanel.append(refSync,refHistory);
  const sealRewardText=raw=>{try{const v=BigInt(raw||0);return (v/10000000000n).toString()+'.'+(v%10000000000n).toString().padStart(10,'0').replace(/0+$/,'').padEnd(3,'0');}catch{return '—';}};
- function renderReferral(){const r=snap?.referral;refStats[0].textContent=String(r?.invited??0);refStats[1].textContent=String(r?.active??0);refLevel.textContent=String(r?.reached_level10??0);refMine.textContent='+'+(r?.mining_bonus??0)+'%';refSpheres.textContent=r?.reward_spheres??'—';refSeal.textContent=r?.reward_seal_units==null?'—':sealRewardText(r.reward_seal_units);refButton.disabled=!r?.link;copyInvite.disabled=!r?.link;refButton.style.opacity=r?.link?'1':'.55';refButton.textContent='Invite a Friend';refLink.hidden=!r?.link;refLink.value=r?.link||'';refInfo.textContent=r?.link?'Active = mined within 7 days. Only new players registered through your invitation qualify.':r?.code?'Invitation link unavailable — server configuration required.':'Invitations unlock at Level 3.';refList.replaceChildren();for(const v of r?.recent_rewards||[]){const row=document.createElement('div');row.className='protocol-row';const label=({referral_registration:'Registration',referral_level10:'Level 10',referral_seal:'Seal reward'})[v.action]||'Referral reward';row.textContent=label+' · +'+(v.currency==='SEAL_UNITS'?sealRewardText(v.amount)+' $SEAL':v.amount+' Spheres')+' · '+new Date(v.created_at).toLocaleString();refList.append(row);}if(!refList.childElementCount){const row=document.createElement('p');row.textContent='No referral rewards yet.';row.style.cssText='font-size:11px;color:#9a9090;padding:8px';refList.append(row);}}
+ function renderReferral(){const r=snap?.referral;refStats[0].textContent=String(r?.invited??0);refStats[1].textContent=String(r?.active??0);refLevel.textContent=String(r?.reached_level10??0);refMine.textContent='+'+(r?.mining_bonus??0)+'%';refSpheres.textContent=r?.reward_spheres??'—';refSeal.textContent=r?.reward_seal_units==null?'—':sealRewardText(r.reward_seal_units);refButton.disabled=!r?.link;copyInvite.disabled=!r?.link;refButton.style.opacity=r?.link?'1':'.55';refButton.textContent='Invite a Friend';refLink.hidden=!r?.link;refLink.value=r?.link||'';refInfo.textContent=r?.link?'Active = mined within 7 days. Only new players registered through your invitation qualify.':r?.code?'Invitation link unavailable — server configuration required.':'Invitations unlock at Level 3.';if(Number(r?.pending_registrations)>0)refInfo.textContent+=' · '+r.pending_registrations+' registration reward(s) pending review ('+r.pending_spheres+' Spheres).';refList.replaceChildren();for(const v of r?.recent_rewards||[]){const row=document.createElement('div');row.className='protocol-row';const label=({referral_registration:'Registration',referral_level10:'Level 10',referral_seal:'Seal reward'})[v.action]||'Referral reward';row.textContent=label+' · +'+(v.currency==='SEAL_UNITS'?sealRewardText(v.amount)+' $SEAL':v.amount+' Spheres')+' · '+new Date(v.created_at).toLocaleString();refList.append(row);}if(!refList.childElementCount){const row=document.createElement('p');row.textContent='No referral rewards yet.';row.style.cssText='font-size:11px;color:#9a9090;padding:8px';refList.append(row);}}
  refButton.onclick=()=>run(async()=>{const link=snap?.referral?.link;if(!link)return;const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Join me in Magical Seal');if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(share);else{refLink.focus();refLink.select();notice('Copy your invitation link');}});
  copyInvite.onclick=async()=>{if(!refLink.value)return;try{await navigator.clipboard.writeText(refLink.value);notice('Invitation link copied');}catch{refLink.focus();refLink.select();notice('Select and copy your invitation link');}};
  const socialPage=document.getElementById('profile-page-social'),socialProfile=document.getElementById('profile-panel');
@@ -6509,6 +6509,39 @@ function mergeSnapshot(reply,base,known){
   void load();
  }
  restrictionsButton.onclick=openRestrictions;
+ const referralProtectionButton=document.createElement('button');referralProtectionButton.type='button';referralProtectionButton.className='profile-shortcut';referralProtectionButton.textContent='Referral Protection';restrictionsButton.after(referralProtectionButton);
+ function openReferralProtection(){
+  if(!gameReady||snap?.admin_access!==true||adminDetails.hidden)return;
+  adminBody.replaceChildren();adminStatus.textContent='Referral Protection';
+  const panel=document.createElement('div');panel.className='ms-promo-admin';adminBody.append(panel);
+  let seq=0,busy=false;const active=n=>panel.isConnected&&!adminDetails.hidden&&snap?.admin_access===true&&n===seq;
+  const el=(tag,cls,txt,parent)=>{const e=document.createElement(tag);e.className=cls;if(txt!==null)e.textContent=txt;parent.append(e);return e;};
+  const btn=(txt,fn,parent,cls='')=>{const b=el('button',cls,txt,parent);b.type='button';b.onclick=fn;return b;};
+  const output=el('div','',null,panel);output.style.cssText='display:grid;gap:10px';
+  async function load(cursor=null){
+   if(busy)return;const n=++seq;output.replaceChildren();el('div','pa-small','Loading pending rewards…',output);
+   try{const d=await api('/admin/referral-pending',{cursor});if(!active(n))return;output.replaceChildren();
+    const summary=el('div','pa-card',null,output);el('div','pa-head','REFERRAL REWARD REVIEW',summary);const grid=el('div','pa-grid',null,summary);
+    for(const [label,value] of [['Pending rewards',d.pending_count],['Pending Spheres',d.pending_spheres]]){const m=el('div','pa-metric',null,grid);el('div','pa-small',label,m);el('strong','',String(value),m);}
+    el('div','pa-small','Registration rewards above 10 referrals/hour or 30/day wait for manual review. No automatic confiscation or ban.',summary);
+    if(!d.holds.length)el('div','pa-small','No pending registration rewards.',output);
+    for(const item of d.holds){
+     const c=el('div','pa-card',null,output);el('div','pa-head','200 SPHERES · PENDING',c);el('div','pa-small',item.reason==='hourly_burst'?'Hourly referral burst':'Daily referral burst',c);el('div','pa-small',new Date(item.created_at).toLocaleString(),c);
+     btn('View sponsor '+item.sponsor_id,()=>openPlayers(item.sponsor_id),c);btn('View invited player '+item.friend_id,()=>openPlayers(item.friend_id),c);
+     const reason=el('input','',null,c);reason.type='text';reason.maxLength=300;reason.placeholder='Approval reason (required)';reason.setAttribute('aria-label','Reward approval reason');
+     const status=el('div','pa-small','',c);status.setAttribute('role','status');let pending=null;
+     const save=btn('Approve 200 Spheres',async()=>{if(busy||!active(n))return;const note=reason.value.trim();if(!note){status.textContent='Enter an approval reason.';return;}if(!pending||pending.reason!==note){if(!window.confirm('Release exactly 200 Spheres to the sponsor?'))return;pending={request:crypto.randomUUID(),friend_id:item.friend_id,reason:note};}
+      busy=true;save.disabled=true;reason.disabled=true;let done=false;try{await api('/admin/referral-release',pending);done=true;}catch(e){status.textContent=e.status===422?'Already released or unavailable. Refresh the list.':'Approval not confirmed. Retry the same decision.';}finally{busy=false;save.disabled=false;reason.disabled=false;}if(done&&active(n))await load();
+     },c,'pa-primary');
+    }
+    if(d.next_cursor)btn('Next 20',()=>load(d.next_cursor),output);if(cursor)btn('First page',()=>load(),output);
+    const history=el('div','pa-card',null,output);el('div','pa-head','RELEASE HISTORY · 20',history);if(!d.history.length)el('div','pa-small','No approvals yet.',history);for(const r of d.history)el('div','pa-small',new Date(r.released_at).toLocaleString()+' · '+r.friend_id+' · '+r.release_reason,history);
+    btn('Refresh referral protection',()=>load(),output);
+   }catch(e){if(active(n)){output.replaceChildren();el('div','pa-small','Referral review unavailable.',output);btn('Retry',()=>load(),output);}}
+  }
+  void load();
+ }
+ referralProtectionButton.onclick=openReferralProtection;
  function renderAdminOverview(data){
   adminBody.replaceChildren();
   const metrics=[['Registered players',data.players],['New players · 24h',data.new_players_24h],['Active accounts · 24h',data.active_players_24h],['Accounts with valid sessions',data.valid_session_players],['Spheres supply',data.spheres_supply],['$SEAL supply',sealRewardText(data.seal_units_supply)],['Generations · 24h',data.generations_24h],['Referral registrations · 24h',data.referral_registrations_24h],['Referral level 10 · 24h',data.referral_level10_24h],['Active market listings',data.active_listings],['Accounts for review',data.flagged_accounts]];

@@ -123,6 +123,13 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Lift restriction',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("window._blocks.length===2 && document.body.textContent.includes('Access · Unrestricted')")
  print('Restrictions UI: list, confirmation, restrict and lift')
+ page.evaluate("""() => {const previous=window.fetch;window._releases=[];const item={friend_id:'12345678-1234-1234-1234-123456789def',sponsor_id:'12345678-1234-1234-1234-123456789abc',reason:'hourly_burst',created_at:'2026-11-30T00:00:00Z',spheres:200};window.fetch=async(path,opts)=>{if(path==='/admin/referral-pending')return {ok:true,json:async()=>({pending_count:_releases.length?0:1,pending_spheres:_releases.length?'0':'200',holds:_releases.length?[]:[item],history:[]})};if(path==='/admin/referral-release'){_releases.push(JSON.parse(opts.body));return {ok:true,json:async()=>({spheres:200})};}return previous(path,opts);};}""")
+ page.get_by_role('button',name='Referral Protection',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('200 SPHERES · PENDING')")
+ page.get_by_label('Reward approval reason').evaluate("(el)=>el.value='Checked'")
+ page.get_by_role('button',name='Approve 200 Spheres',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("window._releases.length===1 && document.body.textContent.includes('No pending registration rewards.')")
+ print('Referral protection UI: pending reward and confirmed approval')
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")

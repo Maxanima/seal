@@ -1,3 +1,4 @@
+import {referralHolds,releaseReferral} from './referral-protection.mjs';
 import {restrictionList,restrictionCommand} from './account-restrictions.mjs';
 import {promoList,promoDetail,promoCommand} from './promo-management.mjs';
 import {playerDirectory,playerDetail} from './player-management.mjs';
@@ -92,5 +93,7 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
  async function promoWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoCommand(pool,uid,body);}
  async function restrictions(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return restrictionList(pool,body);}
  async function restrictionWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return restrictionCommand(pool,uid,ids,body);}
- return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite,restrictions,restrictionWrite};
+ async function referralPending(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return referralHolds(pool,body);}
+ async function referralRelease(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return releaseReferral(pool,uid,body);}
+ return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite,restrictions,restrictionWrite,referralPending,referralRelease};
 }
