@@ -30,7 +30,7 @@ export const liveOperationsSQL=`WITH bounds AS (
  count(*) FILTER(WHERE action='seal_generation_staging' AND created_at>=now()-interval '1 hour')>=600 OR
  count(*) FILTER(WHERE action='redeem_promo')>=10
  UNION
- SELECT sponsor_id FROM magical_seal.referrals WHERE created_at>=now()-interval '24 hours' GROUP BY sponsor_id HAVING count(*)>=30 OR count(*) FILTER(WHERE created_at>=now()-interval '1 hour')>=10
+ SELECT sponsor_id FROM magical_seal.referrals WHERE created_at>=now()-interval '7 days' GROUP BY sponsor_id HAVING count(*)>=20 OR count(*) FILTER(WHERE created_at>=now()-interval '24 hours')>=30 OR count(*) FILTER(WHERE created_at>=now()-interval '1 hour')>=10
 ), latest_review AS (
  SELECT DISTINCT ON(player_id) player_id,decision FROM magical_seal.fraud_review_events ORDER BY player_id,created_at DESC,request_id DESC
 )
