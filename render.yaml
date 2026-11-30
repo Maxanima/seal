@@ -19,7 +19,7 @@ services:
         sync: false
       - key: WEBHOOK_SECRET
         generateValue: true
-      - key: BETA_TELEGRAM_IDS
-        sync: false
+      - key: BETA_ACCESS_MODE
+        value: open
       - key: MINI_APP_URL
         sync: false
