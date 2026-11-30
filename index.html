@@ -948,7 +948,7 @@ html,body{max-width:100%;overflow:hidden}
   <span style="font-size:10px">🎯</span><span id="seal-of-day-icons"></span><span id="seal-of-day-check" style="display:none;color:var(--green)">✓</span>
 </div>
 <!-- HISTORY FEED -->
-<div id="history-feed"></div>
+<div id="history-feed" aria-label="Last five seal rarities" aria-live="polite"></div>
 
 <!-- COMBO -->
 <div id="combo-display">
@@ -1390,10 +1390,10 @@ html,body{max-width:100%;overflow:hidden}
   <div style="background:linear-gradient(145deg,#0e0620,#07030f);border:2px solid rgba(200,169,110,0.35);border-radius:18px;padding:28px 22px;max-width:300px;width:100%;text-align:center;animation:cardIn 0.35s cubic-bezier(0.34,1.3,0.64,1)">
     <div style="font-size:46px;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(200,169,110,0.5))">💥</div>
     <div style="font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);margin-bottom:10px;letter-spacing:2px">Only 4 Figures!</div>
-    <div style="font-size:11px;color:var(--text-mid);line-height:1.6;margin-bottom:22px">You're using the same combination every tap.<br>Open <strong style="color:var(--gold)">Figure Cases</strong> to discover new shapes and unlock truly unique seals.</div>
+    <div style="font-size:11px;color:var(--text-mid);line-height:1.6;margin-bottom:22px">You need at least 5 available figures to generate new seals.<br>Open <strong style="color:var(--gold)">Figure Cases</strong> to expand your collection. No Spheres are spent while generation is locked.</div>
     <div style="display:flex;flex-direction:column;gap:9px">
       <button onclick="closeMinFigModal();setTimeout(()=>{openPanel('shop-panel');setTimeout(()=>{const btn=document.getElementById('shop-chests-tab');if(btn)shopTab(btn,'shop-chests');},60);},150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests 📦</button>
-      <button onclick="closeMinFigModal()" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Continue Tapping</button>
+      <button onclick="closeMinFigModal()" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Close</button>
     </div>
   </div>
 </div>
@@ -3552,8 +3552,12 @@ const RARITY_META={
   ethereal:{label:'Ethereal',icon:'✦',color:'rgba(220,38,38,0.15)',textColor:'#ef4444',glow:'rgba(220,38,38,0.38)'},
 };
 function pushHistoryFeed(rarity){
+  if(!RARITY_META[rarity])return;
   sealHistory.unshift(rarity);
   if(sealHistory.length>5)sealHistory.pop();
+  renderSealHistory(true);
+}
+function renderSealHistory(animate=false){
   const feed=document.getElementById('history-feed');
   feed.innerHTML='';
   sealHistory.forEach((r,idx)=>{
@@ -3561,7 +3565,7 @@ function pushHistoryFeed(rarity){
     if(!m)return; // guard against corrupted/unknown rarity strings
     const p=document.createElement('div');
     // Only the newest pill (idx===0) animates; all others are static
-    p.className='hf-pill'+(idx===0?' hf-new':'');
+    p.className='hf-pill'+(animate&&idx===0?' hf-new':'');
     p.style.borderColor=m.textColor;
     p.style.color=m.textColor;
     if(idx===0&&r!=='common')p.style.boxShadow=`0 0 8px ${m.glow}`;
@@ -4424,7 +4428,8 @@ window.questTab=function(btn,tab){
 // ═══════════════════════════════════════════════════════════════
 canvas.addEventListener('click',()=>{
   if(MS_SERVER){window.msServerTap?.();return;}
-  if(_resetting||!onboardingDone||figureCollection.length<4)return;
+  if(_resetting||!onboardingDone)return;
+  if(figureCollection.filter(f=>!f.reserved).length<=4){document.getElementById('min-fig-modal').style.display='flex';return;}
   checkDailyReset();
   if(spheres<=0){showToast('No Orbs remaining!');return;}
   // First tap: exit idle mode and hide the hint permanently
@@ -6144,6 +6149,7 @@ if(MS_SERVER){
  function apply(s){if(snap&&BigInt(s.revision||0)<BigInt(snap.revision||0))return; snap=s;window.msCheckoutEnabled=s.checkout_enabled!==false;
   const archive=Array.isArray(s.gallery)?s.gallery:[];const signature=JSON.stringify(archive.map(g=>g.request_id));if(signature!==gallerySignature){gallerySignature=signature;sealGallery=archive.filter(g=>['rare','mythic','legendary','ethereal'].includes(g.rarity)&&Array.isArray(g.figures)&&g.figures.length===4).slice(0,10).map(g=>{const figures=g.figures.map(f=>({type:f.shape,color:f.color,size:Number(f.size),speed:Number(f.speed)/1000,direction:Number(f.direction),rotation:0}));return {rarity:g.rarity,figures,ts:Date.parse(g.created_at),snap:snapSeal(figures)};});if(document.getElementById('col-gallery')?.style.display!=='none')buildGallery();}
 restorePreferences();renderReferral();window.msReferralMiningBonus=Number(s.referral?.mining_bonus||0)/100;spheres=Number(s.spheres);seal=Number(BigInt(s.seal_units))/1e10;const t=Number(s.total_xp);level=Math.floor((1+Math.sqrt(1+8*t/100))/2);xp=t-50*level*(level-1);
+  const nextHistory=(Array.isArray(s.seal_history)?s.seal_history:[]).filter(r=>Object.hasOwn(RARITY_META,r)).slice(0,5);if(JSON.stringify(nextHistory)!==JSON.stringify(sealHistory)){sealHistory=nextHistory;renderSealHistory(true);}
   figureCollection=s.figures.map(figure);figUidCounter=seq;sealLocks=sanitizeSealLocks(sealLocks,figureCollection.filter(f=>!f.reserved));
   Object.assign(stats,s.stats||{});stats.totalMines=Number(s.mining?.total_mines||0);updateUniqueShapesOwned();
   userFigChests={figure_case:Number(s.inventory.figure_case||0)};userChests={rune:Number(s.inventory.rune_chest||0)};userRunes=(s.runes||[]).map(r=>r.rune_id);userRuneSlots=[null,null,null];for(const r of s.runes||[])if(r.slot)userRuneSlots[r.slot-1]=r.rune_id;stats.runesEquipped=userRuneSlots.filter(Boolean).length;
@@ -6187,8 +6193,8 @@ function mergeSnapshot(reply,base,known){
  async function mutate(path,b){if(!token||!uid)throw Error('Connect Telegram first');if(inFlight)throw Error('Operation in progress');if(!navigator.locks)throw Error('Safe requests require a modern Telegram WebView');inFlight=true;try{return await navigator.locks.request(pendingKey(),async()=>{let p=readPending();if(p&&JSON.stringify(p)!==JSON.stringify({path,b}))throw Error('Recover previous request first');if(!p){p={path,b};localStorage.setItem(pendingKey(),JSON.stringify(p));}let result;try{result=await api(path,b);}catch(e){stale=true;if([400,413,415,422].includes(e.status))localStorage.removeItem(pendingKey());throw e;}localStorage.removeItem(pendingKey());try{await refresh(path==='/aporia');}catch(e){stale=true;notice('Action saved on server. Refresh before continuing.');}return result;});}finally{inFlight=false;}}
  async function act(action,args={}){if(stale)await refresh();return mutate('/action',{request:crypto.randomUUID(),action,args});}
  async function run(fn){try{return await fn();}catch(e){notice(e.message);return null;}}
- function renderGeneration(r){if(!r?.classification||!Array.isArray(r.figures)||r.figures.length!==4)return;const lock=sealLocks.findIndex(x=>x!==null),old=sealLocks[lock];let arr=r.figures.map(f=>{const own=figureCollection.find(x=>x.instanceId===f.id);return own?{...own,rotation:0}:figure(f);});if(lock>=0){const j=arr.findIndex(f=>f.uid===old);if(j>=0){const a=arr.splice(j,1)[0];arr.splice(lock,0,a);}}else arr.sort((a,b)=>b.size-a.size);sealFigures=arr;sealIdleMode=false;document.getElementById('click-hint').style.display='none';updateSealSlotsHud();const rarity=r.classification.rarity;const fx={rare:['#a855f7','✧',3],mythic:['#f97316','◈',4],legendary:['#fbbf24','★',5],ethereal:['#ef4444','✦',8]}[rarity];if(fx){flashRarity(rarity.toUpperCase(),fx[0]);spawnParticles(fx[1],fx[0],fx[2]);}playRaritySound(rarity==='common'?'tap':rarity);rarityHaptics(rarity);if(r.daily_seal_awarded)notice('Seal of the Day complete!');}
- window.msServerTap=()=>run(async()=>{if(!gameReady||inFlight)return;const lock=figureCollection.find(f=>sealLocks.includes(f.uid));const r=await act('generate',{lock:lock?.instanceId||null});renderGeneration(r);});
+ function renderGeneration(r){if(!r?.classification||!Array.isArray(r.figures)||r.figures.length!==4)return;const lock=sealLocks.findIndex(x=>x!==null),old=sealLocks[lock];let arr=r.figures.map(f=>{const own=figureCollection.find(x=>x.instanceId===f.id);return own?{...own,rotation:0}:figure(f);});if(lock>=0){const j=arr.findIndex(f=>f.uid===old);if(j>=0){const a=arr.splice(j,1)[0];arr.splice(lock,0,a);}}else arr.sort((a,b)=>b.size-a.size);sealFigures=arr;sealIdleMode=false;document.getElementById('click-hint').style.display='none';updateSealSlotsHud();const rarity=r.classification.rarity;if(stale)pushHistoryFeed(rarity);const fx={rare:['#a855f7','✧',3],mythic:['#f97316','◈',4],legendary:['#fbbf24','★',5],ethereal:['#ef4444','✦',8]}[rarity];if(fx){flashRarity(rarity.toUpperCase(),fx[0]);spawnParticles(fx[1],fx[0],fx[2]);}playRaritySound(rarity==='common'?'tap':rarity);rarityHaptics(rarity);if(r.daily_seal_awarded)notice('Seal of the Day complete!');}
+ window.msServerTap=()=>run(async()=>{if(!gameReady||inFlight)return;if(stale)await refresh();if(figureCollection.filter(f=>!f.reserved).length<=4){document.getElementById('min-fig-modal').style.display='flex';return;}const lock=figureCollection.find(f=>sealLocks.includes(f.uid));try{const r=await act('generate',{lock:lock?.instanceId||null});renderGeneration(r);}catch(e){if(e.status===422){await refresh();if(figureCollection.filter(f=>!f.reserved).length<=4){document.getElementById('min-fig-modal').style.display='flex';return;}}throw e;}});
  window.msServerCore=(name,color)=>run(async()=>{const r=await act('core',{name,color});if(r){document.getElementById('core-picker').hidden=true;chooseCore();}});
  const openAporiaOriginal=openAporia;
  openAporia=window.openAporia=()=>run(async()=>{if(aporiaOpening||!document.getElementById('aporia-overlay').hidden)return;if(inFlight||!uid||!token)throw Error('Game not ready');aporiaOpening=true;try{await refresh(true);if(!snap?.aporia||!Array.isArray(snap.aporia.visited))throw Error('APORIA unavailable');openAporiaOriginal();}finally{aporiaOpening=false;}});
