@@ -11,3 +11,4 @@ docker compose -p magical-seal-local-test up -d --wait db
 npm run db:install
 npm run test:db
 node load-smoke.mjs
+node admin-db-smoke.mjs

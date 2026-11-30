@@ -1,0 +1,53 @@
+// Read-only operational console. Authentication is the existing verified Telegram session.
+// Explicit operator allowlist, disabled by default. Never trust client-supplied IDs.
+export function adminIds(csv=''){
+ const ids=csv.split(',').map(x=>x.trim()).filter(Boolean);
+ if(ids.some(x=>!/^\d{1,16}$/.test(x)||!Number.isSafeInteger(Number(x))||Number(x)<=0))throw Error('Invalid ADMIN_TELEGRAM_IDS');
+ return new Set(ids);
+}
+export const overviewSQL=`WITH recent AS (
+ SELECT player_id,action,created_at FROM magical_seal.actions WHERE created_at>=now()-interval '24 hours'
+), counts AS (
+ SELECT player_id,
+ count(*) FILTER(WHERE action='referral_registration' AND created_at>=now()-interval '1 hour') AS referrals_hour,
+ count(*) FILTER(WHERE action='referral_registration') AS referrals_day,
+ count(*) FILTER(WHERE action='referral_level10' AND created_at>=now()-interval '1 hour') AS level10_hour,
+ count(*) FILTER(WHERE action='seal_generation_staging' AND created_at>=now()-interval '1 hour') AS generations_hour
+ FROM recent GROUP BY player_id
+), flags AS (
+ SELECT player_id,referrals_hour,referrals_day,level10_hour,generations_hour
+ FROM counts WHERE referrals_hour>=10 OR referrals_day>=30 OR level10_hour>=10 OR generations_hour>=600
+), ranked AS (
+ SELECT * FROM flags ORDER BY referrals_hour DESC,referrals_day DESC,level10_hour DESC,generations_hour DESC,player_id LIMIT 50
+)
+SELECT jsonb_build_object(
+ 'as_of',now(),
+ 'players',(SELECT count(*) FROM magical_seal.players),
+ 'new_players_24h',(SELECT count(*) FROM magical_seal.players WHERE created_at>=now()-interval '24 hours'),
+ 'active_players_24h',(SELECT count(DISTINCT player_id) FROM recent),
+ 'valid_session_players',(SELECT count(DISTINCT player_id) FROM magical_seal.sessions WHERE expires_at>now()),
+ 'spheres_supply',(SELECT coalesce(sum(spheres),0)::text FROM magical_seal.players),
+ 'seal_units_supply',(SELECT coalesce(sum(seal_units),0)::text FROM magical_seal.players),
+ 'generations_24h',(SELECT count(*) FROM recent WHERE action='seal_generation_staging'),
+ 'referral_registrations_24h',(SELECT count(*) FROM recent WHERE action='referral_registration'),
+ 'referral_level10_24h',(SELECT count(*) FROM recent WHERE action='referral_level10'),
+ 'active_listings',(SELECT count(*) FROM magical_seal.market_listings WHERE status='active'),
+ 'flagged_accounts',(SELECT count(*) FROM flags),
+ 'review',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY referrals_hour DESC,referrals_day DESC,level10_hour DESC,generations_hour DESC,player_id) FROM ranked r),'[]'::jsonb)
+) AS result`;
+export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
+ let cached=null,pending=null;
+ async function permitted(uid){
+  if(!ids.size||!uid)return false;
+  const r=await pool.query('SELECT telegram_id::text AS telegram_id FROM magical_seal.players WHERE id=$1',[uid]);
+  return ids.has(r.rows[0]?.telegram_id);
+ }
+ async function overview(uid){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  if(cached&&now()-cached.at<cacheMs)return cached.data;
+  if(pending)return pending;
+  pending=(async()=>{const r=await pool.query({text:overviewSQL,query_timeout:5000});const data=r.rows[0]?.result;if(!data)throw Error('Overview unavailable');cached={at:now(),data};return data;})();
+  try{return await pending;}finally{pending=null;}
+ }
+ return {permitted,overview};
+}

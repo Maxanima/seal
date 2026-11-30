@@ -21,5 +21,7 @@ services:
         generateValue: true
       - key: BETA_ACCESS_MODE
         value: open
+      - key: ADMIN_TELEGRAM_IDS
+        sync: false
       - key: MINI_APP_URL
         sync: false
