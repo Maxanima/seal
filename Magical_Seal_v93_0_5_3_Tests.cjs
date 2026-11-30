@@ -13,6 +13,7 @@ test('wrong key rejected',()=>assert.throws(()=>e.transition({...start,cell:w.pa
 test('portal travel only visited',()=>{let p=[];for(let i=1;i<w.N&&p.length<2;i++)if(w.event(i)==='portal')p.push(i);let s={...start,cell:p[0],visited:[...start.visited,...p]};let r=e.transition(s,{type:'travel',cell:p[1]},t).state;assert.equal(r.cell,p[1]);assert.equal(r.daily,5);assert.deepEqual(r.trace,[]);assert.throws(()=>e.transition({...s,visited:[p[0]]},{type:'travel',cell:p[1]},t))});
 test('pending discovery blocks further moves',()=>assert.throws(()=>move({...start,pending:{cell:q,event:'cache'}},d)));
 test('fate activation',()=>{let s=e.transition({...start,fates:1},{type:'activateFate'},t).state;assert.equal(s.activeFate,3);assert.equal(s.fates,0)});
-console.log(n+' tests passed');
 
 test('three-hour full refill for every capacity; bonus and paid preserved',()=>{for(const n of [1,25,100,500,2000]){const s=e.fresh(t);s.daily=1;s.bonus=9;s.paid=12;e.refresh(s,t+10800000-1,n);assert.equal(s.daily,1);e.refresh(s,t+10800000,n);assert.equal(s.daily,e.capacity(n));assert.equal(s.bonus,9);assert.equal(s.paid,12);assert.equal(s.nextAt,t+21600000);e.refresh(s,t+10800000,n);assert.equal(s.daily,e.capacity(n));}});
+
+console.log(n+' tests passed');

@@ -10,7 +10,7 @@ services:
       - "127.0.0.1:55494:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
-      - ./local-db/bootstrap.sql:/docker-entrypoint-initdb.d/01-bootstrap.sql:ro
+      - ./bootstrap.sql:/docker-entrypoint-initdb.d/01-bootstrap.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d magical_seal_test"]
       interval: 2s

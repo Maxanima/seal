@@ -6,7 +6,7 @@ BEGIN
  IF has_schema_privilege('anon','magical_seal','USAGE') OR has_schema_privilege('authenticated','magical_seal','USAGE') THEN RAISE EXCEPTION 'legacy client schema access'; END IF;
  IF has_function_privilege('anon','magical_seal.visual_snapshot(uuid)','EXECUTE') OR has_function_privilege('authenticated','magical_seal.visual_snapshot(uuid)','EXECUTE') THEN RAISE EXCEPTION 'legacy direct snapshot access'; END IF;
  INSERT INTO magical_seal.players(id,telegram_id,total_xp,spheres,seal_units) VALUES(seller,900000000021,122500,100,0),(buyer,900000000022,122500,100,20000000000);
- INSERT INTO magical_seal.figures(player_id,shape,color,size,speed,direction) SELECT seller,s,'#39FF14',170,3,1 FROM unnest(ARRAY['circle','triangle','compass','star','ring']) s;
+ INSERT INTO magical_seal.figures(player_id,shape,color,size,speed,direction) SELECT seller,s,'#39FF14',170,3,1 FROM unnest(ARRAY['circle','triangle','compass','star','ring','diamond']) s;
  INSERT INTO magical_seal.figures(player_id,shape,color,size,speed,direction) SELECT buyer,s,'#00FFCC',170,3,1 FROM unnest(ARRAY['circle','triangle','compass','star']) s;
  SELECT id INTO STRICT fid FROM magical_seal.figures WHERE player_id=seller AND shape='ring';
  UPDATE magical_seal.figures SET mastery_xp=500,seals_generated=40,resonance_claimed=true WHERE id=fid;
