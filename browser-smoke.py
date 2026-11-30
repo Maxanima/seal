@@ -63,4 +63,19 @@ with sync_playwright() as p:
  assert page.evaluate("localStorage.getItem('ms935:pending:"+uid+"')") is None
  assert page.evaluate('window._attempts.at(-1)')==pending['b']['request'];assert not errs,errs
  print('422 clears outbox; 500 retains request; recovery reuses UUID; no page errors')
+ # Admin UI is hidden for ordinary accounts; server responses are the only authority.
+ admin=page.get_by_role('button',name='Admin Console',exact=True,include_hidden=True)
+ assert admin.count()==1 and admin.evaluate("el=>el.hidden && getComputedStyle(el).display==='none'")
+ page.evaluate("""() => {const previous=window.fetch;window._snap.admin_access=true;window._snap.revision='3';window.fetch=async(path,opts)=>{if(path==='/admin/overview')return {ok:true,json:async()=>({players:100,new_players_24h:7,active_players_24h:22,valid_session_players:15,spheres_supply:'25000',seal_units_supply:'10000000000',generations_24h:33,referral_registrations_24h:10,referral_level10_24h:1,active_listings:3,flagged_accounts:1,as_of:'2026-11-30T00:00:00Z',review:[{player_id:'<img src=x onerror=alert(1)>',referrals_hour:10,referrals_day:10,level10_hour:0,generations_hour:0}]})};return previous(path,opts);};Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
+ page.wait_for_function("!Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
+ admin.evaluate("(el)=>el.click()")
+ page.wait_for_function("document.body.textContent.includes('Registered players · 100')")
+ assert page.get_by_text('Accounts for review · 1',exact=True).count()==1
+ assert page.get_by_text('<img src=x onerror=alert(1)>',exact=True).count()==1
+ assert page.locator('img[src=x]').count()==0
+ page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
+ page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
+ assert page.get_by_text('Registered players · 100',exact=True).count()==0
+ assert not errs,errs
+ print('Admin UI: hidden by default, server-controlled access, report rendered as text, cleared after revocation')
  browser.close()
