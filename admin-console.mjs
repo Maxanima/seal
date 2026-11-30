@@ -1,3 +1,4 @@
+import {promoList,promoDetail,promoCommand} from './promo-management.mjs';
 import {playerDirectory,playerDetail} from './player-management.mjs';
 import {fraudSQL,recordReview} from './fraud-review.mjs';
 import {integritySQL,systemReport} from './system-integrity.mjs';
@@ -85,5 +86,8 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
   if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
   return playerDetail(pool,body);
  }
- return {permitted,overview,economy,system,fraud,review,players,player};
+ async function promos(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoList(pool,body);}
+ async function promo(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoDetail(pool,body);}
+ async function promoWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return promoCommand(pool,uid,body);}
+ return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite};
 }

@@ -6426,6 +6426,66 @@ function mergeSnapshot(reply,base,known){
   form.onsubmit=e=>{e.preventDefault();void list();};if(initialId){search.value=initialId;void detail(initialId);}else void list();
  }
  playersButton.onclick=()=>openPlayers();
+ const promoAdminButton=document.createElement('button');promoAdminButton.type='button';promoAdminButton.className='profile-shortcut';promoAdminButton.textContent='Promo Code Management';playersButton.after(promoAdminButton);
+ const promoStyle=document.createElement('style');promoStyle.textContent=`
+ .ms-promo-admin{font:13px system-ui,sans-serif;color:var(--text);display:grid;gap:12px;min-width:0}
+ .ms-promo-admin .pa-card{border:1px solid #5b4930;border-radius:12px;padding:12px;background:linear-gradient(145deg,#17130e,#090909);display:grid;gap:10px;min-width:0}
+ .ms-promo-admin .pa-head{font:600 14px system-ui;color:#dfc38a;letter-spacing:.035em}
+ .ms-promo-admin .pa-small{font:12px system-ui;color:#b5aaa0;overflow-wrap:anywhere;line-height:1.5}
+ .ms-promo-admin .pa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ms-promo-admin label{display:grid;gap:5px;color:#cbbda5;font-size:12px;min-width:0}
+ .ms-promo-admin input{width:100%;min-width:0;box-sizing:border-box;background:#0b0b0b;color:#eee1cc;border:1px solid #514631;border-radius:7px;padding:10px;font:14px system-ui;user-select:text}
+ .ms-promo-admin button{min-height:40px;border:1px solid #675338;background:#19150f;color:#e2c58c;border-radius:8px;padding:8px 10px;font:600 12px system-ui;cursor:pointer;overflow-wrap:anywhere}
+ .ms-promo-admin button:disabled{opacity:.5;cursor:default}
+ .ms-promo-admin .pa-primary{background:#c8a96e;color:#100d08;border-color:#c8a96e}
+ .ms-promo-admin .pa-danger{color:#ff9c9c;border-color:#713939;background:#241010}
+ .ms-promo-admin .pa-metric{border:1px solid #423523;border-radius:8px;padding:9px;background:#0b0a08;min-width:0;overflow-wrap:anywhere}
+ .ms-promo-admin .pa-metric strong{display:block;font-size:17px;color:#e3c98f;font-variant-numeric:tabular-nums}
+ .ms-promo-admin .pa-track{height:6px;background:#30271e;border-radius:6px;overflow:hidden}
+ .ms-promo-admin .pa-track span{display:block;height:100%;background:#c8a96e}
+ .ms-promo-admin .pa-status{color:#9fd2b4;font-weight:600}
+ @media(max-width:330px){.ms-promo-admin .pa-grid{grid-template-columns:1fr}}
+ `;document.head.append(promoStyle);
+ function openPromoAdmin(){
+  if(!gameReady||snap?.admin_access!==true||adminDetails.hidden)return;
+  adminBody.replaceChildren();adminStatus.textContent='Promo Code Management';
+  const panel=document.createElement('div');panel.className='ms-promo-admin';adminBody.append(panel);
+  let seq=0,busy=false;const active=n=>panel.isConnected&&!adminDetails.hidden&&snap?.admin_access===true&&n===seq;
+  const el=(tag,cls,txt,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==null)e.textContent=txt;if(parent)parent.append(e);return e;};
+  const button=(label,fn,parent,cls='')=>{const b=el('button',cls,label,parent);b.type='button';b.onclick=fn;return b;};
+  const small=(txt,parent)=>el('div','pa-small',txt,parent);
+  const card=parent=>el('div','pa-card',null,parent);
+  const field=(label,type,val,parent,attrs={})=>{const l=el('label','',label,parent),i=el('input','',null,l);i.type=type;i.value=val;for(const [k,v] of Object.entries(attrs))i.setAttribute(k,v);return i;};
+  const top=el('div','pa-grid',null,panel);button('+ Create code',()=>create(),top,'pa-primary');button('Campaigns',()=>list(),top);
+  const output=el('div','',null,panel);output.style.cssText='display:grid;gap:10px';
+  function metric(label,val,parent){const a=el('div','pa-metric',null,parent);small(label,a);el('strong','',String(val),a);}
+  function campaign(p,parent){
+   const a=card(parent);el('div','pa-head',p.code,a);const status=el('div','pa-status',String(p.status|| (p.active?'active':'disabled')).toUpperCase(),a);if(!p.active||['expired','exhausted'].includes(p.status))status.style.color='#b5aaa0';
+   const g=el('div','pa-grid',null,a);metric('Activations',p.uses+' / '+(p.max_uses??'∞'),g);metric('Spheres / claim',p.spheres,g);if(p.traversal_seals)metric('Traversal Seals',p.traversal_seals,g);if(p.fate_seals)metric('Fate Seals',p.fate_seals,g);
+   if(p.max_uses!==null){const track=el('div','pa-track',null,a);const fill=el('span','',null,track);fill.style.width=Math.min(100,100*p.uses/p.max_uses)+'%';}
+   small(p.expires_at?'Expires '+new Date(p.expires_at).toLocaleString():'No expiry',a);return a;
+  }
+  async function list(cursor=null){if(busy)return;const n=++seq;output.replaceChildren();small('Loading campaigns…',output);try{const d=await api('/admin/promos',{cursor});if(!active(n))return;output.replaceChildren();if(!d.codes.length)small('No campaigns found.',output);for(const p of d.codes){const a=campaign(p,output);button('View campaign',()=>detail(p.code),a);}if(d.next_cursor)button('Next 20',()=>list(d.next_cursor),output);if(cursor)button('First page',()=>list(),output);}catch(e){if(active(n)){output.replaceChildren();small('Campaigns unavailable. Try again.',output);}}}
+  function create(){if(busy)return;const n=++seq;output.replaceChildren();const a=card(output);el('div','pa-head','CREATE CAMPAIGN',a);
+   const code=field('Promo code','text','',a,{maxlength:48,placeholder:'WELCOME2026',autocapitalize:'characters',autocomplete:'off'});
+   const g=el('div','pa-grid',null,a);const spheres=field('Spheres','number','100',g,{min:0,max:100000,step:1});const traversal=field('Traversal Seals','number','0',g,{min:0,max:10000,step:1});const fate=field('Fate Seals','number','0',g,{min:0,max:1000,step:1});const limit=field('Maximum activations','number','100',g,{min:1,max:100000,step:1});
+   const expiry=field('Expiry date (UTC, end of day)','date','',a);small('Leave date empty for no expiry. One redemption per account. New campaigns must have a finite activation limit.',a);
+   const preview=small('',a),status=small('',a);status.setAttribute('role','status');
+   const controls=[code,spheres,traversal,fate,limit,expiry];
+   const update=()=>{const nums=[spheres,traversal,fate,limit].map(x=>Number(x.value));preview.textContent=nums.every(Number.isSafeInteger)?'Maximum campaign rewards: '+(nums[0]*nums[3]).toLocaleString()+' Spheres · '+(nums[1]*nums[3]).toLocaleString()+' Traversal · '+(nums[2]*nums[3]).toLocaleString()+' Fate':'Enter whole numbers.';};controls.forEach(x=>x.addEventListener('input',update));update();
+   let pending=null;
+   const save=button('Create & activate',async()=>{if(busy||!active(n))return;const k=code.value.trim().toUpperCase(),s=Number(spheres.value),t=Number(traversal.value),f=Number(fate.value),m=Number(limit.value);if(!/^[A-Z0-9_-]{4,48}$/.test(k)||[spheres,traversal,fate,limit].some(x=>!x.value||!x.checkValidity())||![s,t,f,m].every(Number.isSafeInteger)||s+t+f===0){status.textContent='Check the code, rewards and activation limit.';return;}const e=expiry.value?expiry.value+'T23:59:59.999Z':null;if(e&&(!Number.isFinite(Date.parse(e))||Date.parse(e)<=Date.now())){status.textContent='Choose a future expiry date.';return;}
+    const input={command:'create',code:k,spheres:s,traversal_seals:t,fate_seals:f,max_uses:m,expires_at:e};if(!pending||JSON.stringify(pending.input)!==JSON.stringify(input)){if(!window.confirm('Activate '+k+' for up to '+m+' claims? '+preview.textContent))return;pending={input,request:crypto.randomUUID()};}busy=true;save.disabled=true;controls.forEach(x=>x.disabled=true);status.textContent='Creating…';let done=false;try{await api('/admin/promo-write',{...pending.input,request:pending.request});done=true;}catch(err){status.textContent=err.status===422?'Code already exists or settings invalid.':'Creation not confirmed. Retry the same settings.';}finally{busy=false;save.disabled=false;controls.forEach(x=>x.disabled=false);}if(done&&active(n))await detail(k);
+   },a,'pa-primary');
+  }
+  async function detail(code){if(busy)return;const n=++seq;output.replaceChildren();small('Loading campaign…',output);try{const d=await api('/admin/promo',{code});if(!active(n))return;output.replaceChildren();if(!d.detail){small('Code not found.',output);return;}const {campaign:p,redemptions,history}=d.detail;const a=campaign(p,output);const actions=el('div','pa-grid',null,a);button('Copy code',async()=>{try{await navigator.clipboard.writeText(p.code);adminStatus.textContent='Code copied';}catch{adminStatus.textContent='Copy unavailable — select the code from the campaign.';}},actions);const command=p.active?'disable':'enable';let pending=null;
+   const toggle=button(p.active?'Disable code':'Enable code',async()=>{if(busy||!active(n))return;if(!pending){if(!window.confirm((p.active?'Disable ':'Enable ')+p.code+'? Existing rewards will not change.'))return;pending=crypto.randomUUID();}busy=true;toggle.disabled=true;let done=false;try{await api('/admin/promo-write',{request:pending,command,code:p.code});done=true;}catch(e){adminStatus.textContent=e.status===422?'Code expired or exhausted.':'Change not confirmed. Retry.';}finally{busy=false;toggle.disabled=false;}if(done&&active(n))await detail(p.code);},actions,p.active?'pa-danger':'');if(!p.active&&(p.expires_at&&Date.parse(p.expires_at)<=Date.now()||p.max_uses!==null&&p.uses>=p.max_uses))toggle.disabled=true;
+   const r=card(output);el('div','pa-head','LATEST ACTIVATIONS · 30',r);if(!redemptions.length)small('No activations yet.',r);for(const v of redemptions){small(new Date(v.redeemed_at).toLocaleString(),r);button('View player '+v.player_id,()=>openPlayers(v.player_id),r);}
+   const h=card(output);el('div','pa-head','CAMPAIGN HISTORY · 20',h);if(!history.length)small('No recorded admin changes.',h);for(const v of history)small(v.command.toUpperCase()+' · '+new Date(v.created_at).toLocaleString(),h);
+  }catch(e){if(active(n)){output.replaceChildren();small('Campaign details unavailable.',output);}}}
+  void list();
+ }
+ promoAdminButton.onclick=openPromoAdmin;
  function renderAdminOverview(data){
   adminBody.replaceChildren();
   const metrics=[['Registered players',data.players],['New players · 24h',data.new_players_24h],['Active accounts · 24h',data.active_players_24h],['Accounts with valid sessions',data.valid_session_players],['Spheres supply',data.spheres_supply],['$SEAL supply',sealRewardText(data.seal_units_supply)],['Generations · 24h',data.generations_24h],['Referral registrations · 24h',data.referral_registrations_24h],['Referral level 10 · 24h',data.referral_level10_24h],['Active market listings',data.active_listings],['Accounts for review',data.flagged_accounts]];

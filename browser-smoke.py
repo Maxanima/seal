@@ -99,6 +99,16 @@ with sync_playwright() as p:
  assert page.get_by_text('Latest 30 operations',exact=True).count()==1
  assert page.get_by_text('Save player review',exact=True).count()==1
  print('Player Management UI: directory and private player details rendered')
+ page.evaluate("""() => {const previous=window.fetch;window._promoWrites=[];const p={code:'TEST2026',spheres:100,traversal_seals:0,fate_seals:0,max_uses:100,uses:0,active:true,status:'active',expires_at:null};window.fetch=async(path,opts)=>{if(path==='/admin/promos')return {ok:true,json:async()=>({codes:[p],next_cursor:null})};if(path==='/admin/promo')return {ok:true,json:async()=>({detail:{campaign:p,redemptions:[],history:[]}})};if(path==='/admin/promo-write'){const b=JSON.parse(opts.body);_promoWrites.push(b);return {ok:true,json:async()=>({campaign:p})};}return previous(path,opts);};window.confirm=()=>true;}""")
+ page.get_by_role('button',name='Promo Code Management',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('TEST2026')")
+ page.get_by_role('button',name='+ Create code',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.get_by_label('Promo code',exact=True).evaluate("(el)=>{el.value='TEST2026';el.dispatchEvent(new Event('input'))}")
+ page.get_by_role('button',name='Create & activate',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("window._promoWrites.length===1 && document.body.textContent.includes('LATEST ACTIVATIONS')")
+ assert page.evaluate("window._promoWrites[0].max_uses")==100
+ assert page.evaluate("window._promoWrites[0].spheres")==100
+ print('Promo UI: campaign creation, reward budget, detail and private history')
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
@@ -106,6 +116,7 @@ with sync_playwright() as p:
  assert page.get_by_text('Current Spheres supply · 116',exact=True).count()==0
  assert page.get_by_text('Balance reconciliation mismatches · 0',exact=True).count()==0
  assert page.get_by_text('Telegram ID · 930000000002',exact=True).count()==0
+ assert page.get_by_text('LATEST ACTIVATIONS · 30',exact=True).count()==0
  assert not errs,errs
  print('Admin UI: hidden by default, server-controlled access, report rendered as text, cleared after revocation')
  browser.close()

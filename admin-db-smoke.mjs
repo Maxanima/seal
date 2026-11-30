@@ -30,6 +30,16 @@ try{
  const found=await admin.player(uid,{player_id:other});assert.equal(found.player.player_id,other);assert.equal(found.player.spheres,before.spheres);assert.equal(found.player.reviews.length,2);
  const owner=await admin.player(uid,{player_id:uid});assert.ok(owner.player.operations.some(x=>x.action==='referral_registration'&&x.movements.some(l=>l.delta==='200')));
  assert.ok(!JSON.stringify(found).includes('token_hash'));assert.ok(!JSON.stringify(found).includes('invite_code'));await assert.rejects(admin.players(other,{}),x=>x.code==='MS_FORBIDDEN');await assert.rejects(admin.player(other,{player_id:uid}),x=>x.code==='MS_FORBIDDEN');
+ const code='ADMINTEST2026',create={request:randomUUID(),command:'create',code,spheres:25,traversal_seals:2,fate_seals:1,max_uses:1,expires_at:null};
+ await assert.rejects(admin.promoWrite(other,create),x=>x.code==='MS_FORBIDDEN');
+ const campaign=await admin.promoWrite(uid,create);assert.deepEqual(await admin.promoWrite(uid,create),campaign);await assert.rejects(admin.promoWrite(uid,{...create,spheres:26}));await assert.rejects(admin.promoWrite(uid,{...create,request:randomUUID()}));
+ assert.ok((await admin.promos(uid,{})).codes.some(x=>x.code===code));
+ const claim=await pool.query('SELECT magical_seal.redeem_profile_promo($1,$2,$3) AS result',[other,randomUUID(),code]);assert.equal(claim.rows[0].result.spheres,25);assert.equal(claim.rows[0].result.traversal_seals,2);assert.equal(claim.rows[0].result.fate_seals,1);
+ await assert.rejects(pool.query('SELECT magical_seal.redeem_profile_promo($1,$2,$3)',[uid,randomUUID(),code]));
+ const detail=await admin.promo(uid,{code});assert.equal(detail.detail.campaign.status,'exhausted');assert.equal(detail.detail.redemptions.length,1);assert.equal(detail.detail.history.length,1);
+ await admin.promoWrite(uid,{request:randomUUID(),command:'disable',code});await assert.rejects(admin.promoWrite(uid,{request:randomUUID(),command:'enable',code}));assert.equal((await admin.promo(uid,{code})).detail.campaign.active,false);
+ const second='ADMINDISABLE2026';await admin.promoWrite(uid,{...create,code:second,request:randomUUID(),max_uses:2});await admin.promoWrite(uid,{request:randomUUID(),code:second,command:'disable'});await assert.rejects(pool.query('SELECT magical_seal.redeem_profile_promo($1,$2,$3)',[uid,randomUUID(),second]));await admin.promoWrite(uid,{request:randomUUID(),code:second,command:'enable'});assert.equal((await admin.promo(uid,{code:second})).detail.campaign.status,'active');
+ console.log('PROMO DB PASS: creation, retry, cap, real redemption, disable/enable, audit history, authorization');
  console.log('PLAYER MANAGEMENT DB PASS: paginated directory, exact search, ledger, review history, access control');
  console.log('FRAUD DB PASS: real queue, durable review, duplicate protection, no balance changes');
  console.log('SYSTEM DB PASS: actual integrity checks and authorization');
