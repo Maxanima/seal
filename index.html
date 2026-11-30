@@ -4458,7 +4458,7 @@ function sigilSpec(value){
  const n=Number(value),lv=Number.isFinite(n)?Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(n))):1;
  const ranks=playerRanks(),ri=ranks.reduce((a,r,i)=>lv>=r[0]?i:a,0);
  const palettes=[[215,15,72],[153,66,54],[194,79,58],[267,76,67],[27,86,61],[43,84,63],[177,73,69],[295,69,73],[47,83,73]];
- const phase=Math.floor((lv-1)/10),step=(lv-1)%10+1,minor=Math.floor((step-1)/3),prestige=lv>=200?1+Math.floor((lv-200)/100):0;
+ const phase=Math.floor(lv/10),step=lv<10?lv:lv%10+1,minor=Math.floor((step-1)/3),prestige=lv>=200?1+Math.floor((lv-200)/100):0;
  const base=palettes[ri],shift=prestige?((prestige-1)*37+phase*7)%360:(phase%3)*7;
  const hue=(base[0]+shift+step*1.8)%360;
  const primary='hsl('+hue.toFixed(1)+' '+base[1]+'% '+Math.min(86,base[2]+step*.85)+'%)';
