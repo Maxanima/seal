@@ -10,3 +10,4 @@ test -d node_modules/pg || { echo 'Run npm install first'; exit 1; }
 docker compose -p magical-seal-local-test up -d --wait db
 npm run db:install
 npm run test:db
+node load-smoke.mjs
