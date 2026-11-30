@@ -1,6 +1,7 @@
 import {requestGuard} from './request-guard.mjs';
 import {playerGuard} from './player-guard.mjs';
 import {readiness} from './readiness.mjs';
+import {staticPage} from './static-page.mjs';
 import {adminConsole} from './admin-console.mjs';
 import {snapshotScope,validPlayerId} from './snapshot-scope.mjs';
 import {snapshotDelta} from './snapshot-delta.mjs';
@@ -11,7 +12,7 @@ import { atomicLogin } from './Magical_Seal_v93_4_3_Database.mjs';
 import { createGateway } from './Magical_Seal_v93_4_1_Gateway.mjs';
 import exploration from './Magical_Seal_v93_0_5_3_Secure_Exploration.cjs';
 import { extend } from './Magical_Seal_v93_4_5_Extended_Gateway.mjs';
-export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl="",allowedTelegramIds=null,checkoutEnabled=false,log=console.error,playerLimits={},adminTelegramIds=new Set(),html=readFileSync(new URL('./index.html',import.meta.url))}) {
+export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl="",allowedTelegramIds=null,checkoutEnabled=false,log=console.error,playerLimits={},guardOptions={},adminTelegramIds=new Set(),html=readFileSync(new URL('./index.html',import.meta.url))}) {
  const raw=databaseRPC(pool);
  const playerLimit=playerGuard(playerLimits),probe=readiness(pool),admin=adminConsole(pool,adminTelegramIds);
  const rpc=async(name,args)=>{if(name==='redeem_profile_promo')playerLimit.take(args.uid,'promo');const result=await raw(({server_snapshot:'visual_snapshot',server_action:'visual_action'})[name]||name,args);if(name==='session_lookup'&&result&&allowedTelegramIds){const p=(await pool.query('SELECT telegram_id::text AS telegram_id FROM magical_seal.players WHERE id=$1',[result])).rows[0];if(!p||!allowedTelegramIds.has(p.telegram_id))return null;}if(name==='session_lookup'&&result)playerLimit.take(result);
@@ -20,14 +21,14 @@ export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl
  const dispatch=gateway.dispatch;gateway.dispatch=async(path,token,body)=>{if(path==='/admin/overview'||path==='/admin/economy'||path==='/admin/system'){const uid=await gateway.sessions.authenticate(token);if(!validPlayerId(uid))throw Error('Unauthorized');return path==='/admin/system'?admin.system(uid):path==='/admin/economy'?admin.economy(uid):admin.overview(uid);}if(path==='/stars/order'&&!checkoutEnabled){await gateway.sessions.authenticate(token);throw new Rejected('Checkout disabled for beta');}let result;if(path==='/snapshot'&&snapshotScope(body)==='main'){const uid=await gateway.sessions.authenticate(token);if(!validPlayerId(uid))throw Error('Unauthorized');result=await rpc('visual_snapshot_main',{uid});}else result=await dispatch(path,token,body);return path==='/snapshot'?snapshotDelta(result,body):result;};
  const originalWebhook=gateway.starsWebhook;gateway.starsWebhook=async(update,header)=>{if(!checkoutEnabled&&update.pre_checkout_query){if(!telegram)throw new Rejected('Checkout unavailable');return telegram.answerPreCheckoutQuery(update.pre_checkout_query.id,false,'Checkout disabled for beta');}return originalWebhook(update,header);};
  const server=httpServer(gateway,{origin,webhookSecret,log});
- const guard=requestGuard();
+ const guard=requestGuard(guardOptions),page=staticPage(html);
  const handler=server.listeners('request')[0];server.removeListener('request',handler);
  server.on('request',(req,res)=>{
   if(req.method==='GET'&&req.url==='/ready'){
    return probe().then(ok=>{if(res.destroyed)return;res.writeHead(ok?200:503,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify({ok}));});
   }
   if(req.method==='GET'&&['/','/index.html'].includes(req.url.split('?')[0])){
-   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(html);
+   return page(req,res);
   }
   return guard(req,res,handler);
  });return server;
