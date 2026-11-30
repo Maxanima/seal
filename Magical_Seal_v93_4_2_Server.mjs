@@ -21,7 +21,7 @@ export function httpServer(gateway,{origin,webhookSecret,log=()=>{}}={}){
  let body;try{body=JSON.parse(Buffer.concat(chunks).toString());if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return send(400,{error:'Invalid JSON'});}
  const result=webhook?await gateway.starsWebhook(body,req.headers['x-telegram-bot-api-secret-token']):await gateway.dispatch(req.url,token,body);
  return send(200,result??{ok:true});
- }catch(e){const unauthorized=/^unauthorized$/i.test(e.message);log({route:req.url,code:e.code||'request_failed'});const rejected=e.code==='P0001'||e.code==='22023'||e.code==='MS_REJECTED';return send(unauthorized?401:rejected?422:500,{error:unauthorized?'Unauthorized':rejected?'Operation rejected':'Request failed'});}
+ }catch(e){if(e.code==='MS_RATE_LIMIT'){res.setHeader('Retry-After',String(e.retryAfter||60));return send(429,{error:'Too many requests; retry later'});}const unauthorized=/^unauthorized$/i.test(e.message);log({route:req.url,code:e.code||'request_failed'});const rejected=e.code==='P0001'||e.code==='22023'||e.code==='MS_REJECTED';return send(unauthorized?401:rejected?422:500,{error:unauthorized?'Unauthorized':rejected?'Operation rejected':'Request failed'});}
  });
 }
 // Names originate exclusively from trusted gateway code, never HTTP input.
