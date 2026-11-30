@@ -73,9 +73,17 @@ with sync_playwright() as p:
  assert page.get_by_text('Accounts for review · 1',exact=True).count()==1
  assert page.get_by_text('<img src=x onerror=alert(1)>',exact=True).count()==1
  assert page.locator('img[src=x]').count()==0
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/economy')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',spheres_supply:'116',seal_units_supply:'2360000000',periods:[{days:1,new_players:2,generations:445,mines:2,totals:[{currency:'SEAL_UNITS',credits:'2360000000',debits:'1000000000',net:'1360000000',market_net:'-500000000'}],sources:[]}],scenarios:[{active:1000,days:30,sphere_net:'-6000',seal_total_units:'66300000000000'}]})};return previous(path,opts);};}""")
+ page.get_by_role('button',name='Economy Analytics',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('Current Spheres supply · 116')")
+ assert page.get_by_text('Net market flow · −0.050',exact=True).count()==1
+ assert page.get_by_text('30 days · net Spheres · -6000',exact=True).count()==1
+ print('Economy UI: actual balances, signed market flow, model rendered')
+
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
  assert page.get_by_text('Registered players · 100',exact=True).count()==0
+ assert page.get_by_text('Current Spheres supply · 116',exact=True).count()==0
  assert not errs,errs
  print('Admin UI: hidden by default, server-controlled access, report rendered as text, cleared after revocation')
  browser.close()
