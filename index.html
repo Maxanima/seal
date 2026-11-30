@@ -6624,7 +6624,7 @@ function mergeSnapshot(reply,base,known){
  const newsEl=(tag,cls,txt,host)=>{const e=document.createElement(tag);e.className=cls;if(txt!=null)e.textContent=txt;if(host)host.append(e);return e;};
  const newsBtn=(label,host,fn)=>{const b=newsEl('button','profile-shortcut',label,host);b.type='button';b.onclick=fn;return b;};
  function newsCard(item,host){const c=newsEl('article','ms-news-card',null,host);newsEl('small','ms-news-kicker',(item.pinned?'◆ PINNED · ':'')+(newsLabels[item.category]||'News'),c);newsEl('h3','',item.title,c);newsEl('p','ms-news-text',item.body,c);if(item.published_at)newsEl('small','ms-news-date',new Date(item.published_at).toLocaleString(),c);return c;}
- const newsButton=newsBtn('News & Updates',document.getElementById('profile-page-settings'),openNews);
+ const newsButton=newsBtn('News & Updates',document.getElementById('profile-page-overview')||document.getElementById('profile-page-settings'),openNews);
  const newsDialog=newsEl('dialog','ms-news-dialog',null,document.body);newsDialog.setAttribute('aria-label','Magical Seal news');
  const newsHeader=newsEl('div','ms-news-header',null,newsDialog);newsEl('h2','','NEWS & UPDATES',newsHeader);newsBtn('Close',newsHeader,()=>newsDialog.close());const newsContent=newsEl('div','ms-news-content',null,newsDialog);
  newsBtn('Refresh',newsDialog,()=>loadNews(true));
