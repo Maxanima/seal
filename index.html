@@ -1354,7 +1354,7 @@ html,body{max-width:100%;overflow:hidden}
     <div class="ob-divider"></div>
     <div class="ob-tips">
       <div class="ob-tip-row">Tap the canvas to shuffle your seal's combination</div>
-      <div class="ob-tip-row">Collect Runes now; equip them when Runes unlock at Level 6</div>
+      <div class="ob-tip-row">Collect Runes now; equip them when Runes unlock at Level 2</div>
       <div class="ob-tip-row">Discover Rankings at Level 25</div>
       <div class="ob-tip-row">Discover your saved seals in Gallery at Level 10</div>
     </div>
@@ -1871,7 +1871,7 @@ window.previewFeedback=function(){playRaritySound('preview');};
 // STATE
 // ═══════════════════════════════════════════════════════════════
 let spheres=100,xp=0,level=1,seal=0;
-const DISCOVERY_LEVELS=Object.freeze({genesis:1,mining:1,referral:3,rituals:4,gallery:5,runes:6,codex:7,inventory:10,intelligence:20,ranking:25,marketplace:50});
+const DISCOVERY_LEVELS=Object.freeze({genesis:1,mining:1,referral:3,rituals:4,gallery:5,runes:2,codex:7,inventory:10,intelligence:20,ranking:25,marketplace:50});
 let previewLevel=null;
 const DISCOVERY_LORE={genesis:['Genesis','The first seal marks the beginning of your journey.'],referral:['Referral','The path is not meant to be walked alone.'],rituals:['Rituals','Daily, weekly and timeless trials await those who return.'],mining:['Mining','Draw energy from the depths and uncover hidden artifacts.'],runes:['Runes','Ancient symbols lend their power to your journey.'],gallery:['Gallery','Preserve the rare seals you have brought into existence.'],codex:['Codex','Uncover the forgotten knowledge of the arcane world.'],inventory:['Inventory','A sanctuary for artifacts gathered along your path.'],intelligence:['Intelligence','Discover the patterns hidden within your collection.'],ranking:['Ranking','Measure your journey against other seekers.'],marketplace:['Marketplace','A meeting place for collectors of rare artifacts.']};
 const DISCOVERY_PENDING=new Set(['referral','marketplace']);
@@ -3378,16 +3378,17 @@ function buildRuneSlotsRing(){
   }
 }
 function updateRuneSlotsRing(){
+  if(slotsRing.children.length!==3)buildRuneSlotsRing();
   const els=slotsRing.querySelectorAll('.rune-slot-el');
   const radius=(Math.min(canvas.offsetWidth,canvas.offsetHeight)/2)*0.7+24;
   els.forEach((el,i)=>{
     const angle=runeRotAngle+(Math.PI*2*i/3);
     el.style.left=Math.cos(angle)*radius+'px';
     el.style.top=Math.sin(angle)*radius+'px';
-    const rune=userRuneSlots[i]?RUNES.find(r=>r.id===userRuneSlots[i]):null;
+    const rune=userRuneSlots[i]?RUNES.find(r=>Number(r.id)===Number(userRuneSlots[i])):null;
     const runeKey=rune?rune.id:'empty';
-    if(el.dataset.renderedRune===runeKey)return;
-    el.dataset.renderedRune=runeKey;
+    if(el.dataset.renderedRune===String(runeKey))return;
+    el.dataset.renderedRune=String(runeKey);
     el.classList.toggle('filled',!!rune);
     if(rune){
       el.style.setProperty('--rune-color',rune.color);
@@ -3402,11 +3403,17 @@ function updateRuneSlotsRing(){
 }
 
 const runeToggleBtn=document.getElementById('rune-toggle-btn');
-runeToggleBtn.addEventListener('click',()=>{
-  runesVisible=!runesVisible;
+function syncRuneVisibility(){
   slotsRing.classList.toggle('hidden',!runesVisible);
   runeToggleBtn.classList.toggle('runes-hidden',!runesVisible);
+  runeToggleBtn.setAttribute('aria-pressed',String(runesVisible));
   document.getElementById('rune-toggle-icon').textContent=runesVisible?'◆':'◇';
+  if(runesVisible)updateRuneSlotsRing();
+}
+runeToggleBtn.addEventListener('click',()=>{
+  if(!requireFeature('runes'))return;
+  runesVisible=!runesVisible;
+  syncRuneVisibility();
   document.getElementById('rune-toggle-label').textContent='Runes';
   showToast(runesVisible?'Runes visible':'Runes hidden');
 });
@@ -5079,6 +5086,7 @@ function showRuneFoundModal(rune){
   premiumReveal('rfb-icon');
 }
 window.runeFoundEquip=function(){
+  if(!requireFeature('runes'))return;
   const rune=_runeFoundCurrent; if(!rune)return;
   // Build slot picker inside modal
   document.getElementById('rfb-actions').style.display='none';
@@ -5099,7 +5107,7 @@ window.runeFoundEquip=function(){
     btn.addEventListener('mouseenter',()=>{btn.style.transform='scale(1.1)';btn.style.borderColor=rune.color;});
     btn.addEventListener('mouseleave',()=>{btn.style.transform='';btn.style.borderColor=ex?ex.color:'rgba(200,169,110,0.35)';});
     btn.onclick=()=>{
-      if(MS_SERVER){window.quickEquip(rune.id,i);runeFoundClose();return;}if(!userRunes.includes(Number(rune.id)))return;
+      if(MS_SERVER){window.quickEquip(rune.id,i).then(result=>{if(result)runeFoundClose();});return;}if(!userRunes.includes(Number(rune.id)))return;
       userRuneSlots=userRuneSlots.map(id=>Number(id)===Number(rune.id)?null:id);
       userRuneSlots[i]=Number(rune.id);
       stats.runesEquipped=userRuneSlots.filter(Boolean).length;
@@ -6152,14 +6160,14 @@ restorePreferences();renderReferral();window.msReferralMiningBonus=Number(s.refe
   const nextHistory=(Array.isArray(s.seal_history)?s.seal_history:[]).filter(r=>Object.hasOwn(RARITY_META,r)).slice(0,5);if(JSON.stringify(nextHistory)!==JSON.stringify(sealHistory)){sealHistory=nextHistory;renderSealHistory(true);}
   figureCollection=s.figures.map(figure);figUidCounter=seq;sealLocks=sanitizeSealLocks(sealLocks,figureCollection.filter(f=>!f.reserved));
   Object.assign(stats,s.stats||{});stats.totalMines=Number(s.mining?.total_mines||0);updateUniqueShapesOwned();
-  userFigChests={figure_case:Number(s.inventory.figure_case||0)};userChests={rune:Number(s.inventory.rune_chest||0)};userRunes=(s.runes||[]).map(r=>r.rune_id);userRuneSlots=[null,null,null];for(const r of s.runes||[])if(r.slot)userRuneSlots[r.slot-1]=r.rune_id;stats.runesEquipped=userRuneSlots.filter(Boolean).length;
+  userFigChests={figure_case:Number(s.inventory.figure_case||0)};userChests={rune:Number(s.inventory.rune_chest||0)};userRunes=(s.runes||[]).map(r=>Number(r.rune_id));userRuneSlots=[null,null,null];for(const r of s.runes||[])if([1,2,3].includes(Number(r.slot)))userRuneSlots[Number(r.slot)-1]=Number(r.rune_id);stats.runesEquipped=userRuneSlots.filter(Boolean).length;
   activeBoosters=Object.fromEntries((s.boosters||[]).map(b=>[b.booster,{end:Date.parse(b.expires_at)}]));
   aporiaProgress={loot:{},cores:{},mastery:{},equipped:null,octagram:!!s.octagram};for(const c of s.cores){aporiaProgress.cores[c.name]=c.stage;aporiaProgress.mastery[c.name]={xp:c.mastery_xp,color:c.color_level-1};if(c.equipped)aporiaProgress.equipped=c.name;}syncOctagram();
   initStreakV2();Object.assign(streakV2,{count:Number(s.streak?.streak||0),best:Number(s.streak?.best||0),lastClaimDay:s.streak?.last_claim||'',continuityDay:s.streak?.continuity_day||'',freezes:Number(s.inventory.chrono_crystal||0),milestones:Object.fromEntries((s.milestones||[]).map(x=>[x,true]))});loginStreak=streakV2.count;dailyClaimed=streakV2.lastClaimDay===streakUtcDay();
   const p=s.rituals?.progress||{};dailyStats={dailyTotal:p.dq1||0,dailyRarePlus:p.dq2||0,dailySpheresSpent:p.dq3||0,lastDailyDate:new Date().toDateString(),weekly:{key:weekKey(),total:p.wq1||0,rarePlus:p.wq2||0,mines:p.wq3||0}};questClaimed=Object.fromEntries((s.rituals?.claimed||[]).map(x=>[(x.startsWith('dq')?'d_':'w_')+x,true]));for(const id of s.lifetime?.claimed||[])questClaimed[id]=true;questProgress={...(s.lifetime?.progress||{})};stats.maxStreak=Number(questProgress.lq7||0);
   collectionMilestonesClaimed=(s.unlocks||[]).filter(x=>x.startsWith('collection_')).map(x=>Number(x.slice(11)));codexDiscovered=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('cx_')).map(x=>[x,true]));achievementsUnlocked=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('ach_')).map(x=>[x,true]));
   sealOfDayTarget={shapes:s.daily_seal.shapes,date:new Date().toDateString()};sealOfDayDone=s.daily_seal.completed;msStorage.setItem('ms5_mine',s.mine_at?Date.parse(s.mine_at):0);miningCycleBonus=Number(s.mining?.cycle_bonus||0)/100;
-  gainXP(0);updateHUD();updateSealOfDayHud();updateSealSlotsHud();updateMiningBtn();updateDailySection();updateQuestBadge();buildShop();buildRuneSlotsDisplay();buildRuneGrid();updateRuneSlotsRing();updateFigChestBadge();updateChestBadge();updateBadgeCount();scheduleMilestoneNotice();
+  gainXP(0);updateHUD();updateSealOfDayHud();updateSealSlotsHud();updateMiningBtn();updateDailySection();updateQuestBadge();buildShop();buildRuneSlotsDisplay();buildRuneGrid();syncRuneVisibility();updateFigChestBadge();updateChestBadge();updateBadgeCount();scheduleMilestoneNotice();
  }
 // Also embedded in index.html so the original single-file client remains deployable.
 function mergeSnapshot(reply,base,known){
@@ -6217,7 +6225,7 @@ function mergeSnapshot(reply,base,known){
  window.buyChest=()=>run(()=>act('buy_case',{item:'rune_chest'}));window.buyFigChest=()=>run(()=>act('buy_case',{item:'figure_case'}));
  window.openChest=()=>run(async()=>{const r=await act('open_case',{item:'rune_chest'});if(r.rune_id)showRuneFoundModal(RUNES.find(x=>x.id===r.rune_id));else notice('Collection complete');});
  openFigChest=window.openFigChest=()=>run(async()=>{const r=await act('open_case',{item:'figure_case'});if(stale)await refresh();if(r.figure){const f=figureCollection.find(x=>x.instanceId===r.figure.id);if(!f)throw Error('Figure saved on server. Refresh your collection.');buildFigGrid();renderInventory();showFigChestResult(f,FIG_CHEST_TYPES[0]);}else{renderInventory();notice('Collection complete');}});
- window.buyBooster=(id)=>run(()=>act('buy_booster',{booster:id}));window.quickEquip=(rune,slot)=>run(()=>act('equip_rune',{rune:Number(rune),slot:Number(slot)+1}));window.quickUnequip=(rune)=>run(()=>act('equip_rune',{rune:Number(rune),slot:null}));
+ window.buyBooster=(id)=>run(()=>act('buy_booster',{booster:id}));window.quickEquip=(rune,slot)=>run(async()=>{if(!requireFeature('runes'))return;const r=await act('equip_rune',{rune:Number(rune),slot:Number(slot)+1});if(stale)await refresh();syncRuneVisibility();return r;});window.quickUnequip=(rune)=>run(async()=>{if(!requireFeature('runes'))return;const r=await act('equip_rune',{rune:Number(rune),slot:null});if(stale)await refresh();syncRuneVisibility();return r;});
  window.confirmResetProgress=window.devUnlockAllBgs=window.devSetFigureMastery=block;buildLeaderboard=async()=>{const el=document.getElementById('lb-list'),request=++lbRequest,tab=currentLbTab;stopLbAnimation();showLbAnimation(el);const valid=()=>request===lbRequest&&document.getElementById('lb-panel').classList.contains('open');try{const metric=tab==='lb-seal'?'seal':tab==='lb-figs'?'figures':'generations';const r=await api('/action',{action:'ranking',args:{metric}});if(!valid())return;stopLbAnimation();el.replaceChildren();const note=document.createElement('div');note.className='lb-note';note.textContent='Global top 20 · '+(metric==='seal'?'$SEAL':metric==='figures'?'Figures':'Seals generated');el.append(note);for(const e of r.rows){if(e.position>20){const sep=document.createElement('div');sep.className='lb-note';sep.textContent='YOUR POSITION';el.append(sep);}const row=document.createElement('div');row.className='lb-row'+(e.is_me?' is-me':'')+(e.position<=3?' lb-top-'+(e.position-1):'');const rank=document.createElement('div');rank.className='lb-rank';rank.textContent=String(e.position);const avatar=document.createElement('div');avatar.className='lb-avatar';avatar.textContent='P';const name=document.createElement('div');name.className='lb-name';const label=document.createElement('div');label.className='lb-username';label.textContent=e.is_me?currentUsername:e.name;name.append(label);if(e.is_me){const you=document.createElement('span');you.className='lb-you';you.textContent='YOU';name.append(you);}const score=document.createElement('div');score.className='lb-score';const value=document.createElement('strong');const raw=BigInt(e.score);value.textContent=metric==='seal'?(raw/10000000000n).toString()+'.'+(raw%10000000000n).toString().padStart(10,'0').slice(0,4):raw.toString();const unit=document.createElement('small');unit.textContent=metric==='seal'?'$SEAL':metric==='figures'?'FIGURES':'SEALS';score.append(value,unit);row.append(rank,avatar,name,score);el.append(row);}}catch(e){if(!valid())return;stopLbAnimation();el.replaceChildren();const msg=document.createElement('div');msg.className='lb-message';msg.textContent='Rankings unavailable.';const retry=document.createElement('button');retry.className='lb-refresh';retry.textContent='Retry';retry.onclick=buildLeaderboard;msg.append(retry);el.append(msg);}};
  renderProtocol=()=>{const e=document.getElementById('profile-protocol-content');e.replaceChildren();for(const a of snap?.protocol||[]){const row=document.createElement('div');row.className='protocol-row';row.textContent=new Date(a.created_at).toLocaleString()+' · '+a.action.replaceAll('_',' ');e.append(row);}};
  checkMilestoneNotice=()=>{if(!snap||document.hidden)return;const entry=snap.pending_rewards?.find(r=>!milestoneDismissed.has(r.target));const d=document.getElementById('collection-reward-dialog');if(!entry||d.open)return;document.getElementById('collection-reward-reason').textContent='Collect '+entry.target+' unique figures';document.getElementById('collection-reward-value').textContent='+'+entry.sphere_gain+' Spheres';document.getElementById('collection-reward-claim').onclick=()=>run(async()=>{await act('collection',{target:entry.target});d.close();});d.onclose=()=>milestoneDismissed.add(entry.target);d.showModal();};
