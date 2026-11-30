@@ -1,3 +1,4 @@
+import {integritySQL,systemReport} from './system-integrity.mjs';
 import {economySQL,economyScenarios} from './economy-analytics.mjs';
 // Read-only operational console. Authentication is the existing verified Telegram session.
 // Explicit operator allowlist, disabled by default. Never trust client-supplied IDs.
@@ -58,5 +59,13 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
   economyPending=(async()=>{const r=await pool.query({text:economySQL,query_timeout:8000});const data=r.rows[0]?.result;if(!data)throw Error('Economy unavailable');const report={...data,scenarios:economyScenarios()};economyCached={at:now(),data:report};return report;})();
   try{return await economyPending;}finally{economyPending=null;}
  }
- return {permitted,overview,economy};
+ let systemCached=null,systemPending=null;
+ async function system(uid){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  if(systemCached&&now()-systemCached.at<60000)return systemCached.data;
+  if(systemPending)return systemPending;
+  systemPending=(async()=>{const r=await pool.query({text:integritySQL,query_timeout:8000});const data=r.rows[0]?.result;if(!data)throw Error('System report unavailable');const report=systemReport(data,pool,process.uptime);systemCached={at:now(),data:report};return report;})();
+  try{return await systemPending;}finally{systemPending=null;}
+ }
+ return {permitted,overview,economy,system};
 }

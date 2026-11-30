@@ -12,3 +12,4 @@ npm run db:install
 npm run test:db
 node load-smoke.mjs
 node admin-db-smoke.mjs
+bash restore-drill.sh

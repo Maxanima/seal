@@ -79,11 +79,17 @@ with sync_playwright() as p:
  assert page.get_by_text('Net market flow · −0.050',exact=True).count()==1
  assert page.get_by_text('30 days · net Spheres · -6000',exact=True).count()==1
  print('Economy UI: actual balances, signed market flow, model rendered')
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/system')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',database_bytes:'20971520',balance_mismatches:0,negative_balances:0,orphan_reservations:0,invalid_listings:0,invalid_reserves:0,expired_sessions:0,process_uptime_seconds:120,pool:{total:4,idle:2,waiting:0}})};return previous(path,opts);};}""")
+ page.get_by_role('button',name='System Health',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('Balance reconciliation mismatches · 0')")
+ assert page.get_by_text('Database size (MiB) · 20.00',exact=True).count()==1
+ print('System UI: real health metrics and no backup claim')
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
  assert page.get_by_text('Registered players · 100',exact=True).count()==0
  assert page.get_by_text('Current Spheres supply · 116',exact=True).count()==0
+ assert page.get_by_text('Balance reconciliation mismatches · 0',exact=True).count()==0
  assert not errs,errs
  print('Admin UI: hidden by default, server-controlled access, report rendered as text, cleared after revocation')
  browser.close()
