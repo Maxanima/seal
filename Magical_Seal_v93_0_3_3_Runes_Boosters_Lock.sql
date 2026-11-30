@@ -18,7 +18,7 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON magical_seal.player_runes,magical_seal.play
 CREATE FUNCTION magical_seal.rune_bonuses(p_player uuid) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog,magical_seal AS $$
  WITH r AS (SELECT coalesce(array_agg(rune_id),ARRAY[]::integer[]) ids FROM magical_seal.player_runes WHERE player_id=p_player AND slot IS NOT NULL AND EXISTS(SELECT 1 FROM magical_seal.players WHERE id=p_player AND total_xp>=1500)),
- b AS (SELECT ids, ARRAY(SELECT coalesce(sum(CASE WHEN e IN (3) THEN (ARRAY[5,10,15])[((i-1)/6)+1] WHEN e=5 THEN ((i-1)/6)+1 ELSE 2*(((i-1)/6)+1) END),0)::integer FROM unnest(ids) i WHERE (i-1)%6+1=e) FROM generate_series(1,6) e ORDER BY e) v FROM r)
+ b AS (SELECT ids, ARRAY(SELECT (SELECT coalesce(sum(CASE WHEN e IN (3) THEN (ARRAY[5,10,15])[((i-1)/6)+1] WHEN e=5 THEN ((i-1)/6)+1 ELSE 2*(((i-1)/6)+1) END),0)::integer FROM unnest(ids) i WHERE (i-1)%6+1=e) FROM generate_series(1,6) e ORDER BY e) v FROM r)
  SELECT jsonb_build_object('seal',least(12,v[1]+CASE WHEN ids @> ARRAY[1,7] THEN 1 ELSE 0 END),'xp',least(12,v[2]),'refund',least(30,v[3]),'mining',least(12,v[4]+CASE WHEN ids @> ARRAY[4,10] THEN 1 ELSE 0 END),'extra',least(6,v[5]),'discount',least(12,v[6]+CASE WHEN ids @> ARRAY[6,18] THEN 1 ELSE 0 END)) FROM b
 $$;
 -- Exact locked odds: sample three remaining figures; adjust each target by the fixed figure.
