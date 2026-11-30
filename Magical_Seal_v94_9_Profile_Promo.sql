@@ -23,10 +23,10 @@ CREATE TABLE magical_seal.promo_redemptions (
 ALTER TABLE magical_seal.promo_codes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE magical_seal.promo_redemptions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON magical_seal.promo_codes,magical_seal.promo_redemptions FROM PUBLIC,anon,authenticated,service_role;
-DO $ BEGIN
+DO $roles$ BEGIN
  IF to_regrole('ms_runtime') IS NOT NULL THEN REVOKE ALL ON magical_seal.promo_codes,magical_seal.promo_redemptions FROM ms_runtime; END IF;
  IF to_regrole('ms_beta_login') IS NOT NULL THEN REVOKE ALL ON magical_seal.promo_codes,magical_seal.promo_redemptions FROM ms_beta_login; END IF;
-END $;
+END $roles$;
 CREATE FUNCTION magical_seal.redeem_profile_promo(uid uuid,req uuid,p_code text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,magical_seal AS $fn$
 DECLARE k text:=upper(btrim(p_code)); p magical_seal.promo_codes%ROWTYPE; old magical_seal.actions%ROWTYPE; r jsonb; b bigint; f bigint; rev bigint;
