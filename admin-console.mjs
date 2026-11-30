@@ -1,3 +1,4 @@
+import {fraudSQL,recordReview} from './fraud-review.mjs';
 import {integritySQL,systemReport} from './system-integrity.mjs';
 import {economySQL,economyScenarios} from './economy-analytics.mjs';
 // Read-only operational console. Authentication is the existing verified Telegram session.
@@ -67,5 +68,13 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
   systemPending=(async()=>{const r=await pool.query({text:integritySQL,query_timeout:8000});const data=r.rows[0]?.result;if(!data)throw Error('System report unavailable');const report=systemReport(data,pool,process.uptime);systemCached={at:now(),data:report};return report;})();
   try{return await systemPending;}finally{systemPending=null;}
  }
- return {permitted,overview,economy,system};
+ async function fraud(uid){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  const r=await pool.query({text:fraudSQL,query_timeout:8000});if(!r.rows[0]?.result)throw Error('Review unavailable');return r.rows[0].result;
+ }
+ async function review(uid,body){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  return recordReview(pool,uid,body);
+ }
+ return {permitted,overview,economy,system,fraud,review};
 }

@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {createGateway} from './Magical_Seal_v93_4_1_Gateway.mjs';
 import {createAccountLogin} from './Magical_Seal_v93_1_1_Account_Login.mjs';
 import {authenticated} from './Magical_Seal_v93_2_2_Stars.mjs';
-const routes=new Set(['/login','/snapshot','/logout','/action','/market','/aporia','/aporia/map','/stars/order','/stars/webhook','/admin/overview','/admin/economy','/admin/system']);
+const routes=new Set(['/login','/snapshot','/logout','/action','/market','/aporia','/aporia/map','/stars/order','/stars/webhook','/admin/overview','/admin/economy','/admin/system','/admin/fraud','/admin/review']);
 export function httpServer(gateway,{origin,webhookSecret,log=()=>{}}={}){
  return createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};

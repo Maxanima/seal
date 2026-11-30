@@ -84,6 +84,13 @@ with sync_playwright() as p:
  page.wait_for_function("document.body.textContent.includes('Balance reconciliation mismatches · 0')")
  assert page.get_by_text('Database size (MiB) · 20.00',exact=True).count()==1
  print('System UI: real health metrics and no backup claim')
+ page.evaluate("""() => {const previous=window.fetch;window._reviews=[];window.fetch=async(path,opts)=>{if(path==='/admin/fraud')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',current_signals:1,queue_total:1,queue:[{player_id:'12345678-1234-1234-1234-123456789def',decision:_reviews.length?'monitor':'unreviewed',referrals_hour:10,referrals_day:10,level10_hour:0,generations_hour:0,promos_day:0,total_xp:'100'}],history:_reviews})};if(path==='/admin/review'){const b=JSON.parse(opts.body);_reviews.push({...b,created_at:'2026-11-30T00:00:00Z'});return {ok:true,json:async()=>({ok:true})};}return previous(path,opts);};}""")
+ page.get_by_role('button',name='Anti-Fraud Review',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('Current risk signals · 1')")
+ page.get_by_label('Review reason').evaluate("(el)=>{el.value='Synthetic review'}")
+ page.get_by_role('button',name='Save review decision',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("window._reviews.length===1 && document.body.textContent.includes('monitor · 12345678-1234-1234-1234-123456789def')")
+ print('Fraud UI: review saved and queue refreshed')
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")

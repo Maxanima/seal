@@ -39,3 +39,4 @@ Magical_Seal_v94_11_Aporia_Three_Hour_Refill.sql
 Magical_Seal_v94_12_Referral_Status.sql
 Magical_Seal_v94_13_Referral_Reward_Increase.sql
 Magical_Seal_v94_14_Operations_Indexes.sql
+Magical_Seal_v94_15_Fraud_Review.sql

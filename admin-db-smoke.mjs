@@ -18,6 +18,14 @@ try{
  const e=await admin.economy(uid);await assert.rejects(admin.economy(other),x=>x.code==='MS_FORBIDDEN');assert.equal(e.periods.length,3);
  for(const p of e.periods){const v=p.sources.find(x=>x.action==='referral_registration'&&x.currency==='SPHERES');assert.ok(BigInt(v.credits)>=2000n);for(const t of p.totals){assert.equal(BigInt(t.net),BigInt(t.credits)-BigInt(t.debits));const rows=p.sources.filter(x=>x.currency===t.currency);assert.equal(BigInt(t.credits),rows.reduce((sum,x)=>sum+BigInt(x.credits),0n));assert.equal(BigInt(t.debits),rows.reduce((sum,x)=>sum+BigInt(x.debits),0n));}}
  const health=await admin.system(uid);await assert.rejects(admin.system(other),x=>x.code==='MS_FORBIDDEN');assert.equal(Number(health.negative_balances),0);assert.equal(Number(health.invalid_reserves),0);assert.equal(Number(health.orphan_reservations),0);assert.ok(BigInt(health.database_bytes)>0n);
+ const queue=await admin.fraud(uid);assert.ok(queue.queue.some(x=>x.player_id===uid&&x.current_signal));await assert.rejects(admin.fraud(other),x=>x.code==='MS_FORBIDDEN');
+ const before=(await pool.query('SELECT spheres,seal_units,revision FROM magical_seal.players WHERE id=$1',[other])).rows[0];
+ const review={request:randomUUID(),player_id:other,decision:'monitor',reason:'Synthetic review'};
+ await assert.rejects(admin.review(other,review),x=>x.code==='MS_FORBIDDEN');const saved=await admin.review(uid,review);assert.deepEqual(await admin.review(uid,review),saved);await assert.rejects(admin.review(uid,{...review,decision:'escalated'}));
+ const q2=await admin.fraud(uid);assert.ok(q2.queue.some(x=>x.player_id===other&&x.decision==='monitor'&&!x.current_signal));assert.equal(q2.history.filter(x=>x.request_id===review.request).length,1);
+ await admin.review(uid,{...review,request:randomUUID(),decision:'cleared'});assert.ok(!(await admin.fraud(uid)).queue.some(x=>x.player_id===other));
+ assert.deepEqual((await pool.query('SELECT spheres,seal_units,revision FROM magical_seal.players WHERE id=$1',[other])).rows[0],before);
+ console.log('FRAUD DB PASS: real queue, durable review, duplicate protection, no balance changes');
  console.log('SYSTEM DB PASS: actual integrity checks and authorization');
  console.log('ECONOMY DB PASS: actual ledger, 3 periods, exact totals and authorization');
  console.log('ADMIN DB PASS: real aggregation, risk threshold, authorization, no Telegram IDs exposed');
