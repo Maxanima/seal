@@ -32,3 +32,4 @@ Magical_Seal_v94_3_Aporia_Trace.sql
 Magical_Seal_v94_5_Main_Snapshot.sql
 Magical_Seal_v94_6_Collection_Guard_History.sql
 Magical_Seal_v94_7_Runes_Level_Two.sql
+Magical_Seal_v94_8_Ranking_Sigil_Levels.sql
