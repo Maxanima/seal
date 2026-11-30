@@ -103,7 +103,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Promo Code Management',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("document.body.textContent.includes('TEST2026')")
  page.get_by_role('button',name='+ Create code',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
- page.get_by_label('Promo code',exact=True).evaluate("(el)=>{el.value='TEST2026';el.dispatchEvent(new Event('input'))}")
+ page.locator('.ms-promo-admin').get_by_label('Promo code',exact=True).evaluate("(el)=>{el.value='TEST2026';el.dispatchEvent(new Event('input'))}")
  page.get_by_role('button',name='Create & activate',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("window._promoWrites.length===1 && document.body.textContent.includes('LATEST ACTIVATIONS')")
  assert page.evaluate("window._promoWrites[0].max_uses")==100
