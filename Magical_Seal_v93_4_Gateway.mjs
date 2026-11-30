@@ -12,6 +12,7 @@ export function createGateway({rpc,login}){
  const uid=await sessions.authenticate(token);if(!uuid(uid))throw Error('Unauthorized');
  if(path==='/action'&&body.action==='ranking'){const metric=body.args?.metric;if(!['seal','figures','generations'].includes(metric))throw Error('Invalid metric');return rpc('global_ranking',{uid,metric});}
  if(path==='/action'&&body.action==='lifetime'&&uuid(body.request)){const ritual=body.args?.ritual;if(typeof ritual!=='string'||!/^lq(?:[1-9]|10|11)$/.test(ritual))throw Error('Invalid ritual');return rpc('claim_lifetime',{uid,req:body.request,ritual});}
+ if(path==='/action'&&body.action==='redeem_promo'&&uuid(body.request)){const code=body.args?.code;if(typeof code!=='string'||!/^[A-Za-z0-9_-]{4,48}$/.test(code.trim()))throw Object.assign(Error('Invalid promo'),{code:'22023'});return rpc('redeem_profile_promo',{uid,req:body.request,p_code:code.trim()});}
  if(path==='/snapshot')return rpc('server_snapshot',{uid});
  if(path==='/logout'){await sessions.revoke(token);return {ok:true};}
  if(path==='/action'&&uuid(body.request)&&['generate','mine','daily','ritual','collection','mastery','buy_case','open_case','equip_rune','buy_booster'].includes(body.action)){
