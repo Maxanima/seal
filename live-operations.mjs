@@ -24,6 +24,8 @@ export const liveOperationsSQL=`WITH bounds AS (
  WHERE r.created_at>=((b.today-29)::timestamp AT TIME ZONE 'UTC') AND r.created_at<=b.as_of GROUP BY 1
 ), signals AS (
  SELECT player_id FROM act WHERE created_at>=now()-interval '24 hours' GROUP BY player_id HAVING
+ count(*) FILTER(WHERE action='referral_registration' AND created_at>=now()-interval '1 hour')>=10 OR
+ count(*) FILTER(WHERE action='referral_registration')>=30 OR
  count(*) FILTER(WHERE action='referral_level10' AND created_at>=now()-interval '1 hour')>=10 OR
  count(*) FILTER(WHERE action='seal_generation_staging' AND created_at>=now()-interval '1 hour')>=600 OR
  count(*) FILTER(WHERE action='redeem_promo')>=10

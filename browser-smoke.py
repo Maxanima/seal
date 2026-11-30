@@ -78,6 +78,16 @@ with sync_playwright() as p:
  page.get_by_label('Dashboard metric').select_option('sphere_net',force=True)
  assert page.get_by_text('Period total: -60',exact=True).count()==1
  print('Live Operations UI: default dashboard, period switch, signed net trend')
+ page.evaluate("""() => {const previous=window.fetch;window._lateEconomy=null;window.fetch=async(path,opts)=>{if(path==='/admin/economy'&&window._lateEconomy===null)return new Promise(resolve=>{window._lateEconomy=()=>resolve({ok:true,json:async()=>({as_of:'2026-11-30T12:00:00Z',spheres_supply:'99999',seal_units_supply:'0',periods:[],scenarios:[]})});});return previous(path,opts);};}""")
+ page.get_by_role('button',name='Economy Analytics',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("typeof window._lateEconomy==='function'")
+ page.get_by_role('button',name='Live Operations',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.textContent.includes('LIVE OPERATIONS')")
+ page.evaluate("window._lateEconomy()")
+ page.wait_for_function("!Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Economy Analytics').disabled")
+ assert page.get_by_text('Current Spheres supply · 99999',exact=True).count()==0
+ assert page.get_by_text('LIVE OPERATIONS',exact=True).count()==1
+ print('Admin navigation: delayed previous response cannot overwrite live dashboard')
  page.get_by_role('button',name='Overview',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("document.body.textContent.includes('Registered players · 100')")
  assert page.get_by_text('Accounts for review · 1',exact=True).count()==1

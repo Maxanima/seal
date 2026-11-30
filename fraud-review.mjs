@@ -1,7 +1,7 @@
 import {validPlayerId} from './snapshot-scope.mjs';
 import {Rejected} from './audit-errors.mjs';
 // Signals from successful server operations, not proof of abuse.
-export const fraudSQL=`WITH counts AS (
+export const fraudSQL=`WITH action_counts AS (
  SELECT player_id,
  count(*) FILTER(WHERE action='referral_registration' AND created_at>=now()-interval '1 hour') AS referrals_hour,
  count(*) FILTER(WHERE action='referral_registration') AS referrals_day,
@@ -9,6 +9,15 @@ export const fraudSQL=`WITH counts AS (
  count(*) FILTER(WHERE action='seal_generation_staging' AND created_at>=now()-interval '1 hour') AS generations_hour,
  count(*) FILTER(WHERE action='redeem_promo') AS promos_day
  FROM magical_seal.actions WHERE created_at>=now()-interval '24 hours' GROUP BY player_id
+), link_counts AS (
+ SELECT sponsor_id AS player_id,count(*) FILTER(WHERE created_at>=now()-interval '1 hour') AS referrals_hour,count(*) AS referrals_day
+ FROM magical_seal.referrals WHERE created_at>=now()-interval '24 hours' GROUP BY sponsor_id
+), counts AS (
+ SELECT coalesce(a.player_id,r.player_id) AS player_id,
+ greatest(coalesce(a.referrals_hour,0),coalesce(r.referrals_hour,0)) AS referrals_hour,
+ greatest(coalesce(a.referrals_day,0),coalesce(r.referrals_day,0)) AS referrals_day,
+ coalesce(a.level10_hour,0) AS level10_hour,coalesce(a.generations_hour,0) AS generations_hour,coalesce(a.promos_day,0) AS promos_day
+ FROM action_counts a FULL JOIN link_counts r USING(player_id)
 ), latest AS (
  SELECT DISTINCT ON (player_id) player_id,decision,reason,created_at FROM magical_seal.fraud_review_events
  ORDER BY player_id,created_at DESC,request_id DESC
