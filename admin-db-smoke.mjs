@@ -15,5 +15,8 @@ try{
  await assert.rejects(admin.overview(other),e=>e.code==='MS_FORBIDDEN');
  const r=await admin.overview(uid);assert.ok(r.players>=2);assert.ok(r.referral_registrations_24h>=10);assert.ok(r.review.some(v=>v.player_id===uid&&Number(v.referrals_hour)===10));
  assert.ok(!r.review.some(v=>v.player_id===other));assert.ok(!JSON.stringify(r).includes('telegram_id'));
+ const e=await admin.economy(uid);await assert.rejects(admin.economy(other),x=>x.code==='MS_FORBIDDEN');assert.equal(e.periods.length,3);
+ for(const p of e.periods){const v=p.sources.find(x=>x.action==='referral_registration'&&x.currency==='SPHERES');assert.ok(BigInt(v.credits)>=2000n);for(const t of p.totals){assert.equal(BigInt(t.net),BigInt(t.credits)-BigInt(t.debits));const rows=p.sources.filter(x=>x.currency===t.currency);assert.equal(BigInt(t.credits),rows.reduce((sum,x)=>sum+BigInt(x.credits),0n));assert.equal(BigInt(t.debits),rows.reduce((sum,x)=>sum+BigInt(x.debits),0n));}}
+ console.log('ECONOMY DB PASS: actual ledger, 3 periods, exact totals and authorization');
  console.log('ADMIN DB PASS: real aggregation, risk threshold, authorization, no Telegram IDs exposed');
 }finally{await pool.end();}

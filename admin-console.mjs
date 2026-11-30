@@ -1,3 +1,4 @@
+import {economySQL,economyScenarios} from './economy-analytics.mjs';
 // Read-only operational console. Authentication is the existing verified Telegram session.
 // Explicit operator allowlist, disabled by default. Never trust client-supplied IDs.
 export function adminIds(csv=''){
@@ -49,5 +50,13 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
   pending=(async()=>{const r=await pool.query({text:overviewSQL,query_timeout:5000});const data=r.rows[0]?.result;if(!data)throw Error('Overview unavailable');cached={at:now(),data};return data;})();
   try{return await pending;}finally{pending=null;}
  }
- return {permitted,overview};
+ let economyCached=null,economyPending=null;
+ async function economy(uid){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  if(economyCached&&now()-economyCached.at<60000)return economyCached.data;
+  if(economyPending)return economyPending;
+  economyPending=(async()=>{const r=await pool.query({text:economySQL,query_timeout:8000});const data=r.rows[0]?.result;if(!data)throw Error('Economy unavailable');const report={...data,scenarios:economyScenarios()};economyCached={at:now(),data:report};return report;})();
+  try{return await economyPending;}finally{economyPending=null;}
+ }
+ return {permitted,overview,economy};
 }
