@@ -37,3 +37,4 @@ Magical_Seal_v94_9_Profile_Promo.sql
 Magical_Seal_v94_10_Spheres_Promo.sql
 Magical_Seal_v94_11_Aporia_Three_Hour_Refill.sql
 Magical_Seal_v94_12_Referral_Status.sql
+Magical_Seal_v94_13_Referral_Reward_Increase.sql

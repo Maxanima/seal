@@ -6,12 +6,12 @@ BEGIN
  INSERT INTO magical_seal.players(id,telegram_id,total_xp) VALUES(sponsor,900000000011,300) RETURNING invite_code INTO code;
  a:=magical_seal.exchange_referral_login(900000000012,repeat('a',64),ts,ARRAY['circle','triangle','star','ring'],repeat('b',64),86400,code);
  friend:=(a->>'player_id')::uuid;
- SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>150 THEN RAISE EXCEPTION 'registration payout'; END IF;
+ SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>300 THEN RAISE EXCEPTION 'registration payout'; END IF;
  a:=magical_seal.exchange_referral_login(900000000012,repeat('c',64),ts,NULL,repeat('d',64),86400,code);
- SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>150 THEN RAISE EXCEPTION 'repeat registration payout'; END IF;
+ SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>300 THEN RAISE EXCEPTION 'repeat registration payout'; END IF;
  UPDATE magical_seal.players SET total_xp=4500 WHERE id=friend;
  UPDATE magical_seal.players SET total_xp=4501 WHERE id=friend;
- SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>250 THEN RAISE EXCEPTION 'level payout'; END IF;
+ SELECT spheres INTO n FROM magical_seal.players WHERE id=sponsor; IF n<>600 THEN RAISE EXCEPTION 'level payout'; END IF;
  PERFORM magical_seal.apply_currency_action(friend,req,'seal_generation_staging',0,10000000);
  PERFORM magical_seal.apply_currency_action(friend,req,'seal_generation_staging',0,10000000);
  SELECT seal_units INTO x FROM magical_seal.players WHERE id=sponsor; IF x<>500000 THEN RAISE EXCEPTION 'generation payout'; END IF;
