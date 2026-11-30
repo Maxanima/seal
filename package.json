@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node start.mjs",
+    "start": "NODE_EXTRA_CA_CERTS=/tmp/magical-seal-supabase-ca.crt node start.mjs",
     "test": "node --test *_Tests.mjs *_Tests.cjs tests.mjs",
-    "preflight": "node beta-preflight.mjs",
+    "preflight": "curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 25 'https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt' -o /tmp/magical-seal-supabase-ca.crt && NODE_EXTRA_CA_CERTS=/tmp/magical-seal-supabase-ca.crt node beta-preflight.mjs",
     "db:install": "node db-install.mjs",
     "test:db": "node real-db-smoke.mjs"
   },
