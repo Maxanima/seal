@@ -1,3 +1,4 @@
+import {liveOperationsSQL} from './live-operations.mjs';
 import {referralHolds,releaseReferral} from './referral-protection.mjs';
 import {restrictionList,restrictionCommand} from './account-restrictions.mjs';
 import {promoList,promoDetail,promoCommand} from './promo-management.mjs';
@@ -95,5 +96,13 @@ export function adminConsole(pool,ids,{now=Date.now,cacheMs=15000}={}){
  async function restrictionWrite(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return restrictionCommand(pool,uid,ids,body);}
  async function referralPending(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return referralHolds(pool,body);}
  async function referralRelease(uid,body){if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});return releaseReferral(pool,uid,body);}
- return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite,restrictions,restrictionWrite,referralPending,referralRelease};
+ let liveCached=null,livePending=null;
+ async function live(uid){
+  if(!await permitted(uid))throw Object.assign(Error('Forbidden'),{code:'MS_FORBIDDEN'});
+  if(liveCached&&now()-liveCached.at<60000)return liveCached.data;
+  if(livePending)return livePending;
+  livePending=(async()=>{const r=await pool.query({text:liveOperationsSQL,query_timeout:8000});const data=r.rows[0]?.result;if(!data)throw Error('Live operations unavailable');liveCached={at:now(),data};return data;})();
+  try{return await livePending;}finally{livePending=null;}
+ }
+ return {permitted,overview,economy,system,fraud,review,players,player,promos,promo,promoWrite,restrictions,restrictionWrite,referralPending,referralRelease,live};
 }

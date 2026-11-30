@@ -68,7 +68,17 @@ with sync_playwright() as p:
  assert admin.count()==1 and admin.evaluate("el=>el.hidden && getComputedStyle(el).display==='none'")
  page.evaluate("""() => {const previous=window.fetch;window._snap.admin_access=true;window._snap.revision='3';window.fetch=async(path,opts)=>{if(path==='/admin/overview')return {ok:true,json:async()=>({players:100,new_players_24h:7,active_players_24h:22,valid_session_players:15,spheres_supply:'25000',seal_units_supply:'10000000000',generations_24h:33,referral_registrations_24h:10,referral_level10_24h:1,active_listings:3,flagged_accounts:1,as_of:'2026-11-30T00:00:00Z',review:[{player_id:'<img src=x onerror=alert(1)>',referrals_hour:10,referrals_day:10,level10_hour:0,generations_hour:0}]})};return previous(path,opts);};Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("!Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/live')return {ok:true,json:async()=>({as_of:'2026-11-30T12:00:00Z',today:'2026-11-30',players:100,new_24h:7,active_24h:22,generations_24h:33,spheres_supply:'25000',seal_units_supply:'10000000000',risk_signals:1,escalated_reviews:0,pending_referrals:2,restricted_accounts:0,active_campaigns:1,active_listings:3,days:Array.from({length:30},(_,i)=>({day:'2026-11-'+String(i+1).padStart(2,'0'),registrations:1,active_accounts:2,generations:3,mines:1,referrals:0,sphere_net:'-2',seal_net:'1000000000'}))})};return previous(path,opts);};}""")
  admin.evaluate("(el)=>el.click()")
+ page.wait_for_function("document.body.textContent.includes('LIVE OPERATIONS')")
+ assert page.get_by_role('img',name='Registrations chart',include_hidden=True).count()==1
+ assert page.get_by_text('Period total: 7',exact=True).count()==1
+ page.get_by_label('Dashboard period').select_option('30',force=True)
+ assert page.get_by_text('Period total: 30',exact=True).count()==1
+ page.get_by_label('Dashboard metric').select_option('sphere_net',force=True)
+ assert page.get_by_text('Period total: -60',exact=True).count()==1
+ print('Live Operations UI: default dashboard, period switch, signed net trend')
+ page.get_by_role('button',name='Overview',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("document.body.textContent.includes('Registered players · 100')")
  assert page.get_by_text('Accounts for review · 1',exact=True).count()==1
  assert page.get_by_text('<img src=x onerror=alert(1)>',exact=True).count()==1

@@ -82,6 +82,9 @@ try{
  const approval={request:randomUUID(),friend_id:pending.holds[0].friend_id,reason:'Synthetic verification'};await assert.rejects(admin.referralRelease(other,approval),x=>x.code==='MS_FORBIDDEN');
  const releases=await Promise.all([admin.referralRelease(uid,approval),admin.referralRelease(uid,approval)]);assert.deepEqual(releases[0],releases[1]);await assert.rejects(admin.referralRelease(uid,{...approval,request:randomUUID()}));
  state=await rs();assert.equal(state.reward_spheres,'2200');assert.equal(state.pending_registrations,1);assert.equal(state.pending_spheres,'200');assert.equal((await admin.referralPending(uid,{})).history.length,1);
+ const live=await admin.live(uid);assert.equal(live.days.length,30);assert.equal(live.days.at(-1).day,live.today);assert.equal(Number(live.pending_referrals),1);assert.ok(Number(live.risk_signals)>=1);assert.ok(live.days.reduce((n,d)=>n+Number(d.referrals),0)>=12);assert.ok(BigInt(live.spheres_supply)>0n);
+ const exactLive=(await pool.query("SELECT count(*) AS players,coalesce(sum(spheres),0)::text AS spheres_supply FROM magical_seal.players")).rows[0];assert.equal(Number(live.players),Number(exactLive.players));assert.equal(live.spheres_supply,exactLive.spheres_supply);await assert.rejects(admin.live(other),x=>x.code==='MS_FORBIDDEN');
+ console.log('LIVE OPS DB PASS: 30 UTC days, actual balances, referral links and pending rewards, access control');
  console.log('REFERRAL PROTECTION DB PASS: burst hold, concurrent registration, retry, authorized release, exact ledger, no duplicate');
  console.log('RESTRICTIONS DB PASS: old session and login denied, routes blocked, lift and expiry, audit, protected admins, unchanged balances');
  console.log('PROMO DB PASS: creation, retry, cap, real redemption, disable/enable, audit history, authorization');

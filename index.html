@@ -6542,6 +6542,69 @@ function mergeSnapshot(reply,base,known){
   void load();
  }
  referralProtectionButton.onclick=openReferralProtection;
+ const liveButton=document.createElement('button');liveButton.type='button';liveButton.className='profile-shortcut';liveButton.textContent='Live Operations';
+ const overviewButton=document.createElement('button');overviewButton.type='button';overviewButton.className='profile-shortcut';overviewButton.textContent='Overview';
+ const adminNav=document.createElement('div');adminNav.className='ms-admin-nav';adminTitle.after(adminNav);
+ const navItems=[liveButton,overviewButton,economyButton,systemButton,fraudButton,playersButton,promoAdminButton,restrictionsButton,referralProtectionButton];adminNav.append(...navItems);
+ const liveStyle=document.createElement('style');liveStyle.textContent=`
+ .ms-admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+ .ms-admin-nav button{min-width:0;min-height:42px;font:600 11px system-ui;overflow-wrap:anywhere;margin:0;padding:8px 5px}
+ .ms-admin-nav button[aria-current=true]{border-color:#c8a96e;background:#2a2114;color:#efcf91}
+ .ms-live-chart{width:100%;height:auto;display:block;min-height:100px}
+ .ms-live-chart text{font:10px system-ui;fill:#b5aaa0}
+ .ms-live-select{width:100%;min-height:40px;background:#090909;color:#dfc38a;border:1px solid #675338;border-radius:8px;padding:6px;font:13px system-ui}
+ `;document.head.append(liveStyle);
+ let liveSequence=0;
+ function chooseAdminNav(button){for(const b of navItems)b.setAttribute('aria-current',String(b===button));}
+ function openLive(){
+  if(!gameReady||snap?.admin_access!==true||adminDetails.hidden)return;
+  chooseAdminNav(liveButton);const n=++liveSequence;adminBody.replaceChildren();adminStatus.textContent='Loading live operations…';
+  const panel=document.createElement('div');panel.className='ms-promo-admin';adminBody.append(panel);
+  const active=()=>panel.isConnected&&snap?.admin_access===true&&!adminDetails.hidden&&n===liveSequence;
+  const el=(tag,cls,txt,parent)=>{const e=document.createElement(tag);e.className=cls;if(txt!==null)e.textContent=txt;if(parent)parent.append(e);return e;};
+  const card=parent=>el('div','pa-card',null,parent);
+  const btn=(label,fn,parent)=>{const b=el('button','',label,parent);b.type='button';b.onclick=fn;return b;};
+  const small=(txt,parent)=>el('div','pa-small',txt,parent);
+  const fmt=v=>Number(v).toLocaleString('en-GB');
+  const signed=v=>{const x=BigInt(v||0);return (x<0n?'−':'')+sealRewardText(x<0n?-x:x);};
+  function metric(label,value,parent,color){const m=el('div','pa-metric',null,parent);small(label,m);const val=el('strong','',String(value),m);if(color)val.style.color=color;}
+  function render(d){
+   if(!active())return;panel.replaceChildren();
+   const head=card(panel);el('div','pa-head','LIVE OPERATIONS',head);small('Server snapshot · '+new Date(d.as_of).toLocaleString(),head);btn('Refresh dashboard',openLive,head);
+   const g=el('div','pa-grid',null,head);
+   for(const [label,value] of [['Registered players',d.players],['New accounts · 24h',d.new_24h],['Accounts with actions · 24h',d.active_24h],['Generations · 24h',d.generations_24h]])metric(label,fmt(value),g);
+   const balances=card(panel);el('div','pa-head','CURRENCY IN PLAYER BALANCES',balances);const bg=el('div','pa-grid',null,balances);metric('Spheres',d.spheres_supply,bg,'#00d4ff');metric('$SEAL',sealRewardText(d.seal_units_supply),bg,'#dfc38a');
+   const risk=card(panel);el('div','pa-head','REVIEW & OPERATIONS',risk);const rg=el('div','pa-grid',null,risk);
+   for(const [label,value,target] of [['Risk signals',d.risk_signals,fraudButton],['Escalated reviews',d.escalated_reviews,fraudButton],['Pending referral rewards',d.pending_referrals,referralProtectionButton],['Restricted accounts',d.restricted_accounts,restrictionsButton],['Active promo campaigns',d.active_campaigns,promoAdminButton],['Active market listings',d.active_listings,overviewButton]]){
+    const m=el('div','pa-metric',null,rg);small(label,m);el('strong','',fmt(value),m);btn('Open',()=>target.click(),m);
+   }
+   small('Risk signals count actual referral registrations and successful actions; signals are not proof of fraud. Accounts with actions may include passive rewards, not online users.',risk);
+   const trends=card(panel);el('div','pa-head','ACTIVITY TRENDS · UTC',trends);
+   const selectors=el('div','pa-grid',null,trends);
+   const period=el('select','ms-live-select',null,selectors);period.setAttribute('aria-label','Dashboard period');for(const v of [7,30]){const o=el('option','',v+' days',period);o.value=v;}period.value='7';
+   const measure=el('select','ms-live-select',null,selectors);measure.setAttribute('aria-label','Dashboard metric');
+   for(const [v,l] of [['registrations','Registrations'],['active_accounts','Accounts with actions'],['generations','Generations'],['mines','Mining claims'],['referrals','Referral links'],['sphere_net','Sphere net ledger'],['seal_net','SEAL net ledger']]){const o=el('option','',l,measure);o.value=v;}
+   const chart=el('div','',null,trends),total=small('',trends);
+   const table=el('details','profile-fold',null,trends);el('summary','','Daily values',table);const values=el('div','',null,table);
+   function draw(){
+    const rows=(d.days||[]).slice(-Number(period.value)),key=measure.value;chart.replaceChildren();values.replaceChildren();if(!rows.length){small('No data',chart);return;}
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 150');svg.setAttribute('class','ms-live-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label',measure.selectedOptions[0].textContent+' chart');
+    const nums=rows.map(r=>Number(r[key])/(key==='seal_net'?1e10:1)),max=Math.max(0,...nums),min=Math.min(0,...nums),span=max-min||1;
+    const y=v=>10+100*(max-v)/span,zero=y(0),w=290/rows.length;
+    const node=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!=null)e.textContent=txt;svg.append(e);return e;};
+    node('line',{x1:10,x2:310,y1:zero,y2:zero,stroke:'#675338','stroke-width':1},null);
+    nums.forEach((v,i)=>{const bar=node('rect',{x:10+i*w+1,y:Math.min(zero,y(v)),width:Math.max(1,w-2),height:Math.abs(zero-y(v)),fill:v<0?'#d67474':'#c8a96e',opacity:i===nums.length-1?.6:1},null);const t=document.createElementNS(ns,'title');t.textContent=rows[i].day+': '+(key==='seal_net'?signed(rows[i][key]):rows[i][key]);bar.append(t);});
+    node('text',{x:10,y:135},rows[0].day.slice(5));node('text',{x:310,y:135,'text-anchor':'end'},rows.at(-1).day.slice(5));chart.append(svg);
+    const sum=rows.reduce((s,r)=>s+BigInt(r[key]),0n);total.textContent=(key==='active_accounts'?'Sum of account-days: ':'Period total: ')+(key==='seal_net'?signed(sum):sum.toString());
+    for(const r of rows)small(r.day+(r.day===d.today?' (partial)':'')+' · '+(key==='seal_net'?signed(r[key]):r[key]),values);
+   }
+   period.onchange=measure.onchange=draw;draw();
+   small('Today is incomplete. Net ledger flows include transfers and exclude starter grants; they are not token issuance. Reports are cached for up to 60 seconds.',trends);
+   adminStatus.textContent='Updated '+new Date(d.as_of).toLocaleString();
+  }
+  api('/admin/live').then(render).catch(()=>{if(active()){panel.replaceChildren();small('Dashboard unavailable. Try again.',panel);btn('Retry',openLive,panel);adminStatus.textContent='Live operations unavailable.';}});
+ }
+ liveButton.onclick=openLive;
  function renderAdminOverview(data){
   adminBody.replaceChildren();
   const metrics=[['Registered players',data.players],['New players · 24h',data.new_players_24h],['Active accounts · 24h',data.active_players_24h],['Accounts with valid sessions',data.valid_session_players],['Spheres supply',data.spheres_supply],['$SEAL supply',sealRewardText(data.seal_units_supply)],['Generations · 24h',data.generations_24h],['Referral registrations · 24h',data.referral_registrations_24h],['Referral level 10 · 24h',data.referral_level10_24h],['Active market listings',data.active_listings],['Accounts for review',data.flagged_accounts]];
@@ -6549,7 +6612,9 @@ function mergeSnapshot(reply,base,known){
   const note=document.createElement('p');note.textContent='Review signals only. No automatic bans. Showing up to 50 accounts.';note.style.cssText='font:12px system-ui;color:var(--text-dim);margin:12px 0';adminBody.append(note);
   for(const item of data.review||[]){const row=document.createElement('div');row.className='protocol-row';const id=document.createElement('strong');id.textContent=String(item.player_id);const reasons=document.createElement('p');reasons.textContent='Referrals 1h / 24h: '+item.referrals_hour+' / '+item.referrals_day+' · Level 10 rewards 1h: '+item.level10_hour+' · Generations 1h: '+item.generations_hour;row.append(id,reasons);adminBody.append(row);}
  }
- adminButton.onclick=async()=>{if(!gameReady||snap?.admin_access!==true||adminButton.disabled)return;adminButton.disabled=true;adminDetails.hidden=false;adminStatus.textContent='Loading…';try{const data=await api('/admin/overview');if(snap?.admin_access!==true||adminDetails.hidden)return;renderAdminOverview(data);adminStatus.textContent='Updated '+new Date(data.as_of).toLocaleString();}catch(e){adminBody.replaceChildren();adminStatus.textContent='Access denied or server unavailable.';}finally{adminButton.disabled=false;}};
+ overviewButton.onclick=async()=>{if(!gameReady||snap?.admin_access!==true||overviewButton.disabled)return;chooseAdminNav(overviewButton);overviewButton.disabled=true;adminBody.replaceChildren();const marker=document.createElement('div');adminBody.append(marker);adminStatus.textContent='Loading…';try{const data=await api('/admin/overview');if(snap?.admin_access!==true||adminDetails.hidden||!marker.isConnected)return;renderAdminOverview(data);adminStatus.textContent='Updated '+new Date(data.as_of).toLocaleString();}catch(e){if(marker.isConnected){adminBody.replaceChildren();adminStatus.textContent='Access denied or server unavailable.';}}finally{overviewButton.disabled=false;}};
+ for(const b of navItems)if(b!==liveButton&&b!==overviewButton){const old=b.onclick;b.onclick=(...args)=>{chooseAdminNav(b);return old?.apply(b,args);};}
+ adminButton.onclick=()=>{if(!gameReady||snap?.admin_access!==true)return;adminDetails.hidden=false;openLive();};
  const recover=document.createElement('button');recover.className='profile-shortcut';recover.textContent='Refresh / Recover pending action';recover.onclick=()=>run(async()=>{if(!uid)return;const p=readPending();if(p){const r=await mutate(p.path,p.b);if(p.b.action==='generate')renderGeneration(r);if(r.invoiceUrl)window.Telegram?.WebApp?.openInvoice(r.invoiceUrl,()=>run(async()=>{await refresh();document.getElementById('aporia-frame')?.contentWindow?.msUpdateRemoteShop?.();}));}else await refresh();notice('Server state refreshed');});document.getElementById('profile-page-settings').append(recover);
  for(const id of ['discovery-preview','reset-progress-btn','reset-confirm-row']){const el=document.getElementById(id);if(el)el.style.display='none';}
  for(const el of document.querySelectorAll('[id^="dev-"],.arc-profile-dev'))el.style.display='none';
