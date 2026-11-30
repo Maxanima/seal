@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {adminConsole,adminIds} from './admin-console.mjs';
 const db=new URL(process.env.DATABASE_URL);
 if(process.env.CONFIRM_DISPOSABLE_TEST!=='YES'||!['localhost','127.0.0.1','[::1]'].includes(db.hostname)||db.pathname!=='/magical_seal_test')throw Error('Disposable local database only');
-const pool=new pg.Pool({connectionString:db,max:2});
+const pool=new pg.Pool({connectionString:db.href,max:2});
 try{
  const uid=randomUUID(),other=randomUUID();
  await pool.query('SELECT magical_seal.provision_account($1,$2,$3)',[uid,'930000000001',['circle','triangle','star','ring']]);
