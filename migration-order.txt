@@ -34,3 +34,4 @@ Magical_Seal_v94_6_Collection_Guard_History.sql
 Magical_Seal_v94_7_Runes_Level_Two.sql
 Magical_Seal_v94_8_Ranking_Sigil_Levels.sql
 Magical_Seal_v94_9_Profile_Promo.sql
+Magical_Seal_v94_10_Spheres_Promo.sql
