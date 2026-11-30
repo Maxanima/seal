@@ -20,3 +20,11 @@ jobs:
       - name: Tear down disposable database
         if: always()
         run: docker compose -p magical-seal-local-test down -v
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser-smoke.py
