@@ -927,6 +927,16 @@ html,body{max-width:100%;overflow:hidden}
 @keyframes arcaneGlyphBreath{0%,100%{opacity:.9}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.rune-card.owned .rune-icon-wrap>svg,.rsl-filled .rsl-icon>svg{animation:none}}
 </style>
+<style id="ritual-overview-style">
+.ritual-overview{border:1px solid #59482e;border-radius:12px;padding:12px;margin:0 0 12px;background:linear-gradient(145deg,#15110b,#090807);color:#d9bd87}
+.ritual-head,.ritual-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ritual-head strong{font-family:Cinzel,serif;font-size:12px;letter-spacing:.6px}.ritual-head span,.ritual-meta{font-size:10px;color:#bcb5a9}
+.ritual-meter{height:5px;border-radius:4px;background:#29231b;margin:10px 0 6px;overflow:hidden}.ritual-meter i{display:block;height:100%;background:#c8a96e;border-radius:4px}
+.ritual-ready{font-size:13px;color:#dfc48f;font-weight:600;margin:10px 0}.ritual-note{font:10px/1.5 system-ui;color:#a99e8f;margin:8px 0 0}
+.ritual-refresh{font:10px system-ui;color:#dfc48f;background:#17130e;border:1px solid #59482e;border-radius:6px;padding:7px 10px;margin-top:8px}
+#quest-badge.show{width:auto;min-width:13px;height:13px;line-height:13px;text-align:center;font-size:9px;padding:0 3px;background:#c8a96e;color:#080808;box-shadow:none;right:0;top:0}
+.qc-claim-btn:disabled{opacity:.45}
+</style>
 </head>
 <!-- Full-screen background layer -->
 <div id="bg-layer" style="position:fixed;inset:0;z-index:0;background:#000000;transition:background 0.8s ease"></div>
@@ -1838,7 +1848,7 @@ const CODEX_ENTRIES=[
   {id:'cx_runes9',icon:'ᛟ',name:'Rune Sage',desc:'Own 9 or more runes.',color:'#ffd700',reward:'+60 XP',check:(s,ur)=>ur.length>=9,countKey:null,goal:9},
   {id:'cx_allslots',icon:'⭕',name:'Fully Attuned',desc:'All three rune slots equipped.',color:'#00fff7',reward:'+40 XP',check:(s,ur,rs)=>rs.filter(Boolean).length===3,countKey:null,goal:3},
   {id:'cx_figs4',icon:'◈',name:'Four Elements',desc:'Own 4 different figure types.',color:'#ff80ab',reward:'+40 XP',check:s=>s.uniqueShapesOwned>=4,countKey:'uniqueShapesOwned',goal:4},
-  {id:'cx_figs8',icon:'✦',name:'Master Collector',desc:'Own all 8 figure types.',color:'#00fff7',reward:'+200 XP',check:s=>s.uniqueShapesOwned>=8,countKey:'uniqueShapesOwned',goal:8},
+  {id:'cx_figs8',icon:'✦',name:'Master Collector',desc:'Own 8 different figure types.',color:'#00fff7',reward:'+200 XP',check:s=>s.uniqueShapesOwned>=8,countKey:'uniqueShapesOwned',goal:8},
 ];
 
 const ACHIEVEMENTS=[
@@ -1864,7 +1874,7 @@ const ACHIEVEMENTS=[
   {id:'ach_mine250',icon:'⛏',name:'Crystal Hunter',desc:'Mined 250 times.',color:'#77cc99',check:s=>s.totalMines>=250},
   {id:'ach_mine500',icon:'⛏',name:'Ancient Miner',desc:'Mined 500 times.',color:'#77cc99',check:s=>s.totalMines>=500},
   {id:'ach_mine1000',icon:'⛏',name:'Eternal Excavator',desc:'Mined 1000 times.',color:'#77cc99',check:s=>s.totalMines>=1000},
-  {id:'ach_gallery5',icon:'🖼',name:'Curator',desc:'5 seals saved to gallery.',color:'#cc99cc',check:s=>s.gallerySaves>=5},
+  {id:'ach_gallery5',icon:'🖼',name:'Curator',desc:'Generate 5 non-common seals for the Gallery.',color:'#cc99cc',check:s=>s.gallerySaves>=5},
   {id:'ach_fig4',icon:'◈',name:'Shape Master',desc:'Own 4 different figure types.',color:'#ff80ab',check:s=>s.uniqueShapesOwned>=4},
   {id:'ach_fig8',icon:'✦',name:'Architect',desc:'Own all 8 figure types.',color:'#00fff7',check:s=>s.uniqueShapesOwned>=8},
 ];
@@ -3831,7 +3841,7 @@ function buildCodex(){
     {type:'ring',   icon:'◎', name:'Ring — Resonance', desc:'Two concentric circles form a resonance chamber. The space between them amplifies frequencies invisible to ordinary perception.'},
     {type:'triangle',icon:'△',name:'Triangle — Manifestation',desc:'Three points are the minimum for a stable magical structure. A triangle seals always carry raw creative force.'},
     {type:'pentagon',icon:'⬠',name:'Pentagon — Harmony', desc:'Five points mirror the five classical elements. Pentagon seals are said to balance chaotic energies and bring fortune.'},
-    {type:'star',   icon:'★', name:'Star — Aspiration', desc:'Five rays reaching outward, seeking connection with distant energies. Star seals amplify earning potential.'},
+    {type:'star',   icon:'★', name:'Star — Aspiration', desc:'Five rays reaching outward, seeking connection with distant energies. Their rarity follows the same rules as all other figures.'},
     {type:'compass',icon:'✦', name:'Compass — Navigation', desc:'Eight directions guide practitioners through magical dimensions. The compass has guided seekers for millennia.'},
     {type:'tri',    icon:'▲', name:'Tri — Trinity', desc:'Three sharp focal spikes channel power through concentrated points. The tristar focuses raw magical potential into a single axis.'},
     {type:'diamond',icon:'◆', name:'Diamond — Clarity', desc:'Curved facets bend and focus magical light. Diamond seals reveal hidden meanings in otherwise ordinary combinations.'},
@@ -3855,7 +3865,7 @@ function buildCodex(){
       body.appendChild(row);
     }
     if(chapter==='seals'){
-      const rules=document.createElement('div');rules.className='arc-codex-note';rules.textContent='Shape and colour are scored separately: three matching = 2 points, four matching = 4 points. Lucky Touch adds 1 point. Speed, size and direction do not affect rarity.';body.appendChild(rules);
+      const rules=document.createElement('div');rules.className='arc-codex-note';rules.textContent='Shape and colour are scored separately: three matching = 2 points, four matching = 4 points. Speed, size and direction do not affect rarity.';body.appendChild(rules);
       rarities.forEach(([key,name,color,rule])=>{
         const count=key==='common'?Math.max(0,(stats.total||0)-rarities.slice(1).reduce((n,r)=>n+(stats[r[0]]||0),0)):(stats[key]||0);
         const card=document.createElement('details');card.className='arc-codex-entry';card.style.setProperty('--cx',color);
@@ -4254,8 +4264,8 @@ function updateBadgeCount(){
 }
 function buildAchievements(){
   const el=document.getElementById('tab-ach-q');
-  const count=Object.keys(achievementsUnlocked).length;
-  el.innerHTML=`<div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-align:center;margin-bottom:12px">${count}/${ACHIEVEMENTS.length} achievements unlocked</div><div class="ach-grid"></div>`;
+  const count=ACHIEVEMENTS.filter(a=>!!achievementsUnlocked[a.id]).length;
+  el.innerHTML=`<section class="ritual-overview"><div class="ritual-head"><strong>Achievements</strong><span>${count}/${ACHIEVEMENTS.length}</span></div><div class="ritual-meter"><i style="width:${100*count/ACHIEVEMENTS.length}%"></i></div><div class="ritual-meta"><span>${count} unlocked</span><span>${ACHIEVEMENTS.length-count} remaining</span></div><p class="ritual-note">Permanent milestones · Unlock automatically</p></section><div class="ach-grid"></div>`;
   const grid=el.querySelector('.ach-grid');
   [...ACHIEVEMENTS].sort((a,b)=>(achievementsUnlocked[b.id]?1:0)-(achievementsUnlocked[a.id]?1:0)).forEach(a=>{
     const unlocked=!!achievementsUnlocked[a.id];
@@ -4263,7 +4273,7 @@ function buildAchievements(){
     const card=document.createElement('div');
     card.className='ach-card'+(unlocked?' unlocked':'');
     card.style.setProperty('--ac',a.color);
-    card.innerHTML=`${unlocked?'<div class="ach-check">✓</div>':''}<div class="ach-icon" style="${unlocked?`color:${a.color};text-shadow:0 0 12px ${a.color}`:''}"> ${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${unlocked&&ts?`<div class="ach-date">${new Date(ts).toLocaleDateString()}</div>`:''}`;
+    card.innerHTML=`${unlocked?'<div class="ach-check">✓</div>':''}<div class="ach-icon" style="${unlocked?`color:${a.color};text-shadow:0 0 12px ${a.color}`:''}"> ${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${unlocked&&typeof ts==='number'&&ts>0?`<div class="ach-date">${new Date(ts).toLocaleDateString()}</div>`:''}`;
     grid.appendChild(card);
   });
 }
@@ -4315,16 +4325,16 @@ const LIFETIME_QUESTS=[
   {id:'lq4',icon:'◈',text:'Get 3 Mythic seals',goal:3,track:'mythic',reward:{xp:120,spheres:30}},
   {id:'lq5',icon:'⊛',text:'Get a Legendary seal',goal:1,track:'legendary',reward:{xp:250,spheres:60}},
   {id:'lq6',icon:'✦',text:'Get an Ethereal seal',goal:1,track:'ethereal',reward:{xp:700,spheres:120}},
-  {id:'lq7',icon:'🔥',text:'Reach a 5× streak',goal:5,track:'maxStreak',reward:{xp:40,spheres:10}},
+  {id:'lq7',icon:'🔥',text:'Generate 5 consecutive non-common seals',goal:5,track:'maxStreak',reward:{xp:40,spheres:10}},
   {id:'lq8',icon:'ᚠ',text:'Own 6 runes',goal:6,track:null,reward:{xp:80,spheres:20}},
   {id:'lq9',icon:'⛏',text:'Mine 5 times',goal:5,track:'totalMines',reward:{xp:50,spheres:15}},
   {id:'lq10',icon:'◈',text:'Collect 4 different figure types',goal:4,track:'uniqueShapesOwned',reward:{xp:80,spheres:20}},
-  {id:'lq11',icon:'✦',text:'Collect all 8 figure types',goal:8,track:'uniqueShapesOwned',reward:{xp:250,spheres:60}},
+  {id:'lq11',icon:'✦',text:'Collect 8 different figure types',goal:8,track:'uniqueShapesOwned',reward:{xp:250,spheres:60}},
 ];
 const DAILY_QUESTS=[
   {id:'dq1',icon:'🔮',text:'Generate 15 seals today',goal:15,track:'dailyTotal',reward:{xp:20,spheres:6}},
   {id:'dq2',icon:'✧',text:'Get 2 Rare+ seals today',goal:2,track:'dailyRarePlus',reward:{xp:35,spheres:10}},
-  {id:'dq3',icon:currencyIcon('sphere'),text:'Spend 30 Spheres today',goal:30,track:'dailySpheresSpent',reward:{xp:25,spheres:8}},
+  {id:'dq3',icon:currencyIcon('sphere'),text:'Generate 30 seals today',goal:30,track:'dailySpheresSpent',reward:{xp:25,spheres:8}},
 ];
 const WEEKLY_QUESTS=[
  {id:'wq1',text:'Generate 100 seals this week',goal:100,track:'total',reward:{xp:100,spheres:20}},
@@ -4362,13 +4372,14 @@ function checkQuests(){
   // dailyStats counters are incremented directly at each event; do NOT overwrite here
   updateQuestBadge();
 }
-function updateQuestBadge(){
-  const hasLife=LIFETIME_QUESTS.some(q=>!questClaimed[q.id]&&(questProgress[q.id]||0)>=q.goal);
-  const hasDaily=DAILY_QUESTS.some(q=>!questClaimed['d_'+q.id]&&(dailyStats[q.track]||0)>=q.goal);
-  checkWeeklyReset();
-  const hasWeekly=WEEKLY_QUESTS.some(q=>!questClaimed['w_'+q.id]&&questValue(q,'weekly')>=q.goal);
-  document.getElementById('quest-badge').classList.toggle('show',hasLife||hasDaily||hasWeekly);
-}
+let ritualPeriods={day:null,week:null};
+function ritualUtcPeriod(type,now=Date.now()){const d=new Date(now);d.setUTCHours(0,0,0,0);if(type==='weekly')d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
+function ritualPeriodCurrent(type,now=Date.now()){return !MS_SERVER||type==='lifetime'||ritualPeriods[type==='daily'?'day':'week']===ritualUtcPeriod(type,now);}
+function ritualResetLabel(type,now=Date.now()){const start=Date.parse(ritualUtcPeriod(type,now)+'T00:00:00Z'),end=start+(type==='weekly'?7:1)*86400000,n=Math.max(0,Math.ceil((end-now)/1000));return (Math.floor(n/86400)?Math.floor(n/86400)+'d ':'')+[Math.floor(n%86400/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':');}
+function ritualSummary(type,defs){const prefix=type==='daily'?'d_':type==='weekly'?'w_':'',current=ritualPeriodCurrent(type),claimed=current?defs.filter(q=>!!questClaimed[prefix+q.id]):[],ready=current&&level>=DISCOVERY_LEVELS.rituals?defs.filter(q=>!questClaimed[prefix+q.id]&&questValue(q,type)>=q.goal):[];return {claimed:claimed.length,ready:ready.length,complete:current?defs.filter(q=>questClaimed[prefix+q.id]||questValue(q,type)>=q.goal).length:0,total:defs.length,spheres:ready.reduce((n,q)=>n+q.reward.spheres,0),xp:ready.reduce((n,q)=>n+q.reward.xp,0)};}
+function updateQuestBadge(){checkWeeklyReset();const n=ritualSummary('daily',DAILY_QUESTS).ready+ritualSummary('weekly',WEEKLY_QUESTS).ready+ritualSummary('lifetime',LIFETIME_QUESTS).ready;const badge=document.getElementById('quest-badge');badge.classList.toggle('show',n>0);badge.textContent=n?String(n):'';badge.setAttribute('aria-label',n+' ritual rewards ready');}
+function updateRitualClock(){document.querySelectorAll('[data-ritual-clock]').forEach(el=>{const type=el.dataset.ritualClock;if(!ritualPeriodCurrent(type)){el.textContent='New period · Refresh progress';el.closest('[data-ritual-summary]')?.parentElement?.querySelectorAll('.qc-claim-btn').forEach(b=>b.disabled=true);}else el.textContent='Resets in '+ritualResetLabel(type);});}
+setInterval(()=>{if(!document.hidden&&document.getElementById('quests-panel')?.classList.contains('open')){updateRitualClock();updateQuestBadge();}},1000);
 // Single stroke language for daily and lifetime quest icons (no emoji in quest cards).
 const ARCANE_QUEST_ICONS={
  dq1:'<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
@@ -4392,13 +4403,17 @@ function buildQuestList(type){
   const isDaily=type==='daily',isWeekly=type==='weekly';
   const defs=isDaily?DAILY_QUESTS:isWeekly?WEEKLY_QUESTS:LIFETIME_QUESTS;
   const el=document.getElementById(isDaily?'tab-daily-q':isWeekly?'tab-weekly-q':'tab-lifetime-q');
-  el.innerHTML=isWeekly?'<div class="arc-badge-summary">Weekly Rituals · Resets Monday, local time · Up to 100 Spheres + 350 XP</div>':'';
-  defs.forEach(q=>{
+  const sum=ritualSummary(type,defs),current=ritualPeriodCurrent(type);
+  const heading=isDaily?'Daily Rituals':isWeekly?'Weekly Rituals':'Lifetime Rituals';
+  const reset=type==='lifetime'?'Permanent progress':isDaily?'Resets daily at 00:00 UTC':'Resets Monday at 00:00 UTC';
+  el.innerHTML='<section class="ritual-overview" data-ritual-summary><div class="ritual-head"><strong>'+heading+'</strong><span>'+sum.claimed+'/'+sum.total+' claimed</span></div><div class="ritual-meter"><i style="width:'+100*sum.complete/sum.total+'%"></i></div><div class="ritual-meta"><span>'+sum.complete+' completed</span><span>'+sum.ready+' ready to claim</span></div><div class="ritual-ready">'+sum.spheres+' Spheres · '+sum.xp+' XP ready</div><div class="ritual-meta"><span>'+reset+'</span>'+(type==='lifetime'?'':'<span data-ritual-clock="'+type+'"></span>')+'</div>'+((MS_SERVER&&type!=='lifetime')?'<button class="ritual-refresh" type="button" onclick="msRefreshRituals()">Refresh progress</button>':'')+(isDaily?'<p class="ritual-note">Generation attempts count even if a rune refunds the Sphere.</p>':isWeekly?'<p class="ritual-note">Up to 100 Spheres + 350 XP. Complete the three main goals to unlock the weekly bonus.</p>':'<p class="ritual-note">One-time rewards. No reset.</p>')+'</section>';
+  const ordered=[...defs].sort((a,b)=>{const rank=q=>questClaimed[(isDaily?'d_':isWeekly?'w_':'')+q.id]?2:questValue(q,type)>=q.goal?0:1;return rank(a)-rank(b);});
+  ordered.forEach(q=>{
     const key=(isDaily?'d_':isWeekly?'w_':'')+q.id;
-    const prog=questValue(q,type);
+    const prog=current?questValue(q,type):0;
     const done=prog>=q.goal;
-    const claimed=questClaimed[key];
-    const pct=Math.min(100,Math.round(prog/q.goal*100));
+    const claimed=current&&questClaimed[key];
+    const pct=claimed?100:Math.min(100,Math.round(prog/q.goal*100));
     const div=document.createElement('div');
     div.className='quest-card'+(claimed?' quest-done':'')+(done&&!claimed?' quest-complete':'');
     const reward=[q.reward.xp?`+${q.reward.xp} XP`:'',q.reward.spheres?`+${q.reward.spheres} Spheres`:''].filter(Boolean).join(' · ');
@@ -4417,6 +4432,7 @@ function buildQuestList(type){
       ${done&&!claimed?`<button class="qc-claim-btn" onclick="claimQuest('${key}',${q.reward.xp},${q.reward.spheres||0})">Claim</button>`:claimed?'<div class="qc-check">✓</div>':''}`;
     el.appendChild(div);
   });
+  updateRitualClock();
 }
 // Add quest card CSS once
 if(!document.getElementById('quest-card-css')){
@@ -5506,7 +5522,7 @@ window.openPanel=function(id){
   if(id==='profile-panel'){updateProfileStats();updateMiningBtn();buildBgGrid();}
   if(id==='shop-panel')buildShop();
   if(id==='profile-panel'){checkLoginStreak();}
-  if(id==='quests-panel'){checkDailyReset();const b=panel.querySelector('.ptab.active')||panel.querySelector('.ptab');if(b)b.click();updateQuestBadge();}
+  if(id==='quests-panel'){checkDailyReset();const b=panel.querySelector('.ptab.active')||panel.querySelector('.ptab');if(b)b.click();updateQuestBadge();if(MS_SERVER&&(!ritualPeriodCurrent('daily')||!ritualPeriodCurrent('weekly')))void window.msRefreshRituals?.();}
   if(id==='lb-panel')buildLeaderboard();
 };
 
@@ -6306,6 +6322,7 @@ restorePreferences();renderReferral();window.msReferralMiningBonus=Number(s.refe
   activeBoosters=Object.fromEntries((s.boosters||[]).filter(b=>BOOSTERS.some(x=>x.id===b.booster)&&Number.isFinite(Date.parse(b.expires_at))).map(b=>{const def=BOOSTERS.find(x=>x.id===b.booster);return [b.booster,{end:Date.parse(b.expires_at),icon:def.icon,name:def.name}];}));
   aporiaProgress={loot:{},cores:{},mastery:{},equipped:null,octagram:!!s.octagram};for(const c of s.cores){aporiaProgress.cores[c.name]=c.stage;aporiaProgress.mastery[c.name]={xp:c.mastery_xp,color:c.color_level-1};if(c.equipped)aporiaProgress.equipped=c.name;}syncOctagram();
   initStreakV2();Object.assign(streakV2,{count:Number(s.streak?.streak||0),best:Number(s.streak?.best||0),lastClaimDay:s.streak?.last_claim||'',continuityDay:s.streak?.continuity_day||'',freezes:Number(s.inventory.chrono_crystal||0),milestones:Object.fromEntries((s.milestones||[]).map(x=>[x,true]))});loginStreak=streakV2.count;dailyClaimed=streakV2.lastClaimDay===streakUtcDay();
+  ritualPeriods={day:s.rituals?.day??null,week:s.rituals?.week??null};
   const p=s.rituals?.progress||{};dailyStats={dailyTotal:p.dq1||0,dailyRarePlus:p.dq2||0,dailySpheresSpent:p.dq3||0,lastDailyDate:new Date().toDateString(),weekly:{key:weekKey(),total:p.wq1||0,rarePlus:p.wq2||0,mines:p.wq3||0}};questClaimed=Object.fromEntries((s.rituals?.claimed||[]).map(x=>[(x.startsWith('dq')?'d_':'w_')+x,true]));for(const id of s.lifetime?.claimed||[])questClaimed[id]=true;questProgress={...(s.lifetime?.progress||{})};stats.maxStreak=Number(questProgress.lq7||0);
   collectionMilestonesClaimed=(s.unlocks||[]).filter(x=>x.startsWith('collection_')).map(x=>Number(x.slice(11)));codexDiscovered=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('cx_')).map(x=>[x,true]));achievementsUnlocked=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('ach_')).map(x=>[x,true]));
   sealOfDayTarget={shapes:s.daily_seal.shapes,date:new Date().toDateString()};sealOfDayDone=s.daily_seal.completed;msStorage.setItem('ms5_mine',s.mine_at?Date.parse(s.mine_at):0);miningCycleBonus=Number(s.mining?.cycle_bonus||0)/100;
@@ -6359,7 +6376,8 @@ function mergeSnapshot(reply,base,known){
  doMine=()=>run(async()=>{const r=await act('mine');if(r){playRaritySound('mining');notice('Mining reward collected');renderArcMining();}});
  window.claimDailyReward=()=>run(async()=>{const r=await act('daily',{mode:['reset','second-chance','freeze-available'].includes(streakStatus())?'restart':'claim'});if(r){closeDailyModal();notice('Daily reward claimed');}});
  window.useStreakFreeze=()=>run(async()=>{await act('daily',{mode:'freeze'});showDailyModal();});window.claimStreakMilestone=()=>run(()=>act('daily',{mode:'milestone'}));
- window.claimQuest=(key)=>run(async()=>{const id=String(key).replace(/^[dw]_/,'');if(/^lq(?:[1-9]|10|11)$/.test(id)){await act('lifetime',{ritual:id});buildQuestList('lifetime');updateQuestBadge();return;}if(!/^[dw]q[1-4]$/.test(id))throw Error('Invalid ritual');await act('ritual',{ritual:id,period:id.startsWith('dq')?snap.rituals.day:snap.rituals.week});buildQuestList(id.startsWith('dq')?'daily':'weekly');});
+ window.msRefreshRituals=()=>run(async()=>{if(inFlight||!gameReady)return;inFlight=true;try{await refresh();const panel=document.getElementById('quests-panel');if(panel.classList.contains('open'))panel.querySelector('.ptab.active')?.click();}finally{inFlight=false;}});
+ window.claimQuest=(key)=>run(async()=>{const id=String(key).replace(/^[dw]_/,'');if(/^lq(?:[1-9]|10|11)$/.test(id)){await act('lifetime',{ritual:id});buildQuestList('lifetime');updateQuestBadge();return;}if(!/^[dw]q[1-4]$/.test(id))throw Error('Invalid ritual');const type=id.startsWith('dq')?'daily':'weekly';if(!ritualPeriodCurrent(type)){await window.msRefreshRituals();notice('New period. Review updated rituals.');return;}await act('ritual',{ritual:id,period:id.startsWith('dq')?snap.rituals.day:snap.rituals.week});buildQuestList(id.startsWith('dq')?'daily':'weekly');});
  claimCollectionMilestone=(target)=>{run(async()=>{await act('collection',{target});buildFigGrid();notice('Collection reward claimed');});return false;};
  window.claimMasteryReward=(u,kind)=>run(async()=>{const f=figureCollection.find(x=>String(x.uid)===String(u));if(!f)throw Error('Figure unavailable');await act('mastery',{figure:f.instanceId,kind});buildFigGrid();openFigureDetails(f.uid);});
  window.startPayment=(pack)=>run(async()=>{if(snap?.checkout_enabled===false)throw Error('Purchases are disabled during closed beta');if(!window.Telegram?.WebApp?.openInvoice)throw Error('Open inside Telegram');const r=await mutate('/stars/order',{request:crypto.randomUUID(),pack:Number(pack)});if(r.invoiceUrl)window.Telegram.WebApp.openInvoice(r.invoiceUrl,()=>run(refresh));});
