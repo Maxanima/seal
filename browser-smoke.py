@@ -306,6 +306,18 @@ with sync_playwright() as p:
  assert page.get_by_role('button',name='Sign out other sessions',exact=True).is_disabled()
  assert not errs,errs
  print('Account Security UI PASS: counts, cancellation, confirmed revoke, current session preserved')
+ # Privacy request is a draft only until explicit support confirmation.
+ page.get_by_text('Privacy & Data',exact=True).click()
+ assert page.get_by_role('link',name='Read beta data notice',exact=True).get_attribute('href')=='/privacy'
+ page.get_by_role('button',name='Request privacy assistance',exact=True).click()
+ sd.get_by_label('Category',exact=True).wait_for()
+ assert sd.get_by_label('Category',exact=True).input_value()=='account'
+ assert sd.get_by_label('Subject',exact=True).input_value()=='Privacy request'
+ assert sd.get_by_label('Description',exact=True).input_value()==''
+ sd.get_by_role('button',name='Close',exact=True).click()
+ assert not errs,errs
+ print('Privacy UI PASS: notice link, account-linked unsent request draft')
+
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
