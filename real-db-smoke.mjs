@@ -61,7 +61,13 @@ try{
 
  assert.equal((await post('/stars/order',{request:randomUUID(),pack:10},s)).status,422);check('real payment creation disabled');
  // Privileged fixture setup solely on the disposable database: marketplace gate and funded buyers.
- await admin.query('UPDATE magical_seal.players SET total_xp=122500,seal_units=20000000000 WHERE id=ANY($1::uuid[])',[[seller,buyer,other]]);
+ await admin.query('UPDATE magical_seal.players SET total_xp=122500 WHERE id=ANY($1::uuid[])',[[seller,buyer,other]]);
+ // Fund synthetic marketplace fixtures through the ledger, not an unrecorded balance edit.
+ for(const uid of [seller,buyer,other]){
+  const current=BigInt((await admin.query('SELECT seal_units FROM magical_seal.players WHERE id=$1',[uid])).rows[0].seal_units);
+  const delta=20000000000n-current;
+  if(delta!==0n)await admin.query("SELECT magical_seal.apply_currency_action($1,$2,'test_fixture_funding',0,$3)",[uid,randomUUID(),delta.toString()]);
+ }
  const f=(await admin.query("INSERT INTO magical_seal.figures(player_id,shape,color,size,speed,direction,mastery_xp,seals_generated,resonance_claimed) VALUES($1,'ring','#39FF14',170,3,1,500,40,true),($1,'diamond','#FFD300',170,3,1,500,40,true) RETURNING id",[seller])).rows.map(r=>r.id);
  const price='10000000000';const listed=await market(s,'list',f[0],price);assert.equal(listed.status,200,JSON.stringify(listed.body));const lid=listed.body.listing.id;
  const catalogue=await ok('/market',{op:'catalog',view:'explore'},b);assert.ok(catalogue.items.some(x=>x.id===lid));

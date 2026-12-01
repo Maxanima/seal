@@ -1,0 +1,17 @@
+-- Isolated restore only. Do not use this file to modify the source.
+\set ON_ERROR_STOP on
+DO $verify$
+BEGIN
+ IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relkind IN ('r','p'))<>42 THEN RAISE EXCEPTION 'Unexpected table count for release 94.5.1'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity) THEN RAISE EXCEPTION 'RLS missing'; END IF;
+ IF has_schema_privilege('anon','magical_seal','USAGE') OR has_schema_privilege('authenticated','magical_seal','USAGE') OR EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relkind IN ('r','p','v','m') AND (has_table_privilege('anon',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR has_table_privilege('authenticated',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))) OR EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='magical_seal' AND (has_function_privilege('anon',p.oid,'EXECUTE') OR has_function_privilege('authenticated',p.oid,'EXECUTE'))) THEN RAISE EXCEPTION 'Public ACL violation'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='ms_runtime' AND (rolsuper OR rolbypassrls OR rolcanlogin)) THEN RAISE EXCEPTION 'Unsafe isolated runtime role'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND (NOT i.indisvalid OR NOT i.indisready)) THEN RAISE EXCEPTION 'Invalid index'; END IF;
+ IF EXISTS(SELECT 1 FROM magical_seal.sessions) OR EXISTS(SELECT 1 FROM magical_seal.telegram_login_proofs) THEN RAISE EXCEPTION 'Credentials must be excluded from owner backup'; END IF;
+ IF EXISTS(SELECT 1 FROM magical_seal.star_prices) THEN RAISE EXCEPTION 'Unexpected payment packs in free beta archive'; END IF;
+ IF EXISTS(SELECT 1 FROM magical_seal.players WHERE spheres<0 OR seal_units<0 OR total_xp<0) OR EXISTS(SELECT 1 FROM magical_seal.inventory WHERE quantity<0) THEN RAISE EXCEPTION 'Negative balance or inventory'; END IF;
+ IF EXISTS(WITH sums AS (SELECT player_id,coalesce(sum(delta) FILTER(WHERE currency='SPHERES'),0) AS spheres,coalesce(sum(delta) FILTER(WHERE currency='SEAL_UNITS'),0) AS seal FROM magical_seal.ledger GROUP BY player_id) SELECT 1 FROM magical_seal.players p LEFT JOIN sums s ON s.player_id=p.id WHERE p.spheres<>100+coalesce(s.spheres,0) OR p.seal_units<>coalesce(s.seal,0)) THEN RAISE EXCEPTION 'Ledger mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM magical_seal.figures f WHERE f.market_reserved AND NOT EXISTS(SELECT 1 FROM magical_seal.market_listings m WHERE m.figure_id=f.id AND m.status='active')) OR EXISTS(SELECT 1 FROM magical_seal.market_listings m LEFT JOIN magical_seal.figures f ON f.id=m.figure_id WHERE m.status='active' AND (f.id IS NULL OR NOT f.market_reserved OR f.player_id<>m.seller)) THEN RAISE EXCEPTION 'Marketplace mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM magical_seal.aporia_reserve WHERE daily<0 OR daily>20 OR bonus<0 OR paid<0 OR fates<0) OR EXISTS(SELECT 1 FROM magical_seal.support_tickets WHERE seen_version<0 OR seen_version>reply_version) THEN RAISE EXCEPTION 'Invalid reserves or support state'; END IF;
+END $verify$;
+SELECT 'RESTORE STRUCTURAL AND ECONOMIC CHECKS PASS';

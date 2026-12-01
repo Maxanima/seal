@@ -26,4 +26,21 @@ gpg --batch --decrypt "${archive[0]}" | "$tmp/bin/pg_restore" -l > "$tmp/toc"
 grep -q 'TABLE DATA magical_seal players' "$tmp/toc"
 grep -q 'TABLE DATA magical_seal ledger' "$tmp/toc"
 if grep -Eq 'TABLE DATA magical_seal (sessions|telegram_login_proofs) ' "$tmp/toc"; then echo 'Session data unexpectedly included'; exit 1; fi
-echo 'ENCRYPTED BACKUP DRILL PASS: checksum, decryption, archive data, session exclusions; disposable database only'
+# Compare actual restored encrypted data against the quiescent synthetic source.
+source_fp=$("$tmp/bin/psql" -X -q -At -v ON_ERROR_STOP=1 < restore-game-fingerprint.sql | sha256sum)
+source_fp=${source_fp%% *}
+(
+ unset DATABASE_URL PGPASSWORD DOCKER_HOST DOCKER_CONTEXT
+ export CONFIRM_MAGICAL_SEAL_RESTORE=ISOLATED
+ # Explicitly use the local socket and official image for this disposable CI test.
+ docker --host unix:///var/run/docker.sock pull postgres:17
+ # Rejection checks must run before a container is created.
+ cp "${archive[0]}.sha256" "$tmp/checksum"
+ printf 'invalid\n' > "${archive[0]}.sha256"
+ if bash restore-game.sh "${archive[0]}"; then echo 'Corrupt checksum accepted'; exit 1; fi
+ cp "$tmp/checksum" "${archive[0]}.sha256"
+ if CONFIRM_MAGICAL_SEAL_RESTORE=NO bash restore-game.sh "${archive[0]}"; then echo 'Missing isolated confirmation accepted'; exit 1; fi
+ bash restore-game.sh "${archive[0]}" | tee "$tmp/restore-result"
+ grep -Fx "RESTORE DATA FINGERPRINT: $source_fp" "$tmp/restore-result"
+)
+echo 'ENCRYPTED BACKUP DRILL PASS: checksum, decryption, actual isolated restore, content fingerprints match, session exclusions; disposable database only'
