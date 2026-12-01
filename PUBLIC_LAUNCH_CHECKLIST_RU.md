@@ -50,3 +50,6 @@
 
 ## Решение владельца
 Запуск массовой рекламы, активация checkout, изменение тарифа и отправка приглашений не авторизованы этим аудитом. Статусы P0-1..6 остаются OPEN. Вести закрытие по доказательствам, а не по условному проценту готовности. Ссылки: OPERATIONS_RU.md, PRIVACY_OPERATIONS_RU.md, TERMS_OPERATIONS_RU.md, RELEASE_READINESS_RU.md.
+
+## Итог CI и внешней проверки
+PR #10: public probe 46643449194, regression 46643448956, interface 46643449357 — success. 209/209, SQL/HTTP/load/restore/encrypted backup и браузер, mobile. Внешние GET 01.12.2026 12:10 UTC: /health HTTP 200 589ms; /ready 200 309ms; /privacy 200 188ms; /terms 200 171ms; content checks true. Одиночные измерения, не нагрузочный тест. Изменились только документация и one-shot probe/CI; повторный deploy не требуется. Все P0 остаются OPEN.
