@@ -961,7 +961,7 @@ html,body{overscroll-behavior:none}
 #rune-slots-ring .rune-slot-el{left:0;top:0;will-change:transform}
 #sealCanvas{touch-action:manipulation;transition:none}
 #click-hint{bottom:4px;max-width:100%;font-size:10px;letter-spacing:1px;white-space:nowrap;text-align:center}
-#canvas-inner:has(#rune-slots-ring:not(.hidden) .rune-slot-el.filled) #click-hint{visibility:hidden}
+
 #rarity-flash{left:var(--visible-x);right:auto;width:var(--visible-w);top:calc(var(--visible-y) + var(--hud-height,110px) + 3px)!important;height:36px}
 #seal-slots-hud{max-width:100%;gap:8px}
 #seal-slots-hud .seal-slot-pip{width:38px;height:38px;min-width:38px;padding:0;background:#090807;display:grid;place-items:center}
@@ -987,8 +987,42 @@ dialog{max-width:calc(var(--visible-w) - 24px);max-height:calc(var(--visible-h) 
 .ms-news-text,.ms-support-message p{user-select:text;-webkit-user-select:text}
 button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #e8c788;outline-offset:2px}
 @media(max-width:359px){#top-bar #avatar-btn{width:36px!important;height:36px!important}#info-label-text{max-width:54px!important}#resources-bar{max-width:60vw}#bottom-nav .nav-btn{font-size:7.5px}.panel{padding-inline:10px}.panel-tabs .ptab{font-size:9px}.gallery-grid,.archive918-grid{grid-template-columns:minmax(0,1fr)}.fcs-btn,.booster-btn{padding-inline:7px}.fcs-info,.booster-info{font-size:11px}}
-@media(max-height:500px){:root{--stage-bottom:48px;--stage-gap:3px;--nav-h:calc(52px + env(safe-area-inset-bottom,0px))}#history-feed{display:none}#seal-slots-hud{top:calc(var(--visible-y) + var(--visible-h) - var(--nav-h) - var(--edge,5px) - 42px)!important}#click-hint{display:none!important}#bottom-nav .nav-btn{height:44px!important}}
+@media(max-height:500px){:root{--stage-bottom:48px;--stage-gap:3px;--nav-h:calc(52px + env(safe-area-inset-bottom,0px))}#history-feed{display:none}#seal-slots-hud{top:calc(var(--visible-y) + var(--visible-h) - var(--nav-h) - var(--edge,5px) - 42px)!important}#bottom-nav .nav-btn{height:44px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+<style id="ui-polish-19-1">
+#top-bar{grid-template-columns:minmax(0,1fr) minmax(0,auto);column-gap:12px!important}
+#player-info{gap:10px!important;align-self:stretch}
+#player-info .info-block{flex:1;justify-content:center;gap:4px;min-width:0}
+#top-bar .info-label{display:flex!important;align-items:center;gap:7px;font-size:12px!important;letter-spacing:.25px!important;color:#e4d4bb!important}
+#info-label-text{max-width:none!important;flex:1;min-width:0}
+.hud-level{font:600 10px system-ui,sans-serif;color:#e7c88b;white-space:nowrap;flex:none;letter-spacing:.3px}
+#top-bar .info-val{font:500 11px system-ui,sans-serif!important;color:#bcab90;letter-spacing:.1px}
+#xp-bar-wrap{width:100%!important;max-width:none;height:5px;background:#29231a;border:1px solid #3f3424;border-radius:4px;box-sizing:border-box;margin:1px 0 0}
+#xp-bar-fill{background:linear-gradient(90deg,#8e6a37,#e7c88b);box-shadow:0 0 5px #c8a96e66;border-radius:3px}
+#resources-bar{max-width:min(43vw,260px)!important;column-gap:7px!important;row-gap:2px!important}
+#resources-bar .res-val{font-size:clamp(10px,3.2vw,13px)!important;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#resources-bar .res-pill{min-width:0;max-width:100%}
+#hud-tools{gap:6px 8px!important;flex-wrap:nowrap}
+#hud-actions{flex:1 1 0;display:grid;grid-template-columns:minmax(38px,.7fr) minmax(48px,1fr) minmax(64px,1.2fr);gap:4px;align-items:stretch}
+#hud-actions #tutorial-info,#hud-actions #rune-toggle-btn,#hud-actions #seal-of-day{width:100%!important;height:44px!important;min-height:44px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px!important;padding:2px!important;border:1px solid #3c3226!important;border-radius:8px!important;background:linear-gradient(160deg,#17130e,#0a0907)!important;color:#dac4a0!important;font:500 8px system-ui,sans-serif!important;letter-spacing:.1px!important;text-transform:none!important;white-space:nowrap;box-shadow:none!important;opacity:1}
+#hud-actions #tutorial-info[hidden],#hud-actions .discovery-hidden{display:none!important}
+#hud-actions #rune-toggle-btn{color:#c7a1ed!important}#hud-actions #rune-toggle-btn.runes-hidden{color:#8e8273!important}
+#hud-actions #seal-of-day{color:#e8c788!important;gap:1px!important}
+.hud-util-glyph{width:17px;height:17px;display:block;margin:auto}
+#rune-toggle-icon{display:block}#rune-toggle-label{white-space:nowrap}
+.hud-goal-title{display:flex;align-items:center;gap:2px}.hud-goal-title .hud-util-glyph{width:14px;height:14px}
+#seal-of-day-icons{font-size:11px;line-height:12px;letter-spacing:1px}
+#hud-actions #seal-of-day-check{position:absolute;right:2px;top:2px}
+#hud-actions #seal-of-day{position:relative!important}
+#canvas-wrap{box-sizing:border-box;padding-bottom:24px}
+#click-hint{bottom:6px;font-size:9px;letter-spacing:3px;white-space:nowrap;color:#a99f93;animation:pulseHint 2.5s ease-in-out infinite;visibility:visible}
+.achievement-glyph{width:46px;height:46px;display:block;margin:0 auto;filter:drop-shadow(0 0 3px var(--art-color))}
+.ach-card:not(.unlocked) .achievement-glyph{filter:none;opacity:.7}.ach-card .ach-icon{margin:0 0 8px;text-shadow:none!important}.ach-card{min-height:128px;text-align:center}.ach-name{font-size:11px;line-height:1.35}.ach-desc{font-size:10px;line-height:1.45}
+.chest-art{display:inline-block;vertical-align:middle;color:var(--art-color);filter:drop-shadow(0 0 3px var(--art-color));max-width:100%;height:auto}
+.fcs-icon{width:58px!important;filter:none!important}.fcs-icon .chest-art{width:58px}.dd-icon .chest-art{width:32px}.ob-feat-glyph .chest-art{width:28px}.ob-seal-icon .chest-art{width:86px}#shop-chests-tab .chest-art{width:18px}#daily-modal-icon .chest-art{width:105px;height:auto;filter:drop-shadow(0 0 5px var(--art-color))}
+@media(max-width:359px){#top-bar{column-gap:7px!important}#top-bar #avatar-btn{width:38px!important;height:38px!important}#player-info{gap:7px!important}#top-bar .info-label{font-size:11px!important;gap:4px}.hud-level{font-size:9px}#hud-tools #mine-widget{min-width:100px!important;padding-right:5px!important}#hud-actions{gap:3px!important;grid-template-columns:minmax(33px,.7fr) minmax(48px,1fr) minmax(61px,1.15fr)}#hud-actions #tutorial-info,#hud-actions #rune-toggle-btn,#hud-actions #seal-of-day{font-size:7.5px!important}}
+@media(prefers-reduced-motion:reduce){#click-hint{animation:none!important;opacity:.7}}
 </style>
 </head>
 <!-- Full-screen background layer -->
@@ -1025,7 +1059,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
       <circle cx="22" cy="22" r="21" fill="none" stroke="rgba(200,169,110,0.5)" stroke-width="1"/>
     </svg></button>
     <div class="info-block">
-      <span class="info-label"><span id="info-label-text">Seal Mage</span> · Lv.<span id="level-val">1</span></span>
+      <span class="info-label"><span id="info-label-text">Seal Mage</span><span class="hud-level">LV <span id="level-val">1</span></span></span>
       <span class="info-val"><span id="xp-val">0</span>/<span id="xp-max">100</span> xp</span>
       <div id="xp-bar-wrap"><div id="xp-bar-fill" style="width:0%"></div></div>
     </div>
@@ -1040,9 +1074,9 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
       <span class="res-val" id="seal-amount">0.000</span><span class="seal-ticker">$SEAL</span>
     </div>
   </div>
-  <div id="hud-tools"><div id="mine-widget" role="button" tabindex="0" aria-label="Open Arcane Mining"><div id="mine-dial" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#30291e" stroke-width="1.7"/><circle id="mine-ring-progress" cx="20" cy="20" r="17" fill="none" stroke="#c8a96e" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="106.814" stroke-dashoffset="106.814" transform="rotate(-90 20 20)"/><g transform="translate(8.8 8.8) scale(.933333)"><g transform="rotate(30 12 12)" fill="none" stroke="#e8c788" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 5.4Q3.6 6.9 1.7 12Q5.2 8.9 9.1 8.4M15.8 5.4Q20.4 6.9 22.3 12Q18.8 8.9 14.9 8.4M8.2 4.3H15.8L12 11Z M11 10V19H13V10 M10.2 19H13.8L12 22Z"/></g></g></svg></div><div id="mine-top-row"><span id="mine-label">ARCANE MINING</span><span id="mine-status">—</span></div><div id="mine-track" hidden><div id="mine-bar"></div></div></div><div id="hud-actions"><button id="tutorial-info" type="button" aria-label="Tutorials" title="Tutorials" hidden>i</button><button id="rune-toggle-btn" title="Toggle runes"><span id="rune-toggle-icon">◆</span><span id="rune-toggle-label">Runes</span></button><div id="seal-of-day" onclick="sealOfDayInfo()" style="position:fixed;top:98px;right:14px;z-index:40;display:none;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:13px;background:rgba(8,4,20,0.88);border:1px solid rgba(255,211,0,0.28);color:#ffd300;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);white-space:nowrap;font-family:'Cinzel',serif;letter-spacing:1px">
-  <span style="font-size:10px">🎯</span><span id="seal-of-day-icons"></span><span id="seal-of-day-check" style="display:none;color:var(--green)">✓</span>
-</div></div></div><div id="booster-hud"></div>
+  <div id="hud-tools"><div id="mine-widget" role="button" tabindex="0" aria-label="Open Arcane Mining"><div id="mine-dial" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#30291e" stroke-width="1.7"/><circle id="mine-ring-progress" cx="20" cy="20" r="17" fill="none" stroke="#c8a96e" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="106.814" stroke-dashoffset="106.814" transform="rotate(-90 20 20)"/><g transform="translate(8.8 8.8) scale(.933333)"><g transform="rotate(30 12 12)" fill="none" stroke="#e8c788" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 5.4Q3.6 6.9 1.7 12Q5.2 8.9 9.1 8.4M15.8 5.4Q20.4 6.9 22.3 12Q18.8 8.9 14.9 8.4M8.2 4.3H15.8L12 11Z M11 10V19H13V10 M10.2 19H13.8L12 22Z"/></g></g></svg></div><div id="mine-top-row"><span id="mine-label">ARCANE MINING</span><span id="mine-status">—</span></div><div id="mine-track" hidden><div id="mine-bar"></div></div></div><div id="hud-actions"><button id="tutorial-info" type="button" aria-label="Tutorials" title="Tutorials" hidden><svg class="hud-util-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11V16 M12 7.5V8"/></svg><span>Info</span></button><button id="rune-toggle-btn" title="Toggle runes"><span id="rune-toggle-icon"><svg class="hud-util-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L21 12 12 22 3 12Z M10 17V7L15 10 10 13"/></svg></span><span id="rune-toggle-label">Hide runes</span></button><button type="button" id="seal-of-day" onclick="sealOfDayInfo()" style="position:fixed;top:98px;right:14px;z-index:40;display:none;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:13px;background:rgba(8,4,20,0.88);border:1px solid rgba(255,211,0,0.28);color:#ffd300;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);white-space:nowrap;font-family:'Cinzel',serif;letter-spacing:1px">
+  <span class="hud-goal-title"><svg class="hud-util-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3V7 M12 17V21 M3 12H7 M17 12H21 M12 8L16 12 12 16 8 12Z"/></svg><span>Daily goal</span></span><span id="seal-of-day-icons"></span><span id="seal-of-day-check" style="display:none;color:var(--green)">✓</span>
+</button></div></div><div id="booster-hud"></div>
 </div>
 
 
@@ -1054,8 +1088,8 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
   <div id="canvas-inner">
     <canvas id="sealCanvas"></canvas><div id="premium-halo" aria-hidden="true"></div>
     <div id="rune-slots-ring"></div>
-    <div id="click-hint">Tap the Seal</div>
   </div>
+  <div id="click-hint">Tap the Seal</div>
 </div>
 
 <!-- MAIN SCREEN MINING WIDGET -->
@@ -1098,7 +1132,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
     <h2>Arcane Emporium</h2>
     <div class="panel-tabs">
       <button class="ptab active" onclick="shopTab(this,'shop-spheres')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.1"/><path d="M12 4.7 18.32 8.35V15.65L12 19.3 5.68 15.65V8.35Z M5.68 8.35 12 12 18.32 8.35 M12 12V19.3"/></svg>Spheres</button>
-      <button class="ptab" id="shop-chests-tab" onclick="shopTab(this,'shop-chests')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 11h18M10 10h4v5h-4z"/></svg>Chests<div class="nav-badge" id="chest-badge-inner" style="position:static;display:inline-block;margin-left:3px"></div></button>
+      <button class="ptab" id="shop-chests-tab" onclick="shopTab(this,'shop-chests')"><svg class="chest-art" viewBox="0 0 64 44" width="40" height="28" fill="none" aria-hidden="true" style="--art-color:#00D4FF"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18L12 8H52L57 18V37H7Z M7 18H57 M16 18V37 M48 18V37" stroke-width="1.6"/><path d="M22 13L32 9 42 13V31L32 39 22 31Z" stroke-width="1.2"/><path d="M32 14L40 23 32 32 24 23Z" stroke-width="1.8"/></g></svg>Chests<div class="nav-badge" id="chest-badge-inner" style="position:static;display:inline-block;margin-left:3px"></div></button>
       <button class="ptab" onclick="shopTab(this,'shop-boosters')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>Boost</button>
       <button class="ptab" onclick="shopTab(this,'shop-market')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5M4 21h16M6 10v8m6-8v8m6-8v8"/></svg>Market</button>
     </div>
@@ -1445,7 +1479,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
         <div class="ob-feat-text"><strong>Earn $SEAL</strong><span>Rare matching combinations reward you with tokens</span></div>
       </div>
       <div class="ob-feature-row">
-        <div class="ob-feat-glyph">📦</div>
+        <div class="ob-feat-glyph"><svg class="chest-art" viewBox="0 0 64 44" width="40" height="28" fill="none" aria-hidden="true" style="--art-color:#00D4FF"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18L12 8H52L57 18V37H7Z M7 18H57 M16 18V37 M48 18V37" stroke-width="1.6"/><path d="M22 13L32 9 42 13V31L32 39 22 31Z" stroke-width="1.2"/><path d="M32 14L40 23 32 32 24 23Z" stroke-width="1.8"/></g></svg></div>
         <div class="ob-feat-text"><strong>Collect &amp; upgrade</strong><span>Open cases for new figures, equip runes to multiply gains</span></div>
       </div>
     </div>
@@ -1464,12 +1498,12 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
 
   <!-- SLIDE 3 — Welcome Pack + Quick Tips -->
   <div id="ob-s3" class="ob-slide" style="display:none">
-    <div class="ob-seal-icon">📦</div>
+    <div class="ob-seal-icon"><svg class="chest-art" viewBox="0 0 64 44" width="40" height="28" fill="none" aria-hidden="true" style="--art-color:#00D4FF"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18L12 8H52L57 18V37H7Z M7 18H57 M16 18V37 M48 18V37" stroke-width="1.6"/><path d="M22 13L32 9 42 13V31L32 39 22 31Z" stroke-width="1.2"/><path d="M32 14L40 23 32 32 24 23Z" stroke-width="1.8"/></g></svg></div>
     <div class="ob-title-main" style="font-size:17px;margin-bottom:4px">Welcome Pack Ready!</div>
     <div class="ob-pack-banner">
       <div class="ob-pack-row"><span class="ob-pack-num">10×</span><span class="ob-pack-lbl">Figure Cases</span></div>
       <div class="ob-pack-row"><span class="ob-pack-num">3×</span><span class="ob-pack-lbl">Rune Chests</span></div>
-      <div style="font-size:9px;color:var(--text-dim);margin-top:8px;letter-spacing:0.5px">Head to 📦 Chests to open them</div>
+      <div style="font-size:9px;color:var(--text-dim);margin-top:8px;letter-spacing:0.5px">Head to Chests to open them</div>
     </div>
     <div class="ob-divider"></div>
     <div class="ob-tips">
@@ -1512,7 +1546,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
     <div style="font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);margin-bottom:10px;letter-spacing:2px">Only 4 Figures!</div>
     <div style="font-size:11px;color:var(--text-mid);line-height:1.6;margin-bottom:22px">You need at least 5 available figures to generate new seals.<br>Open <strong style="color:var(--gold)">Figure Cases</strong> to expand your collection. No Spheres are spent while generation is locked.</div>
     <div style="display:flex;flex-direction:column;gap:9px">
-      <button onclick="closeMinFigModal();setTimeout(()=>{openPanel('shop-panel');setTimeout(()=>{const btn=document.getElementById('shop-chests-tab');if(btn)shopTab(btn,'shop-chests');},60);},150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests 📦</button>
+      <button onclick="closeMinFigModal();setTimeout(()=>{openPanel('shop-panel');setTimeout(()=>{const btn=document.getElementById('shop-chests-tab');if(btn)shopTab(btn,'shop-chests');},60);},150)" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:12px;border-radius:12px;border:1.5px solid rgba(200,169,110,0.5);background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.06));color:var(--gold);cursor:pointer;width:100%;text-transform:uppercase">Open Chests</button>
       <button onclick="closeMinFigModal()" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--text-dim);cursor:pointer;width:100%;text-transform:uppercase">Close</button>
     </div>
   </div>
@@ -1859,13 +1893,14 @@ const SPEED_NORMALIZE={0.0005:0.001,0.001:0.001,0.002:0.003,0.003:0.003,0.004:0.
 function ordinaryTotal(){return ALL_SHAPES.length*240;}
 
 // ─── FIGURE CHEST TYPES (sold in shop, given from mining) ────
+function chestArt(kind='figure',size=40,open=false){const rune=kind==='rune',c=rune?'#DB89FF':'#00D4FF',hi=rune?'#FBE8FF':'#D5F8FF',mark=rune?'M26 30V15L35 21 26 25 35 31':'M32 14L40 23 32 32 24 23Z';return '<svg class="chest-art" viewBox="0 0 64 44" width="'+size+'" height="'+Math.round(size*44/64)+'" fill="none" aria-hidden="true" style="--art-color:'+c+'"><g stroke-linejoin="round" stroke-linecap="round"><path d="M7 18L12 8H52L57 18V37H7Z" fill="#09080D" stroke="'+c+'" stroke-width="1.5"/><path d="M7 18H57 M12 8L16 18V37 M52 8L48 18V37 M7 33H57" stroke="'+c+'" stroke-width=".9" opacity=".7"/><path d="M22 13L32 9 42 13V31L32 39 22 31Z" fill="#0A090E" stroke="'+c+'" stroke-width="1.15"/><path d="'+mark+'" stroke="'+c+'" stroke-width="4" opacity=".16"/><path d="'+mark+'" stroke="'+hi+'" stroke-width="1.6"/>'+(open?'<path d="M32 2V6 M22 3L25 6 M42 3L39 6" stroke="'+hi+'" stroke-width="1.3"/>':'')+'</g></svg>';}
 const FIG_CHEST_TYPES=[
-  {type:'figure_case',label:'Figure Case',icon:'📦',color:'#c8a96e',desc:'Contains 1 random figure from all 8 types. Each has unique size, speed, colour, and rotation.',pool:ALL_SHAPES,price:15},
+  {type:'figure_case',label:'Figure Case',icon:chestArt('figure',64),color:'#c8a96e',desc:'Contains 1 random figure from all 8 types. Each has unique size, speed, colour, and rotation.',pool:ALL_SHAPES,price:15},
 ];
 
 // ─── RUNE CHESTS ─────────────────────────────────────────────
 const CHESTS=[
-  {type:'rune',label:'Rune Chest',icon:'📦',color:'#c8a96e',pool:['Common','Rare','Epic'],chances:[0.60,0.30,0.10],price:15},
+  {type:'rune',label:'Rune Chest',icon:chestArt('rune',64),color:'#c8a96e',pool:['Common','Rare','Epic'],chances:[0.60,0.30,0.10],price:15},
 ];
 
 const SHOP_ITEMS=[
@@ -1880,11 +1915,11 @@ const BOOSTERS=[
 const DAILY_REWARDS=[
   {icon:currencyIcon('sphere'),label:'+5 Spheres',spheres:5},
   {icon:currencyIcon('sphere'),label:'+10 Spheres',spheres:10},
-  {icon:'📦',label:'Figure Case',figChest:'figure_case'},
+  {icon:chestArt('figure'),label:'Figure Case',figChest:'figure_case'},
   {icon:currencyIcon('sphere'),label:'+20 Spheres',spheres:20},
-  {icon:'📦',label:'Rune Chest',chest:'rune'},
-  {icon:'📦',label:'Figure Case + 10 Spheres',figChest:'figure_case',spheres:10},
-  {icon:'📦',label:'Figure Case + 50 Spheres',figChest:'figure_case',spheres:50},
+  {icon:chestArt('rune'),label:'Rune Chest',chest:'rune'},
+  {icon:chestArt('figure'),label:'Figure Case + 10 Spheres',figChest:'figure_case',spheres:10},
+  {icon:chestArt('figure'),label:'Figure Case + 50 Spheres',figChest:'figure_case',spheres:50},
 ];
 
 const CODEX_ENTRIES=[
@@ -2624,7 +2659,7 @@ function sealStrokeStyle(size,dpr,glow,idle){const scale=Math.min(1,Math.max(.45
 let sealLayoutCache={size:0,dpr:1,orbit:0};
 function resizeCanvas(){
   const wrap=document.getElementById("canvas-wrap");
-  const layout=sealLayout(wrap.clientWidth,wrap.clientHeight,window.devicePixelRatio);
+  const layout=sealLayout(wrap.clientWidth,Math.max(0,wrap.clientHeight-24),window.devicePixelRatio);
   sealLayoutCache=layout;const avail=layout.size,dpr=layout.dpr;
   if(avail===_lastCanvasAvail && dpr===_lastCanvasDpr)return;
   _lastCanvasAvail=avail; _lastCanvasDpr=dpr;
@@ -3193,7 +3228,7 @@ function buildFigGrid(){
   const countEl=document.getElementById('fig-collection-count');
   if(countEl)countEl.textContent=`${owned} owned · ${catalogOwned}/${total} catalogue`;
   if(owned===0){
-    el.innerHTML+='<div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:10px;letter-spacing:1px">Open a 📦 Figure Case to begin your collection!</div>';
+    el.innerHTML+='<div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:10px;letter-spacing:1px">Open a Figure Case to begin your collection!</div>';
     return;
   }
 
@@ -3517,14 +3552,14 @@ function syncRuneVisibility(){
   slotsRing.classList.toggle('hidden',!runesVisible);
   runeToggleBtn.classList.toggle('runes-hidden',!runesVisible);
   runeToggleBtn.setAttribute('aria-pressed',String(runesVisible));
-  document.getElementById('rune-toggle-icon').textContent=runesVisible?'◆':'◇';
+  document.getElementById('rune-toggle-label').textContent=runesVisible?'Hide runes':'Show runes';runeToggleBtn.setAttribute('aria-label',runesVisible?'Hide runes':'Show runes');
   if(runesVisible)updateRuneSlotsRing();
 }
 runeToggleBtn.addEventListener('click',()=>{
   if(!requireFeature('runes'))return;
   runesVisible=!runesVisible;
   syncRuneVisibility();
-  document.getElementById('rune-toggle-label').textContent='Runes';
+
   showToast(runesVisible?'Runes visible':'Runes hidden');
 });
 
@@ -4323,6 +4358,8 @@ function updateBadgeCount(){
   if(el)el.textContent=ARCANE_BADGES.filter(b=>!!achievementsUnlocked[b.achievement]).length;
   renderEquippedBadge();
 }
+const ACHIEVEMENT_PATHS={"ach_mastery5":"M20 6 32 20 20 34 8 20Z M20 12 26 20 20 28 14 20Z","ach_prism8":"M20 7 29 11 33 20 29 29 20 33 11 29 7 20 11 11Z M20 7V33 M7 20H33 M11 11L29 29 M29 11L11 29","ach_collection100":"M11 10H29V30H11Z M15 14H25 M15 20H25 M15 26H25","ach_ascension":"M9 25L20 9 31 25 M14 29L20 20 26 29","ach_binder":"M8 20L15 11 22 20 15 29Z M18 20L25 11 32 20 25 29Z","ach_transcendent":"M20 5 24 15 35 20 24 25 20 35 16 25 5 20 16 15Z M13 13L27 27 M27 13L13 27","ach_first":"M20 8A12 12 0 1 1 19.99 8Z M20 11L30 27H10Z","ach_rare":"M20 7 23 17 33 20 23 23 20 33 17 23 7 20 17 17Z","ach_mythic":"M20 6 31 20 20 34 9 20Z M20 6V34 M9 20H31","ach_legendary":"M8 13L14 19 20 9 26 19 32 13 29 29H11Z M14 25H26","ach_ethereal":"M20 6L24 15 34 16 27 23 29 33 20 28 11 33 13 23 6 16 16 15Z M20 15V25 M15 20H25","ach_chain10":"M13 10H21V20H13Z M19 20H27V30H19Z M15 20L25 20","ach_collector":"M14 30V10L24 16 M14 20L23 25 M27 10V30","ach_attuned":"M20 9L30 27H10Z M20 9A3 3 0 1 1 19.99 9 M30 27A3 3 0 1 1 29.99 27 M10 27A3 3 0 1 1 9.99 27","ach_login7":"M11 12H29V30H11Z M11 17H29 M15 9V15 M25 9V15 M15 22L19 26 25 20","ach_login30":"M20 8A12 12 0 1 1 19.99 8Z M20 12V20L26 24 M10 10L7 7 M30 10L33 7","ach_mine10":"M9 15Q20 5 31 15 M20 11L15 30 M12 29L18 31","ach_mine50":"M9 14Q20 5 31 14 M20 10L15 27 M24 25L29 18 34 25 29 32Z","ach_mine100":"M9 13Q20 5 31 13 M20 10L15 28 M23 24H33 M28 19V29","ach_mine250":"M20 7L30 17 25 32H15L10 17Z M10 17H30 M20 7L16 17 20 32 24 17Z","ach_mine500":"M8 14Q20 5 32 14 M20 10L14 31 M26 20L32 27 26 34 20 27Z","ach_mine1000":"M10 12L30 32 M30 12L10 32 M7 16L16 7 M24 7L33 16 M20 12L24 20 20 28 16 20Z","ach_gallery5":"M9 10H31V30H9Z M13 25L19 16 24 23 27 19 30 25 M26 14H27","ach_fig4":"M11 11H18V18H11Z M24 11H30V18H24Z M11 24L18 30H11Z M24 24L30 24 27 30Z","ach_fig8":"M20 6L34 20 20 34 6 20Z M10 10H30V30H10Z M20 13L27 25H13Z"};
+function achievementIcon(id,color){const p=ACHIEVEMENT_PATHS[id];if(!p)return '';return '<svg class="achievement-glyph" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="--art-color:'+color+'"><g stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="18" stroke-width=".75" opacity=".6"/><path d="M20 2V5 M38 20H35 M20 38V35 M2 20H5" stroke-width=".8" opacity=".8"/><path d="'+p+'" stroke-width="3.4" opacity=".16"/><path d="'+p+'" stroke-width="1.4"/></g></svg>';}
 function buildAchievements(){
   const el=document.getElementById('tab-ach-q');
   const count=ACHIEVEMENTS.filter(a=>!!achievementsUnlocked[a.id]).length;
@@ -4334,7 +4371,7 @@ function buildAchievements(){
     const card=document.createElement('div');
     card.className='ach-card'+(unlocked?' unlocked':'');
     card.style.setProperty('--ac',a.color);
-    card.innerHTML=`${unlocked?'<div class="ach-check">✓</div>':''}<div class="ach-icon" style="${unlocked?`color:${a.color};text-shadow:0 0 12px ${a.color}`:''}"> ${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${unlocked&&typeof ts==='number'&&ts>0?`<div class="ach-date">${new Date(ts).toLocaleDateString()}</div>`:''}`;
+    card.innerHTML=`${unlocked?'<div class="ach-check">✓</div>':''}<div class="ach-icon" style="${unlocked?`color:${a.color};text-shadow:0 0 12px ${a.color}`:''}">${achievementIcon(a.id,a.color)}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${unlocked&&typeof ts==='number'&&ts>0?`<div class="ach-date">${new Date(ts).toLocaleDateString()}</div>`:''}`;
     grid.appendChild(card);
   });
 }
@@ -4371,7 +4408,7 @@ function buildBadges(){
   const card=document.createElement('button');card.type='button';card.className='arc-badge-card'+(unlocked?' unlocked':'')+(equipped?' equipped':'');
   card.style.setProperty('--badge-color',b.color);card.disabled=!unlocked;
   card.innerHTML=`<span class="arc-badge-symbol">${arcaneGlyph(b.glyph)}</span><span class="arc-badge-name">${b.name}</span><span class="arc-badge-sub">${b.subtitle}</span><span class="arc-badge-status">${equipped?'EQUIPPED':unlocked?'TAP TO EQUIP':'LOCKED'}</span>`;
-  if(unlocked)card.onclick=()=>{equippedBadgeId=equipped?null:b.id;save();buildBadges();renderEquippedBadge();showToast(equipped?'Badge unequipped':`${b.name} equipped`);};
+  if(unlocked)card.onclick=()=>{equippedBadgeId=equipped?null:b.id;save();if(MS_SERVER)window.msStoreBadgePreference?.();buildBadges();renderEquippedBadge();showToast(equipped?'Badge unequipped':`${b.name} equipped`);};
   grid.appendChild(card);
  });
 }
@@ -4905,47 +4942,8 @@ window.closeFigChestResult=function(){
 };
 
 // Neon chest SVG — made of geometric neon lines matching the seal figures aesthetic
-function neonChestSVG(color, isOpen){
-  const c=color||'#FFD700';
-  const glow=`drop-shadow(0 0 5px ${c}) drop-shadow(0 0 12px ${c}55)`;
-  // Chest geometry: body, lid, bands, lock, particles
-  const lidY=isOpen?20:60; // lid lifts up when open
-  const lidRot=isOpen?'-35':0;
-  return `<svg viewBox="0 0 120 100" width="100" height="84" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:${glow}">
-    <!-- Body -->
-    <path d="M 12 60 L 12 90 L 108 90 L 108 60" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Metal band on body -->
-    <line x1="12" y1="74" x2="108" y2="74" stroke="${c}" stroke-width="1.5" opacity="0.7"/>
-    <!-- Lid -->
-    <g transform="translate(60,60) rotate(${lidRot}) translate(-60,-60)">
-      <path d="M 12 60 Q 60 ${lidY} 108 60" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
-      <!-- Lid arch detail -->
-      <path d="M 22 60 Q 60 ${lidY+8} 98 60" stroke="${c}" stroke-width="1" opacity="0.4"/>
-    </g>
-    <!-- Lock/clasp -->
-    <rect x="50" y="70" width="20" height="14" rx="3" stroke="${c}" stroke-width="2" opacity="0.9"/>
-    <circle cx="60" cy="77" r="3" stroke="${c}" stroke-width="1.5" opacity="0.9"/>
-    <!-- Corner hinges -->
-    <circle cx="18" cy="60" r="4" stroke="${c}" stroke-width="1.8" opacity="0.8"/>
-    <circle cx="102" cy="60" r="4" stroke="${c}" stroke-width="1.8" opacity="0.8"/>
-    <!-- Inner diagonal lines (lattice texture on body) -->
-    <line x1="30" y1="62" x2="30" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
-    <line x1="50" y1="62" x2="50" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
-    <line x1="70" y1="62" x2="70" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
-    <line x1="90" y1="62" x2="90" y2="88" stroke="${c}" stroke-width="0.8" opacity="0.25"/>
-    ${isOpen?`<!-- Light rays from open chest -->
-    <line x1="60" y1="50" x2="40" y2="20" stroke="${c}" stroke-width="1" opacity="0.4" stroke-dasharray="3 4"/>
-    <line x1="60" y1="50" x2="60" y2="15" stroke="${c}" stroke-width="1.5" opacity="0.6" stroke-dasharray="4 3"/>
-    <line x1="60" y1="50" x2="80" y2="20" stroke="${c}" stroke-width="1" opacity="0.4" stroke-dasharray="3 4"/>
-    <line x1="60" y1="50" x2="30" y2="28" stroke="${c}" stroke-width="0.8" opacity="0.3" stroke-dasharray="2 5"/>
-    <line x1="60" y1="50" x2="90" y2="28" stroke="${c}" stroke-width="0.8" opacity="0.3" stroke-dasharray="2 5"/>
-    <!-- Sparkle particles -->
-    <polygon points="60,10 61.5,14 65,14 62.2,16.5 63.5,20 60,18 56.5,20 57.8,16.5 55,14 58.5,14" fill="${c}" opacity="0.8"/>
-    <polygon points="35,22 36,25 39,25 36.8,26.8 37.8,30 35,28.2 32.2,30 33.2,26.8 31,25 34,25" fill="${c}" opacity="0.5" transform="scale(0.6) translate(25,20)"/>
-    <polygon points="85,22 86,25 89,25 86.8,26.8 87.8,30 85,28.2 82.2,30 83.2,26.8 81,25 84,25" fill="${c}" opacity="0.5" transform="scale(0.6) translate(-32,20)"/>
-    `:''}
-  </svg>`;
-}
+function neonChestSVG(color,isOpen){return chestArt(color==='#00d4ff'?'figure':'rune',120,!!isOpen);}
+
 
 function buildFigChestList(){buildShopCases();}
 
@@ -4959,7 +4957,7 @@ window.buyFigChest=function(type,price){
   userFigChests[type]=(userFigChests[type]||0)+1;
   updateFigChestBadge();
   const ct=FIG_CHEST_TYPES.find(c=>c.type===type);
-  showToast(`${ct.icon} ${ct.label} acquired!`);
+  showToast(`${ct.label} acquired!`);
   haptic('impact','medium');
   buildFigChestList(); save();
 };
@@ -5545,7 +5543,7 @@ function inventoryItems(){if(streakV2)figureCollection.filter(canAscend).forEach
  ...ascensionInventoryItem(),
  {id:'chrono',name:'Chrono Crystal',rarity:'Rare · Consumable',color:'#79d5ef',count:streakV2?.freezes||0,desc:'Protects your streak after exactly one missed UTC day.',action:'Use crystal'}
  ].filter(x=>x.count>0).sort((a,b)=>Number(a.id.startsWith("key"))-Number(b.id.startsWith("key")));}
-function inventoryArt(item){if(item.id.startsWith('key'))return `<svg viewBox="0 0 100 100"><g fill="none" stroke="${item.color}"><circle cx="50" cy="50" r="46" opacity=".35"/><circle cx="50" cy="50" r="41" stroke-dasharray="1 3"/><path d="M50 5L95 50L50 95L5 50Z" opacity=".4"/><g transform="rotate(35 50 50)"><circle cx="50" cy="30" r="17" stroke-width="5"/><circle cx="50" cy="30" r="11" stroke="#ffe6a3"/><path d="M50 20L59 30L50 40L41 30Z" fill="#9275e7" stroke="#fff0bb"/><path d="M46 47V85L50 90L54 85V78H65V69H54V47Z" fill="#92703b" stroke="#ffe6a3"/><path d="M50 48V84" stroke="#e9c980"/></g></g></svg>`;const c=item.color;const core=item.id==='chrono'?`<path d="M50 19L69 39L64 69L50 81L36 69L31 39Z" fill="${c}" fill-opacity=".22"/><path d="M50 19L43 39L50 81L58 39Z M31 39H69 M36 69L50 61L64 69"/>`:`<path d="M50 22L76 37V66L50 81L24 66V37Z" fill="${c}" fill-opacity=".12"/><path d="M24 37L50 52L76 37 M50 52V81 M37 30L63 45V74 M63 30L37 45V74"/><path d="M50 39L59 50L50 61L41 50Z" fill="${c}" fill-opacity=".5"/>`;return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1.2"><circle cx="50" cy="50" r="46" opacity=".3"/><circle cx="50" cy="50" r="41" stroke-dasharray="1 5"/><path d="M50 6L94 50L50 94L6 50Z" opacity=".35"/>${core}<circle cx="50" cy="50" r="3" fill="${c}"/></g></svg>`;}
+function inventoryArt(item){if(item.id==='figure'||item.id==='rune')return chestArt(item.id,100);if(item.id.startsWith('key'))return `<svg viewBox="0 0 100 100"><g fill="none" stroke="${item.color}"><circle cx="50" cy="50" r="46" opacity=".35"/><circle cx="50" cy="50" r="41" stroke-dasharray="1 3"/><path d="M50 5L95 50L50 95L5 50Z" opacity=".4"/><g transform="rotate(35 50 50)"><circle cx="50" cy="30" r="17" stroke-width="5"/><circle cx="50" cy="30" r="11" stroke="#ffe6a3"/><path d="M50 20L59 30L50 40L41 30Z" fill="#9275e7" stroke="#fff0bb"/><path d="M46 47V85L50 90L54 85V78H65V69H54V47Z" fill="#92703b" stroke="#ffe6a3"/><path d="M50 48V84" stroke="#e9c980"/></g></g></svg>`;const c=item.color;const core=item.id==='chrono'?`<path d="M50 19L69 39L64 69L50 81L36 69L31 39Z" fill="${c}" fill-opacity=".22"/><path d="M50 19L43 39L50 81L58 39Z M31 39H69 M36 69L50 61L64 69"/>`:`<path d="M50 22L76 37V66L50 81L24 66V37Z" fill="${c}" fill-opacity=".12"/><path d="M24 37L50 52L76 37 M50 52V81 M37 30L63 45V74 M63 30L37 45V74"/><path d="M50 39L59 50L50 61L41 50Z" fill="${c}" fill-opacity=".5"/>`;return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1.2"><circle cx="50" cy="50" r="46" opacity=".3"/><circle cx="50" cy="50" r="41" stroke-dasharray="1 5"/><path d="M50 6L94 50L50 94L6 50Z" opacity=".35"/>${core}<circle cx="50" cy="50" r="3" fill="${c}"/></g></svg>`;}
 function toggleInventory(){if(!requireFeature('inventory'))return;const e=document.getElementById('inventory-content');e.hidden=!e.hidden;renderInventory();}
 function closeInventoryItem(){document.getElementById('inv-modal').hidden=true;invSelected=null;renderInventory();}
 function selectInventory(id){if(id==='empty')return;invSelected=id;renderInventory();document.getElementById('inv-modal').hidden=false;document.getElementById('inv-close').focus();}
@@ -6341,8 +6339,9 @@ Object.assign(window,{openAporia,closeAporia,chooseCore});
 if(MS_SERVER){
  let token=null,uid=null,snap=null,inFlight=false,stale=false;
  let profileLoadedFor=null;const preferencesKey=()=>`ms937:preferences:${uid}`;
- function storePreferences(){if(!uid)return;try{localStorage.setItem(preferencesKey(),JSON.stringify({sound:soundEnabled,volume:feedbackPrefs.volume,mode:feedbackPrefs.mode,haptic:feedbackPrefs.haptic}));}catch{}}
- function restorePreferences(){if(!uid||profileLoadedFor===uid)return;profileLoadedFor=uid;try{const p=JSON.parse(localStorage.getItem(preferencesKey())||'{}');soundEnabled=p.sound===true;if(Number.isFinite(p.volume))feedbackPrefs.volume=Math.max(0,Math.min(100,p.volume));if(['all','rare'].includes(p.mode))feedbackPrefs.mode=p.mode;if(typeof p.haptic==='boolean')feedbackPrefs.haptic=p.haptic;updateSoundToggle();}catch{}}
+ function storePreferences(){if(!uid)return;try{localStorage.setItem(preferencesKey(),JSON.stringify({sound:soundEnabled,volume:feedbackPrefs.volume,mode:feedbackPrefs.mode,haptic:feedbackPrefs.haptic,badge:equippedBadgeId}));}catch{}}
+ function restorePreferences(){if(!uid||profileLoadedFor===uid)return;profileLoadedFor=uid;equippedBadgeId=null;try{const p=JSON.parse(localStorage.getItem(preferencesKey())||'{}');equippedBadgeId=ARCANE_BADGES.some(b=>b.id===p.badge)?p.badge:null;soundEnabled=p.sound===true;if(Number.isFinite(p.volume))feedbackPrefs.volume=Math.max(0,Math.min(100,p.volume));if(['all','rare'].includes(p.mode))feedbackPrefs.mode=p.mode;if(typeof p.haptic==='boolean')feedbackPrefs.haptic=p.haptic;updateSoundToggle();}catch{}}
+ window.msStoreBadgePreference=storePreferences;
  const toggleSoundOriginal=window.toggleSound,feedbackOriginal=window.setFeedbackPref;
  window.toggleSound=(...args)=>{toggleSoundOriginal(...args);storePreferences();};window.setFeedbackPref=(...args)=>{feedbackOriginal(...args);storePreferences();};
  const refPanel=document.getElementById('referral-panel'),refButton=refPanel.querySelector('button'),refStats=refPanel.querySelectorAll('.sc-val'),refInfo=refPanel.querySelector('p:last-child');
@@ -6390,7 +6389,7 @@ restorePreferences();renderReferral();window.msReferralMiningBonus=Number(s.refe
   initStreakV2();Object.assign(streakV2,{count:Number(s.streak?.streak||0),best:Number(s.streak?.best||0),lastClaimDay:s.streak?.last_claim||'',continuityDay:s.streak?.continuity_day||'',freezes:Number(s.inventory.chrono_crystal||0),milestones:Object.fromEntries((s.milestones||[]).map(x=>[x,true]))});loginStreak=streakV2.count;dailyClaimed=streakV2.lastClaimDay===streakUtcDay();
   ritualPeriods={day:s.rituals?.day??null,week:s.rituals?.week??null};
   const p=s.rituals?.progress||{};dailyStats={dailyTotal:p.dq1||0,dailyRarePlus:p.dq2||0,dailySpheresSpent:p.dq3||0,lastDailyDate:new Date().toDateString(),weekly:{key:weekKey(),total:p.wq1||0,rarePlus:p.wq2||0,mines:p.wq3||0}};questClaimed=Object.fromEntries((s.rituals?.claimed||[]).map(x=>[(x.startsWith('dq')?'d_':'w_')+x,true]));for(const id of s.lifetime?.claimed||[])questClaimed[id]=true;questProgress={...(s.lifetime?.progress||{})};stats.maxStreak=Number(questProgress.lq7||0);
-  collectionMilestonesClaimed=(s.unlocks||[]).filter(x=>x.startsWith('collection_')).map(x=>Number(x.slice(11)));codexDiscovered=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('cx_')).map(x=>[x,true]));achievementsUnlocked=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('ach_')).map(x=>[x,true]));
+  collectionMilestonesClaimed=(s.unlocks||[]).filter(x=>x.startsWith('collection_')).map(x=>Number(x.slice(11)));codexDiscovered=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('cx_')).map(x=>[x,true]));achievementsUnlocked=Object.fromEntries((s.unlocks||[]).filter(x=>x.startsWith('ach_')).map(x=>[x,true]));if(equippedBadgeId&&!ARCANE_BADGES.some(b=>b.id===equippedBadgeId&&achievementsUnlocked[b.achievement])){equippedBadgeId=null;storePreferences();}
   sealOfDayTarget={shapes:s.daily_seal.shapes,date:new Date().toDateString()};sealOfDayDone=s.daily_seal.completed;msStorage.setItem('ms5_mine',s.mine_at?Date.parse(s.mine_at):0);miningCycleBonus=Number(s.mining?.cycle_bonus||0)/100;
   gainXP(0);updateHUD();updateSealOfDayHud();updateSealSlotsHud();updateMiningBtn();updateDailySection();updateQuestBadge();buildShop();buildRuneSlotsDisplay();buildRuneGrid();syncRuneVisibility();updateFigChestBadge();updateChestBadge();updateBadgeCount();scheduleMilestoneNotice();
  }
