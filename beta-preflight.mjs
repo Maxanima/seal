@@ -16,4 +16,13 @@ if(!permissions.rows[0]?.tables_ok||!permissions.rows[0]?.functions_ok)throw Err
 await pool.query('SELECT 1 FROM magical_seal.announcements LIMIT 1');
 await pool.query('SELECT 1 FROM magical_seal.support_tickets LIMIT 1');
 console.log('News/Support runtime privileges OK');
+const boundary=await pool.query(`SELECT
+ NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND (rolsuper OR rolbypassrls)) AS least_privilege,
+ NOT has_schema_privilege('anon','magical_seal','USAGE') AND NOT has_schema_privilege('authenticated','magical_seal','USAGE') AS private_schema,
+ NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity) AS all_tables_rls,
+ NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relkind IN ('r','p','v','m') AND (has_table_privilege('anon',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR has_table_privilege('authenticated',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))) AS no_public_table_grants,
+ NOT EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='magical_seal' AND (has_function_privilege('anon',p.oid,'EXECUTE') OR has_function_privilege('authenticated',p.oid,'EXECUTE'))) AS no_public_rpc`);
+const security=boundary.rows[0];
+if(!security||Object.keys(security).length!==5||Object.values(security).some(v=>v!==true))throw Error('Game database security boundary failed');
+console.log('Game database security boundary OK');
 const price=await pool.query('SELECT count(*)::integer AS configured FROM magical_seal.star_prices');console.log('Database preflight OK. Configured Stars packs:',price.rows[0].configured);console.log('Run beta-smoke.sql, social-traversal-smoke.sql, audit-smoke.sql and aporia-history-smoke.sql as migration owner in isolated staging; then verify Telegram and payment flows.');}finally{await pool.end();}
