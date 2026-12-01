@@ -1,0 +1,20 @@
+# Closed Beta / Stars — isolated test procedure (stage 23)
+Production start.mjs remains hard-disabled for real payments. Do not set ENABLE_STARS=1. No production credentials or data in this procedure.
+
+## Owner steps before inviting external players
+- Set registration to invite with the approved numeric Telegram IDs (or paused until names are ready); existing accounts keep access. Do not send public invitations before the real owner backup/restore and public contact are confirmed. See PRODUCTION_BACKUP_RU.md and PUBLIC_CONTACT_RU.md.
+- Health Check is deferred by owner. Do not change the current free plan, billing, public checkout, or wallet settings.
+
+## Telegram test only
+Official instructions: https://core.telegram.org/bots/webapps#testing-mini-apps and https://core.telegram.org/bots/payments-stars#testing-payments.
+Create a separate Telegram test account and a new bot in Telegram test @BotFather. Never reuse production bot credentials. Use a dedicated HTTPS test origin forwarded to loopback port 8081; no production URL, no paid hosting required by the script. Use only synthetic accounts.
+1. On a trusted computer, initialize a **fresh disposable local PostgreSQL 17 instance** and database named magical_seal_stars_test. Use bootstrap.sql then the existing db-install.mjs with CONFIRM_FRESH_STAGING=YES and MIGRATION_DATABASE_URL pointing ONLY to that fresh local database. Use a local runtime connection for the application; bootstrap grants are deliberately local test grants, never copy them to production.
+2. In the disposable test database only, seed the required pack(s) via the owner connection. Example SQL: INSERT INTO magical_seal.star_prices(product,pack,price) VALUES ('spheres',10,1),('moves',5,1); These prices are test fixtures, not approved commercial prices.
+3. Set environment variables locally using a secure shell or environment file excluded from git: CONFIRM_STARS_TEST_ONLY=YES, TEST_DATABASE_URL (local named database), TEST_APP_ORIGIN (dedicated HTTPS test origin), TEST_TELEGRAM_ID (test account numeric ID), TEST_BOT_TOKEN (test bot only), TEST_WEBHOOK_SECRET (new random secret, 32–256 URL-safe characters). Do not paste credentials into chat or commits. Never use DB_PASSWORD or production database env vars for this runner.
+4. npm ci; node stars-test-only.mjs serve. Point the test Mini App to the dedicated origin; run node stars-test-only.mjs webhook to register the test webhook. The runner uses exclusively the official /test/ Bot API, verifies getMe there and restricts registration and access to one test account. node stars-test-only.mjs webhook-info checks the endpoint without dumping secrets.
+5. In Telegram test Mini App buy spheres and moves, cancel a separate invoice, repeat the original request and check that only one grant is made. Verify exact amount and product from the invoice, reject mismatches; successful_payment must be authoritative, not the browser callback. Check /paysupport.
+6. For an actual test payment, store its charge ID locally, set TEST_CHARGE_ID and CONFIRM_TEST_REFUND=YES and run node stars-test-only.mjs refund. This only calls Telegram's test refund API; it intentionally does not remove game items. Verify the refund, then reconcile the disposable test game balances. A production refund workflow, including already-spent items, duplicate refunds, chargebacks, ledger reconciliation and support policy, must be approved and implemented before real checkout is enabled.
+7. Remove the disposable database and test secrets securely when finished. No production schema changes or commercial price settings are required here.
+
+## Live activation gates
+Owner-approved XTR catalog and final terms/contact, successful actual Telegram test purchase/refund for both products, durable refund/reconciliation policy and code, production webhook support, deployment approval. Existing live price table is empty and real checkout stays OFF. No real payment/refund or test Telegram connection has been performed during this development.
