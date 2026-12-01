@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - name: Check live health and SQL readiness (two GET requests only)
+      - name: Check live health, SQL readiness and beta notices (four GET requests only)
         run: node ops-check.mjs
