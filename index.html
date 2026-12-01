@@ -6383,7 +6383,7 @@ if(MS_SERVER){
    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(b),cache:'no-store',signal:controller.signal});
    if(!r.ok){
     if(r.status===423){let data={};try{data=await r.json();}catch{}const until=data.until&&Number.isFinite(Date.parse(data.until))?' until '+new Date(data.until).toLocaleString():'';const e=Error('Account temporarily restricted'+until+'. Reopen the game after the restriction ends.');e.status=423;throw e;}
-    const retry=Math.min(60,Math.max(1,Number(r.headers.get('Retry-After'))||3));
+    const retry=Math.min(60,Math.max(1,Number(r.headers?.get?.('Retry-After'))||3));
     const message=r.status===401?'Session expired — reopen Telegram':r.status===422?'Operation unavailable — refresh your progress':r.status===429?'Server busy. Retry in '+retry+'s; recover any pending action.':r.status===503?'Server temporarily unavailable. Recover any pending action after '+retry+'s.':`Server request failed (${r.status})`;
     const e=Error(message);e.status=r.status;throw e;
    }
