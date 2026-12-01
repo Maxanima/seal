@@ -6502,6 +6502,13 @@ function mergeSnapshot(reply,base,known){
   const add=(label,value)=>{const row=document.createElement('div');row.className='protocol-row';row.textContent=label+' · '+String(value??'—');adminBody.append(row);};
   add('Database connection','Available at report time');add('Database size (MiB)',(Number(data.database_bytes)/1048576).toFixed(2));add('Process uptime (seconds)',data.process_uptime_seconds);
   add('Pool connections',data.pool?.total);add('Idle connections',data.pool?.idle);add('Waiting requests',data.pool?.waiting);
+  if(data.runtime){
+   const r=data.runtime,head=document.createElement('h3');head.textContent='LIVE SERVER TRAFFIC';head.style.cssText='font:600 13px system-ui;color:#dfc38a;margin:16px 0 6px';adminBody.append(head);
+   const pct=n=>r.completed?((100*n/r.completed).toFixed(1)+'%'):'—';
+   add('Observed window (seconds)',r.window_seconds);add('Completed POST requests',r.completed);add('Successful responses',r.success);add('Client errors (4xx)',r.client_error);add('Rate limited (429)',r.limited+' · '+pct(r.limited));add('Server busy (429)',r.busy);add('Server errors (5xx)',r.server_error+' · '+pct(r.server_error));add('Unavailable (503)',r.unavailable);add('Disconnected responses',r.disconnected);add('In-flight POST responses',r.active_responses);add('Successful response p95',r.p95_success_over_60s?'> 60 s':r.p95_success_upper_ms==null?'—':'≤ '+r.p95_success_upper_ms+' ms');add('Process RSS (MiB)',(Number(r.rss_bytes)/1048576).toFixed(1));
+   const detail=document.createElement('p');detail.className='pa-small';detail.textContent='Up to five minute buckets in this process; resets on restart. Success latency is a histogram upper bound. POST responses only, not unique players; no IPs or tokens collected. Refresh by reopening System Health.';adminBody.append(detail);
+   const section=document.createElement('h3');section.textContent='DATA INTEGRITY';section.style.cssText=head.style.cssText;adminBody.append(section);
+  }
   add('Balance reconciliation mismatches',data.balance_mismatches);add('Negative balances',data.negative_balances);add('Orphan market reservations',data.orphan_reservations);add('Invalid active listings',data.invalid_listings);add('Invalid APORIA reserves',data.invalid_reserves);add('Expired session records',data.expired_sessions);
   const note=document.createElement('p');note.textContent='Read-only checks. Balance baseline: 100 starter Spheres and zero SEAL plus ledger movements. A mismatch requires review, not automatic correction. This is a point-in-time report, not an uptime guarantee. Production backup status is not monitored by this report.';note.style.cssText='font:12px system-ui;color:var(--text-dim)';adminBody.append(note);
  }
