@@ -7,7 +7,7 @@ export function accountSecurity(pool){
   return {active:rows[0].active,other:Math.max(0,rows[0].active-rows[0].current)};
  }
  async function revokeOthers(uid,token){
-  const result=await pool.query("DELETE FROM magical_seal.sessions WHERE player_id=$1 AND token_hash<>$2",[uid,digest(token)]);
+  const result=await pool.query("DELETE FROM magical_seal.sessions WHERE player_id=$1 AND token_hash<>$2 AND expires_at>clock_timestamp()",[uid,digest(token)]);
   return {revoked:result.rowCount};
  }
  return {sessions,revokeOthers};
