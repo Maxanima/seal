@@ -6,6 +6,8 @@ snap=dict(spheres='100',seal_units='0',total_xp='122500',revision='1',octagram=F
 snap['aporia']={'cell':999999,'visited':[999999],'trace':[],'daily':5,'bonus':0,'paid':0,'fates':0,'activeFate':0,'nextAt':int(__import__('time').time()*1000)+10800000,'opened':[],'keys':[]}
 snap['referral']={'invited':4,'active':2,'mining_bonus':2,'reached_level10':1,'link':'https://t.me/testbot/game?startapp=ref_123'}
 snap['move_shop']={'packs':[{'moves':15,'stars':32}],'orders':[]}
+snap['checkout_enabled']=True
+snap['sphere_shop']=[{'pack':10,'amount':12}]
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--no-sandbox']);page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);errs=[];calls=[];page.on('pageerror',lambda e:errs.append(str(e)))
  def route(r):

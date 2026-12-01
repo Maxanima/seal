@@ -6,6 +6,8 @@ snap=dict(spheres='100',seal_units='0',total_xp='122500',revision='1',octagram=F
 snap['aporia']={'cell':999999,'visited':[999999],'trace':[],'daily':5,'bonus':0,'paid':0,'fates':0,'activeFate':0,'nextAt':int(__import__('time').time()*1000)+10800000,'opened':[],'keys':[]}
 snap['referral']={'invited':4,'active':2,'mining_bonus':2,'reached_level10':1,'link':'https://t.me/testbot/game?startapp=ref_123'}
 snap['move_shop']={'packs':[{'moves':15,'stars':32}],'orders':[]}
+snap['checkout_enabled']=True
+snap['sphere_shop']=[{'pack':10,'amount':12}]
 with sync_playwright() as p:
  engine=os.getenv('MS_BROWSER_ENGINE','chromium');browser=getattr(p,engine).launch(**({'args':['--no-sandbox']} if engine=='chromium' else {}));page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=3);errs=[];calls=[];page.on('pageerror',lambda e:errs.append(str(e)))
  def route(r):
@@ -60,6 +62,7 @@ with sync_playwright() as p:
  for width,height in [(320,568),(360,640),(390,844),(430,932),(844,390),(768,1024)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(350)
   page.evaluate("""() => {document.getElementById('daily-modal-overlay')?.classList.remove('open');document.getElementById('daily-modal-overlay')?.classList.remove('show');window._layoutTest.prepare();}""");page.wait_for_timeout(150)
+  page.wait_for_function("""() => {const stage=document.getElementById('canvas-wrap').getBoundingClientRect();return !window._layoutTest.orbit()||[...document.querySelectorAll('.rune-slot-el.filled')].every(e=>{const r=e.getBoundingClientRect();return r.left>=stage.left-1&&r.top>=stage.top-1&&r.right<=stage.right+1&&r.bottom<=stage.bottom+1;});}""",timeout=3000)
   box=page.evaluate("""() => {const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};return {hud:rect('top-bar'),stage:rect('canvas-wrap'),nav:rect('bottom-nav'),canvas:rect('sealCanvas'),slots:rect('seal-slots-hud'),runes:[...document.querySelectorAll('.rune-slot-el.filled')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,b:r.bottom,r:r.right};}),orbit:window._layoutTest.orbit()};}""")
   print('GEOMETRY',width,height,json.dumps(box),flush=True)
   assert box['hud']['r']<=width+1,box
@@ -85,14 +88,21 @@ with sync_playwright() as p:
   print('PASS VIEWPORT',width,height,flush=True)
  page.evaluate("window.openPanel('profile-panel')")
  page.locator('[aria-controls=profile-page-settings]').click()
- page.get_by_text('Device Compatibility',exact=True).click()
- page.get_by_role('button',name='Check this device').click()
- assert page.get_by_text('Recovery storage: available',exact=False).is_visible()
+ assert not page.get_by_text('Developer tools',exact=True).is_visible()
+ assert not page.get_by_text('Device Compatibility',exact=True).is_visible()
+ page.get_by_text('Graphics',exact=True).click()
  page.get_by_role('button',name='Seal graphics: Standard').click()
  assert page.get_by_role('button',name='Seal graphics: Lite').is_visible()
  assert page.evaluate('_layoutTest.mode()')=='lite' and page.evaluate('_layoutTest.dpr()')<=1.5
  page.get_by_role('button',name='Seal graphics: Lite').click()
  assert page.evaluate('_layoutTest.mode()')=='standard' and page.evaluate('_layoutTest.dpr()')==3
+ page.evaluate("window._snap.admin_access=true;Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.get_by_text('Device Compatibility',exact=True).click()
+ page.get_by_role('button',name='Check this device').click()
+ assert page.get_by_text('Recovery storage: available',exact=False).is_visible()
+ page.evaluate("window._snap.admin_access=false;Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.get_by_text('Device Compatibility',exact=True).wait_for(state='hidden')
+ assert not page.get_by_text('Developer tools',exact=True).is_visible()
  assert not errs,errs
  print('DEVICE COMPATIBILITY AND LITE GRAPHICS PASS',engine,flush=True)
  browser.close()
