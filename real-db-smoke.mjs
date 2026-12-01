@@ -20,7 +20,7 @@ try{
  assert.equal((await admin.query('SELECT count(*)::int AS n FROM magical_seal.players')).rows[0].n,0,'Database must be fresh; test fixtures are retained');
  const role=(await pool.query("SELECT current_user AS name, (SELECT rolsuper FROM pg_roles WHERE rolname=current_user) AS super, (SELECT rolbypassrls FROM pg_roles WHERE rolname=current_user) AS bypass, pg_has_role(current_user,'service_role','USAGE') AS service")).rows[0];assert.equal(role.name,'ms_runtime');assert.equal(role.super,false);assert.equal(role.bypass,true);assert.equal(role.service,true);
  for(const r of ['anon','authenticated']){const c=await admin.connect();try{await c.query('BEGIN');await c.query('SET LOCAL ROLE '+r);await assert.rejects(c.query('SELECT * FROM magical_seal.players LIMIT 1'),e=>e.code==='42501');}finally{await c.query('ROLLBACK');c.release();}}check('actual anon/authenticated access denied; runtime is not superuser');
- server=buildApp({pool,botToken:token,origin:'https://local.example',webhookSecret:'local_test_only',allowedTelegramIds:new Set(ids),checkoutEnabled:false,log:e=>console.error('HTTP diagnostic',e),telegram:{answerPreCheckoutQuery:async()=>{throw Error('Unexpected Telegram call')}}});
+ server=buildApp({pool,botToken:token,origin:'https://local.example',webhookSecret:'local_test_only',allowedTelegramIds:new Set(ids),adminTelegramIds:new Set([ids[0]]),checkoutEnabled:false,log:e=>console.error('HTTP diagnostic',e),telegram:{answerPreCheckoutQuery:async()=>{throw Error('Unexpected Telegram call')}}});
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const url='http://127.0.0.1:'+server.address().port;
  async function post(path,body={},session){const r=await fetch(url+path,{method:'POST',headers:{'content-type':'application/json',...(session?{authorization:'Bearer '+session}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});return {status:r.status,body:await r.json()};}
@@ -51,6 +51,41 @@ try{
  const rb=randomUUID(),rc=randomUUID();const race=await Promise.all([market(b,'buy',lid,price,rb),market(c,'buy',lid,price,rc)]);assert.deepEqual(race.map(x=>x.status).sort(),[200,422]);const wi=race.findIndex(x=>x.status===200);const winning=[buyer,other][wi],winningSession=[b,c][wi],winningReq=[rb,rc][wi],losingSession=[c,b][wi];assert.deepEqual((await market(winningSession,'buy',lid,price,winningReq)).body,race[wi].body);assert.equal((await snap(winningSession)).seal_units,'10000000000');assert.equal((await snap(losingSession)).seal_units,'20000000000');assert.equal((await snap(s)).seal_units,'29500000000');
  const transferred=(await admin.query('SELECT player_id,mastery_xp::text,seals_generated::text,resonance_claimed,market_reserved FROM magical_seal.figures WHERE id=$1',[f[0]])).rows[0];assert.equal(transferred.player_id,winning);assert.equal(Number(transferred.mastery_xp),500);assert.equal(transferred.seals_generated,'40');assert.equal(transferred.resonance_claimed,true);assert.equal(transferred.market_reserved,false);check('concurrent buy/buy, one buyer, 5% fee, mastery and request replay');
  const l2=await market(s,'list',f[1],price);assert.equal(l2.status,200,JSON.stringify(l2.body));const lid2=l2.body.listing.id;const race2=await Promise.all([market(s,'cancel',lid2,null),market(losingSession,'buy',lid2,price)]);assert.deepEqual(race2.map(x=>x.status).sort(),[200,422]);const sold=race2[1].status===200;const row=(await admin.query('SELECT status FROM magical_seal.market_listings WHERE id=$1',[lid2])).rows[0];assert.equal(row.status,sold?'sold':'cancelled');assert.equal((await snap(s)).seal_units,sold?'39000000000':'29500000000');assert.equal((await snap(losingSession)).seal_units,sold?'10000000000':'20000000000');const finalFigure=(await admin.query('SELECT player_id,market_reserved FROM magical_seal.figures WHERE id=$1',[f[1]])).rows[0];assert.equal(finalFigure.player_id,sold?[other,buyer][wi]:seller);assert.equal(finalFigure.market_reserved,false);check('concurrent buy/cancel, no double settlement or stuck reservation');
+ // News and Support regression: local role inherits service_role/BYPASSRLS, so
+ // assert explicit grants and policies independently of effective privileges.
+ const direct=await admin.query(`SELECT c.relname, c.relrowsecurity,
+ EXISTS(SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid AND p.polname='ms_runtime_access' AND (SELECT oid FROM pg_roles WHERE rolname='ms_runtime')=ANY(p.polroles)) AS runtime_policy,
+ ARRAY(SELECT a.privilege_type FROM aclexplode(c.relacl) a WHERE a.grantee=(SELECT oid FROM pg_roles WHERE rolname='ms_runtime') ORDER BY a.privilege_type) AS grants
+ FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='magical_seal' AND c.relname IN ('announcements','announcement_events','support_tickets','support_messages','support_requests')`);
+ assert.equal(direct.rows.length,5);
+ for(const x of direct.rows){assert.equal(x.relrowsecurity,true);assert.equal(x.runtime_policy,true);assert.deepEqual(x.grants,['announcements','support_tickets'].includes(x.relname)?['INSERT','SELECT','UPDATE']:['INSERT','SELECT']);}
+ const funcs=await admin.query(`SELECT p.proname,EXISTS(SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee=(SELECT oid FROM pg_roles WHERE rolname='ms_runtime') AND a.privilege_type='EXECUTE') AS direct FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='magical_seal' AND p.proname IN ('announcement_command','support_command')`);
+ assert.equal(funcs.rows.length,2);assert.ok(funcs.rows.every(x=>x.direct));
+ assert.equal((await post('/announcements')).status,401);
+ assert.equal((await post('/admin/announcements',{},b)).status,403);
+ assert.equal((await post('/admin/support/list',{},b)).status,403);
+ const news={request:randomUUID(),command:'create',title:'Synthetic release test',body:'Test',category:'update',pinned:false};
+ const draft=await ok('/admin/announcement-write',news,s);const nid=draft.item.id;
+ assert.ok(!(await ok('/announcements',{},b)).items.some(x=>x.id===nid));
+ await ok('/admin/announcement-write',{request:randomUUID(),command:'publish',id:nid},s);
+ assert.ok((await ok('/announcements',{},b)).items.some(x=>x.id===nid));
+ await ok('/admin/announcement-write',{request:randomUUID(),command:'archive',id:nid},s);
+ assert.ok(!(await ok('/announcements',{},b)).items.some(x=>x.id===nid));
+ const ticket={request:randomUUID(),command:'create',category:'bug',subject:'Synthetic support',body:'Test'};
+ const created=await ok('/support/write',ticket,b);const tid=created.id;
+ assert.deepEqual(await ok('/support/write',ticket,b),created);
+ assert.equal((await post('/support/detail',{id:tid},c)).status,422);
+ await ok('/admin/support/write',{request:randomUUID(),command:'note',id:tid,body:'Internal only'},s);
+ await ok('/admin/support/write',{request:randomUUID(),command:'reply',id:tid,body:'Public answer'},s);
+ const detail=await ok('/support/detail',{id:tid},b);
+ assert.equal(detail.ticket.status,'awaiting_player');assert.equal(detail.messages.length,2);
+ assert.ok(detail.messages.every(m=>m.kind!=='note'&&!Object.hasOwn(m,'actor_id')));
+ assert.equal((await ok('/support/counts',{},b)).unread,1);
+ await ok('/support/seen',{id:tid,version:detail.ticket.reply_version},b);
+ assert.equal((await ok('/support/counts',{},b)).unread,0);
+ await ok('/admin/support/write',{request:randomUUID(),command:'status',id:tid,status:'resolved'},s);
+ assert.equal((await ok('/support/detail',{id:tid},b)).ticket.status,'resolved');
+ check('News/Support HTTP lifecycle, cache invalidation, authorization, privacy, unread and direct runtime ACL');
  await ok('/logout',{},s);assert.equal((await post('/snapshot',{},s)).status,401);check('logout revokes persistent session');
  console.log('ALL LOCAL ACCEPTANCE CHECKS PASSED. Synthetic fixtures retained; discard the dedicated test database before repeating.');
 }catch(e){console.error('ACCEPTANCE FAILED:',e);process.exitCode=1;}finally{if(server?.listening)await new Promise(r=>server.close(r));await Promise.all([pool.end(),admin.end()]);}
