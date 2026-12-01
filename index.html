@@ -2671,6 +2671,7 @@ function resizeCanvas(){
   _lastCanvasAvail=avail; _lastCanvasDpr=dpr;
   canvas.width=Math.max(1,Math.round(avail*dpr)); canvas.height=Math.max(1,Math.round(avail*dpr));
   canvas.style.width=avail+'px'; canvas.style.height=avail+'px';
+  requestAnimationFrame(()=>{if(runesVisible)updateRuneSlotsRing();});
 }
 window.addEventListener('resize',resizeCanvas);
 const sealResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(resizeCanvas):null;
@@ -3535,7 +3536,9 @@ function buildRuneSlotsRing(){
 function updateRuneSlotsRing(){
   if(slotsRing.children.length!==3)buildRuneSlotsRing();
   const els=slotsRing.querySelectorAll('.rune-slot-el');
-  const radius=sealLayoutCache.orbit;
+  const stage=document.getElementById('canvas-wrap').getBoundingClientRect(),center=slotsRing.getBoundingClientRect();
+  const available=Math.min(center.left-stage.left,stage.right-center.left,center.top-stage.top,stage.bottom-center.top)-24;
+  const radius=sealLayoutCache.orbit?Math.max(0,Math.min(sealLayoutCache.orbit,available)):0;
   slotsRing.style.visibility=radius?'visible':'hidden';if(!radius)return;
   els.forEach((el,i)=>{
     const angle=runeRotAngle+(Math.PI*2*i/3);
@@ -5459,7 +5462,7 @@ function buildShopCases(){
 function buildShopRuneChests(){ buildShopCases(); }
 function buildShopFigChests(){ buildShopCases(); }
 
-function spherePackQuote(amt){if(MS_SERVER)return {amt:Number(amt),discount:0,price:"Telegram Stars · checkout",base:"Telegram Stars"};
+function spherePackQuote(amt){if(MS_SERVER){const p=window.msSphereStars?.find(p=>p.pack===Number(amt));return {amt:Number(amt),discount:0,price:p?`${p.amount} ★`:'Coming after beta',base:'Telegram Stars',available:window.msCheckoutEnabled===true&&!!p};}
   const item=SHOP_ITEMS.find(x=>x.spheres===Number(amt));
   if(!item)return null;
   const base=Math.round(parseFloat(item.price)*1e9);
@@ -5469,10 +5472,10 @@ function spherePackQuote(amt){if(MS_SERVER)return {amt:Number(amt),discount:0,pr
 }
 function buildShop(){
   const el=document.getElementById('shop-spheres');
-  el.innerHTML='<div class="shop-section-title">Sphere Packs</div>';
+  el.innerHTML='<div class="shop-section-title">Sphere Packs</div>'+(MS_SERVER?'<p style="font-size:11px;color:#bcb5a9;line-height:1.5">Telegram Stars · '+(window.msCheckoutEnabled===true?'Your final price appears in the Telegram invoice.':'Purchases are disabled during beta.')+'</p>':'');
   SHOP_ITEMS.forEach(item=>{
     const q=spherePackQuote(item.spheres);
-    el.innerHTML+=`<div class="shop-item">${currencyIcon('sphere').replace('class="currency-icon"','class="shop-pack-icon"')}<div class="item-info"><span class="item-name">${item.spheres} Spheres</span><span class="item-price">${MS_SERVER&&window.msCheckoutEnabled===false?'Unavailable during beta':`${q.discount?`<del style="opacity:.55">${q.base}</del> `:''}${q.price}${q.discount?` <span style="color:var(--green)">(-${q.discount}%)</span>`:''}`}</span></div><button class="shop-btn" ${MS_SERVER&&window.msCheckoutEnabled===false?'disabled':''} onclick="startPayment(${item.spheres})">${MS_SERVER&&window.msCheckoutEnabled===false?'Unavailable':'Buy'}</button></div>`;
+    el.innerHTML+=`<div class="shop-item">${currencyIcon('sphere').replace('class="currency-icon"','class="shop-pack-icon"')}<div class="item-info"><span class="item-name">${item.spheres} Spheres</span><span class="item-price">${MS_SERVER&&!q.available?'Unavailable during beta':`${q.discount?`<del style="opacity:.55">${q.base}</del> `:''}${q.price}${q.discount?` <span style="color:var(--green)">(-${q.discount}%)</span>`:''}`}</span></div><button class="shop-btn" ${MS_SERVER&&!q.available?'disabled':''} onclick="startPayment(${item.spheres})">${MS_SERVER&&!q.available?'Unavailable':'Buy'}</button></div>`;
   });
   const bl=document.getElementById('shop-boosters');
   bl.innerHTML='<div class="shop-section-title">Arcane Boosters</div><p style="font-size:11px;line-height:1.5;color:#bcb5a9;margin:4px 0 10px">Activates immediately; the timer continues even if you leave the game. Different boosters can run together. Only seal generation is boosted.</p>';
@@ -6407,7 +6410,7 @@ if(MS_SERVER){
  const ids=new Map();let seq=0;
  function figure(f){if(!ids.has(f.id))ids.set(f.id,++seq);return ensureFigureMastery({uid:ids.get(f.id),instanceId:f.id,type:f.shape,color:f.color,size:Number(f.size),speed:Number(f.speed)/1000,direction:Number(f.direction),rotation:0,masteryXp:Number(f.mastery_xp||0),masteryClaims:{resonance:!!f.resonance_claimed,awakening:!!f.awakening_claimed},masteryHistory:{source:'Server collection',seals:Number(f.seals_generated||0),rarities:f.rarity_history||{}},reserved:!!f.market_reserved});}
  let gallerySignature='';
- function apply(s){if(snap&&BigInt(s.revision||0)<BigInt(snap.revision||0))return; snap=s;showMaintenance(s.maintenance?.active===true);window.msCheckoutEnabled=s.checkout_enabled!==false;adminButton.hidden=s.admin_access!==true;adminButton.style.setProperty('display',s.admin_access===true?'':'none','important');devicePanel.hidden=s.admin_access!==true;if(s.admin_access!==true){devicePanel.open=false;adminDetails.hidden=true;adminBody.replaceChildren();}
+ function apply(s){if(snap&&BigInt(s.revision||0)<BigInt(snap.revision||0))return; snap=s;showMaintenance(s.maintenance?.active===true);window.msCheckoutEnabled=s.checkout_enabled===true;window.msSphereStars=Array.isArray(s.sphere_shop)?s.sphere_shop.filter(p=>[10,25,50,100,250,500].includes(p?.pack)&&Number.isSafeInteger(p.amount)&&p.amount>0):[];adminButton.hidden=s.admin_access!==true;adminButton.style.setProperty('display',s.admin_access===true?'':'none','important');devicePanel.hidden=s.admin_access!==true;if(s.admin_access!==true){devicePanel.open=false;adminDetails.hidden=true;adminBody.replaceChildren();}
   const archive=Array.isArray(s.gallery)?s.gallery:[];const signature=JSON.stringify(archive.map(g=>g.request_id));if(signature!==gallerySignature){gallerySignature=signature;sealGallery=archive.filter(g=>['rare','mythic','legendary','ethereal'].includes(g.rarity)&&Array.isArray(g.figures)&&g.figures.length===4).slice(0,10).map(g=>{const figures=g.figures.map(f=>({type:f.shape,color:f.color,size:Number(f.size),speed:Number(f.speed)/1000,direction:Number(f.direction),rotation:0}));return {rarity:g.rarity,figures,ts:Date.parse(g.created_at),snap:snapSeal(figures)};});if(document.getElementById('col-gallery')?.style.display!=='none')buildGallery();}
 restorePreferences();renderReferral();window.msReferralMiningBonus=Number(s.referral?.mining_bonus||0)/100;spheres=Number(s.spheres);seal=Number(BigInt(s.seal_units))/1e10;const t=Number(s.total_xp);level=Math.floor((1+Math.sqrt(1+8*t/100))/2);xp=t-50*level*(level-1);
   const nextHistory=(Array.isArray(s.seal_history)?s.seal_history:[]).filter(r=>Object.hasOwn(RARITY_META,r)).slice(0,5);if(JSON.stringify(nextHistory)!==JSON.stringify(sealHistory)){sealHistory=nextHistory;renderSealHistory(true);}
@@ -6462,7 +6465,7 @@ function mergeSnapshot(reply,base,known){
  openAporia=window.openAporia=()=>run(async()=>{if(aporiaOpening||!document.getElementById('aporia-overlay').hidden)return;if(inFlight||!uid||!token)throw Error('Game not ready');aporiaOpening=true;try{await refresh(true);if(!snap?.aporia||!Array.isArray(snap.aporia.visited))throw Error('APORIA unavailable');openAporiaOriginal();}finally{aporiaOpening=false;}});
  window.msServerAporiaState=()=>({state:snap?.aporia||{},records:snap?.aporia_records||[],shop:snap?.move_shop||{}});window.msServerAporiaRefresh=async()=>{if(inFlight||aporiaOpening)throw Error('Busy');inFlight=true;try{await refresh(true);return window.msServerAporiaState();}finally{inFlight=false;}};
  window.msServerAporiaRecover=async()=>{if(inFlight||aporiaOpening)throw Error('Busy');const pending=readPending();if(pending){if(pending.path!=='/aporia')throw Error('Recover the previous action in Profile first');await mutate(pending.path,pending.b);}return window.msServerAporiaRefresh();};
- window.msServerBuyMoves=async(pack)=>{if(snap?.checkout_enabled===false)throw Error('Purchases are disabled during closed beta');if(!window.Telegram?.WebApp?.openInvoice)throw Error('Open inside Telegram');const r=await mutate('/stars/order',{request:crypto.randomUUID(),product:'moves',pack:Number(pack)});if(r.invoiceUrl)window.Telegram.WebApp.openInvoice(r.invoiceUrl,()=>run(async()=>{await refresh();const f=document.getElementById('aporia-frame');f?.contentWindow?.msUpdateRemoteShop?.();}));};
+ window.msServerBuyMoves=async(pack)=>{if(snap?.checkout_enabled!==true)throw Error('Purchases are disabled during closed beta');if(!window.Telegram?.WebApp?.openInvoice)throw Error('Open inside Telegram');const r=await mutate('/stars/order',{request:crypto.randomUUID(),product:'moves',pack:Number(pack)});if(r.invoiceUrl)window.Telegram.WebApp.openInvoice(r.invoiceUrl,()=>run(async()=>{await refresh();const f=document.getElementById('aporia-frame');f?.contentWindow?.msUpdateRemoteShop?.();}));};
  window.msServerAporia=async(action)=>{const r=await mutate('/aporia',{request:crypto.randomUUID(),action});if(stale)await refresh(true);return {result:r,...window.msServerAporiaState()};};
  window.aporiaReceive=()=>false;
  function finishLogin(created=false){currentUserId=uid;document.getElementById('info-label-text').textContent=currentUsername||'Seal Mage';updatePersonalSigils();if(!created){clearTimeout(discoveryTimer);discoveryTimer=0;discoveryQueue=[];discoverySeenMemory=[...new Set([...discoverySeenMemory,...Object.keys(DISCOVERY_LEVELS).filter(k=>DISCOVERY_LEVELS[k]<=level)])];}onboardingDone=true;document.getElementById('tutorial-info').hidden=false;_cloudStartupPending=false;_setGameReady();document.getElementById('login-overlay').classList.add('hidden');hideLoadingScreen();if(sealFigures.length===0){sealFigures=figureCollection.filter(f=>!f.reserved).slice(0,4).map(f=>({...f})).sort((a,b)=>b.size-a.size);}updateSealSlotsHud();try{if(readPending())notice('An action is awaiting confirmation. Use Refresh / Recover pending action in Profile.');}catch(e){notice(e.message);}if(typeof navigator.locks?.request!=='function')notice('This WebView supports viewing progress, but safe game actions require Web Locks. Update Telegram or contact Support.');void loadNews(true);void loadSupportBadge(true);window.configureMarketTransport({request:async b=>b.op==='action'?mutate('/market',b):api('/market',b),collection:async()=>snap.figures.filter(f=>!f.market_reserved&&!sealLocks.some(u=>figureCollection.find(x=>x.uid===u)?.instanceId===f.id)),refresh,account:()=>snap,recover:async()=>{const p=readPending();if(p){if(p.path!=='/market')throw Error('Recover the previous action in Profile first');await mutate(p.path,p.b);if(stale)await refresh();}else{if(inFlight)throw Error('Operation in progress');inFlight=true;try{await refresh();}finally{inFlight=false;}}}});}
@@ -6476,7 +6479,7 @@ function mergeSnapshot(reply,base,known){
  window.claimQuest=(key)=>run(async()=>{const id=String(key).replace(/^[dw]_/,'');if(/^lq(?:[1-9]|10|11)$/.test(id)){await act('lifetime',{ritual:id});buildQuestList('lifetime');updateQuestBadge();return;}if(!/^[dw]q[1-4]$/.test(id))throw Error('Invalid ritual');const type=id.startsWith('dq')?'daily':'weekly';if(!ritualPeriodCurrent(type)){await window.msRefreshRituals();notice('New period. Review updated rituals.');return;}await act('ritual',{ritual:id,period:id.startsWith('dq')?snap.rituals.day:snap.rituals.week});buildQuestList(id.startsWith('dq')?'daily':'weekly');});
  claimCollectionMilestone=(target)=>{run(async()=>{await act('collection',{target});buildFigGrid();notice('Collection reward claimed');});return false;};
  window.claimMasteryReward=(u,kind)=>run(async()=>{const f=figureCollection.find(x=>String(x.uid)===String(u));if(!f)throw Error('Figure unavailable');await act('mastery',{figure:f.instanceId,kind});buildFigGrid();openFigureDetails(f.uid);});
- window.startPayment=(pack)=>run(async()=>{if(snap?.checkout_enabled===false)throw Error('Purchases are disabled during closed beta');if(!window.Telegram?.WebApp?.openInvoice)throw Error('Open inside Telegram');const r=await mutate('/stars/order',{request:crypto.randomUUID(),pack:Number(pack)});if(r.invoiceUrl)window.Telegram.WebApp.openInvoice(r.invoiceUrl,()=>run(refresh));});
+ window.startPayment=(pack)=>run(async()=>{if(snap?.checkout_enabled!==true||!window.msSphereStars?.some(p=>p.pack===Number(pack)))throw Error('Purchases are disabled during closed beta');if(!window.Telegram?.WebApp?.openInvoice)throw Error('Open inside Telegram');const r=await mutate('/stars/order',{request:crypto.randomUUID(),pack:Number(pack)});if(r.invoiceUrl)window.Telegram.WebApp.openInvoice(r.invoiceUrl,()=>run(refresh));});
  const block=()=>notice('Not connected in this staging build');
  window.buyChest=()=>run(()=>act('buy_case',{item:'rune_chest'}));window.buyFigChest=()=>run(()=>act('buy_case',{item:'figure_case'}));
  window.openChest=()=>run(async()=>{const r=await act('open_case',{item:'rune_chest'});if(r.rune_id)showRuneFoundModal(RUNES.find(x=>x.id===r.rune_id));else notice('Collection complete');});
