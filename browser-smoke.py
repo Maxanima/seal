@@ -151,6 +151,108 @@ with sync_playwright() as p:
  page.wait_for_function("window._releases.length===1 && document.body.textContent.includes('No pending registration rewards.')")
  print('Referral protection UI: pending reward and confirmed approval')
 
+ # News/Support browser lifecycle, isolated mock API (no live posts or accounts).
+ page.evaluate("""() => {
+ const previous=window.fetch;
+ const now='2026-12-01T00:00:00Z',nid='11111111-1111-4111-8111-111111111111',tid='22222222-2222-4222-8222-222222222222';
+ window._ops={news:[],ticket:null,messages:[],writes:[],seen:0,failNews:false};
+ const o=window._ops;
+ window.confirm=()=>true;
+ const ok=data=>({ok:true,json:async()=>structuredClone(data)});
+ window.fetch=async(path,opts)=>{
+  const b=JSON.parse(opts?.body||'{}');
+  if(path==='/announcements')return ok({items:o.news.filter(x=>x.status==='published')});
+  if(path==='/admin/announcements')return ok({items:o.news,next_offset:null});
+  if(path==='/admin/announcement-history')return ok({events:[{command:'publish',actor_id:'operator',created_at:now}]});
+  if(path==='/admin/announcement-write'){
+   o.writes.push({path,...b});
+   if(o.failNews){o.failNews=false;return {ok:false,status:503,headers:new Headers({'Retry-After':'3'})};}
+   if(b.command==='create')o.news=[{id:nid,title:b.title,body:b.body,category:b.category,pinned:b.pinned,status:'draft',created_at:now,published_at:null}];
+   else {o.news[0].status=b.command==='publish'?'published':'archived';if(b.command==='publish')o.news[0].published_at=now;}
+   return ok({item:o.news[0]});
+  }
+  if(path.startsWith('/support/')||path.startsWith('/admin/support/')){
+   const operator=path.startsWith('/admin/'), action=path.split('/').at(-1);
+   if(action==='counts')return ok({new:Number(o.ticket?.status==='new'),in_progress:0,awaiting_player:Number(o.ticket?.status==='awaiting_player'),resolved:Number(o.ticket?.status==='resolved'),unread:o.ticket?o.ticket.reply_version-o.ticket.seen_version:0});
+   if(action==='list')return ok({items:o.ticket&&(!b.status||b.status===o.ticket.status)?[o.ticket]:[],next_offset:null});
+   if(action==='detail')return ok({ticket:o.ticket,messages:o.messages.filter(m=>operator||m.kind!=='note').map(m=>operator?m:{id:m.id,kind:m.kind,body:m.body,created_at:m.created_at})});
+   if(action==='seen'){o.ticket.seen_version=b.version;o.seen++;return ok({ok:true});}
+   if(action==='write'){
+    o.writes.push({path,...b});
+    if(b.command==='create')o.ticket={id:tid,player_id:'synthetic',category:b.category,subject:b.subject,status:'new',created_at:now,updated_at:now,reply_version:0,seen_version:0};
+    if(b.command==='status')o.ticket.status=b.status;
+    else {o.messages.push({id:String(o.messages.length+1),kind:b.command==='note'?'note':operator?'support':'player',body:b.body,created_at:now,actor_id:'internal-actor'});if(b.command==='reply'){o.ticket.status=operator?'awaiting_player':'new';if(operator)o.ticket.reply_version++;}}
+    return ok({id:tid});
+   }
+  }
+  return previous(path,opts);
+ };
+ }""")
+ page.get_by_role('button',name='Announcements',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.get_by_text('NEW ANNOUNCEMENT',exact=True).wait_for()
+ page.get_by_label('Title (100 characters)').fill('Release <img src=x onerror=alert(1)>')
+ page.get_by_label('Message (2000 characters)').fill('Synthetic update')
+ page.get_by_label('Category',exact=True).select_option('update')
+ page.get_by_label('Pin in player feed').check()
+ page.evaluate('window._ops.failNews=true')
+ page.get_by_role('button',name='Save draft',exact=True).click()
+ page.get_by_text('Not confirmed. Retry the original action.',exact=True).wait_for()
+ page.get_by_role('button',name='Retry unconfirmed action',exact=True).click()
+ page.get_by_role('button',name='Publish to all players',exact=True).wait_for()
+ assert page.evaluate('_ops.writes[0].request===_ops.writes[1].request')
+ assert page.evaluate('_ops.news[0].status')=='draft'
+ page.get_by_role('button',name='Publish to all players',exact=True).click()
+ page.get_by_text('PUBLISHED',exact=True).wait_for()
+ page.get_by_role('button',name='Audit history',exact=True).click()
+ page.get_by_text('publish ·',exact=False).wait_for()
+ page.locator('#profile-page-overview button').filter(has_text='News & Updates').evaluate('(el)=>el.click()')
+ nd=page.get_by_role('dialog',name='Magical Seal news')
+ nd.get_by_text('Synthetic update',exact=True).wait_for()
+ assert nd.get_by_text('Release <img src=x onerror=alert(1)>',exact=True).count()==1
+ assert page.locator('img[src=x]').count()==0
+ assert page.evaluate("JSON.parse(localStorage.getItem('ms-news-seen:"+uid+"')).length")==1
+ nd.get_by_role('button',name='Close',exact=True).click()
+ page.get_by_role('button',name='Archive / remove',exact=True).click()
+ page.get_by_text('ARCHIVED',exact=True).wait_for()
+ page.locator('#profile-page-overview button').filter(has_text='News & Updates').evaluate('(el)=>el.click()')
+ nd.get_by_text('No announcements yet.',exact=True).wait_for()
+ nd.get_by_role('button',name='Close',exact=True).click()
+ print('News UI PASS: draft, retry same UUID, publish, feed, seen badge, audit, archive, safe text')
+ page.locator('#profile-page-settings > button').filter(has_text='Support').evaluate('(el)=>el.click()')
+ sd=page.get_by_role('dialog',name='Support')
+ sd.get_by_role('button',name='Create ticket',exact=True).click()
+ sd.get_by_label('Category',exact=True).select_option('bug')
+ sd.get_by_label('Subject',exact=True).fill('Synthetic ticket')
+ sd.get_by_label('Description',exact=True).fill('Issue <img src=x onerror=alert(1)>')
+ sd.get_by_role('button',name='Send ticket',exact=True).click()
+ sd.get_by_text('Issue <img src=x onerror=alert(1)>',exact=True).wait_for()
+ sd.get_by_role('button',name='Close',exact=True).click()
+ page.locator('.ms-admin-nav').get_by_role('button',name='Support',exact=True).click()
+ page.get_by_role('button',name='View ticket',exact=True).click()
+ page.get_by_label('Internal note · not visible to player',exact=True).fill('Operator only')
+ page.get_by_role('button',name='Save private note',exact=True).click()
+ page.get_by_text('Operator only',exact=True).wait_for()
+ page.get_by_label('Write a reply',exact=True).fill('Public response')
+ page.get_by_role('button',name='Send reply',exact=True).click()
+ page.get_by_text('Public response',exact=True).wait_for()
+ page.locator('#profile-page-settings > button').filter(has_text='Support').evaluate('(el)=>el.click()')
+ sd.get_by_role('button',name='View ticket',exact=True).click()
+ sd.get_by_text('Public response',exact=True).wait_for()
+ assert sd.get_by_text('Operator only',exact=True).count()==0
+ assert sd.get_by_text('internal-actor',exact=False).count()==0
+ page.wait_for_function('_ops.seen===1')
+ sd.get_by_label('Write a reply',exact=True).fill('Thanks')
+ sd.get_by_role('button',name='Send reply',exact=True).click()
+ sd.get_by_text('Thanks',exact=True).wait_for()
+ sd.get_by_role('button',name='Close',exact=True).click()
+ page.locator('.ms-admin-nav').get_by_role('button',name='Support',exact=True).click()
+ page.get_by_role('button',name='View ticket',exact=True).click()
+ page.get_by_label('Change status',exact=True).select_option('resolved')
+ page.get_by_role('button',name='Save status',exact=True).click()
+ page.get_by_text('Resolved. Create a new ticket if you need more help.',exact=True).wait_for()
+ assert page.locator('img[src=x]').count()==0
+ assert not errs,errs
+ print('Support UI PASS: create, private note, public reply, seen, player reply, resolve, safe text')
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
  assert page.get_by_text('Registered players · 100',exact=True).count()==0
