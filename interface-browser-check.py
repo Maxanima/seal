@@ -45,6 +45,7 @@ with sync_playwright() as p:
  }""")
  for width,height in [(320,568),(360,640),(390,844),(430,932),(844,390),(768,1024)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(350)
+  page.evaluate("""() => {document.getElementById('daily-modal-overlay')?.classList.remove('open');document.getElementById('daily-modal-overlay')?.classList.remove('show');window._layoutTest.prepare();}""");page.wait_for_timeout(150)
   box=page.evaluate("""() => {const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};return {hud:rect('top-bar'),stage:rect('canvas-wrap'),nav:rect('bottom-nav'),canvas:rect('sealCanvas'),slots:rect('seal-slots-hud'),runes:[...document.querySelectorAll('.rune-slot-el.filled')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,b:r.bottom,r:r.right};}),orbit:window._layoutTest.orbit()};}""")
   print('GEOMETRY',width,height,json.dumps(box),flush=True)
   assert box['hud']['r']<=width+1,box
@@ -54,10 +55,11 @@ with sync_playwright() as p:
   assert box['nav']['b']<=height+1,box
   assert box['canvas']['w']<=box['stage']['w']+1 and box['canvas']['h']<=box['stage']['h']+1,box
   if box['orbit']:
+   assert len(box['runes'])==3,box
    for r in box['runes']: assert r['x']>=box['stage']['x']-1 and r['y']>=box['stage']['y']-1 and r['b']<=box['stage']['b']+1 and r['r']<=box['stage']['r']+1,(r,box)
-  if width==390:
+  if width in (320,390):
    import base64
-   print('STAGE19_SCREENSHOT '+base64.b64encode(page.screenshot(type='jpeg',quality=55,scale='css')).decode(),flush=True)
+   print('STAGE19_SCREENSHOT_'+str(width)+' '+base64.b64encode(page.screenshot(type='jpeg',quality=55,scale='css')).decode(),flush=True)
   for panel in ['shop-panel','collection-panel','profile-panel','quests-panel','lb-panel']:
    page.evaluate("(id)=>window.openPanel(id)",panel);page.wait_for_timeout(320)
    b=page.locator('#'+panel+' .panel').bounding_box()
