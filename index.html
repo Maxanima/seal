@@ -6709,7 +6709,8 @@ function mergeSnapshot(reply,base,known){
  const adminNav=document.createElement('div');adminNav.className='ms-admin-nav';adminTitle.after(adminNav);
  const announcementsButton=document.createElement('button');announcementsButton.type='button';announcementsButton.className='profile-shortcut';announcementsButton.textContent='Announcements';
  const supportAdminButton=document.createElement('button');supportAdminButton.type='button';supportAdminButton.className='profile-shortcut';supportAdminButton.textContent='Support';
- const navItems=[liveButton,overviewButton,economyButton,systemButton,fraudButton,playersButton,promoAdminButton,restrictionsButton,referralProtectionButton,announcementsButton,supportAdminButton];adminNav.append(...navItems);
+ const paymentsButton=document.createElement('button');paymentsButton.type='button';paymentsButton.className='profile-shortcut';paymentsButton.textContent='Payments';
+ const navItems=[liveButton,overviewButton,economyButton,paymentsButton,systemButton,fraudButton,playersButton,promoAdminButton,restrictionsButton,referralProtectionButton,announcementsButton,supportAdminButton];adminNav.append(...navItems);
  const liveStyle=document.createElement('style');liveStyle.textContent=`
  .ms-admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
  .ms-admin-nav button{min-width:0;min-height:42px;font:600 11px system-ui;overflow-wrap:anywhere;margin:0;padding:8px 5px}
@@ -6720,6 +6721,8 @@ function mergeSnapshot(reply,base,known){
  `;document.head.append(liveStyle);
  let liveSequence=0;
  function chooseAdminNav(button){for(const b of navItems)b.setAttribute('aria-current',String(b===button));}
+ paymentsButton.onclick=async()=>{if(!gameReady||snap?.admin_access!==true||paymentsButton.disabled||adminDetails.hidden)return;chooseAdminNav(paymentsButton);paymentsButton.disabled=true;adminBody.replaceChildren();const marker=document.createElement('div');adminBody.append(marker);adminStatus.textContent='Loading payments…';try{const d=await api('/admin/payments');if(snap?.admin_access!==true||adminDetails.hidden||!marker.isConnected)return;adminBody.replaceChildren();const row=(label,value)=>{const p=document.createElement('div');p.className='protocol-row';const l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=String(value);p.append(l,v);adminBody.append(p);};row('Confirmed orders',d.paid_orders);row('Gross Stars',d.paid_stars);row('Refund notices',d.refund_receipts);row('Refunded Stars',d.refunded_stars);row('Net after recorded refunds',String(BigInt(d.paid_stars)-BigInt(d.refunded_stars)));const note=document.createElement('p');note.textContent='Recorded Telegram refunds only. Review each case in Support; balances are not automatically changed. External chargebacks require reconciliation.';adminBody.append(note);for(const o of d.recent_refunds||[]){row(o.product+' · '+o.pack+' · '+o.amount+' XTR',o.id);row('Refund received',new Date(o.refund_received_at).toLocaleString());}adminStatus.textContent='Payment review updated';}catch(e){if(marker.isConnected){adminBody.replaceChildren();adminStatus.textContent='Payment review unavailable.';}}finally{paymentsButton.disabled=false;}};
+
  const newsLabels={news:'News',update:'Update',event:'Event',maintenance:'Maintenance'};
  const newsEl=(tag,cls,txt,host)=>{const e=document.createElement(tag);e.className=cls;if(txt!=null)e.textContent=txt;if(host)host.append(e);return e;};
  const newsBtn=(label,host,fn)=>{const b=newsEl('button','profile-shortcut',label,host);b.type='button';b.onclick=fn;return b;};
