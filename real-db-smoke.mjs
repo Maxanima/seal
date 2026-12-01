@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID,createHmac} from 'node:crypto';
 import {buildApp} from './app.mjs';
+import {loginCleanup} from './account-security.mjs';
 import world from './Magical_Seal_v93_0_5_2_World_Engine.cjs';
 import exploration from './Magical_Seal_v93_0_5_3_Secure_Exploration.cjs';
 const {MIGRATION_DATABASE_URL,DATABASE_URL,CONFIRM_DISPOSABLE_TEST}=process.env;
@@ -32,6 +33,22 @@ try{
  const logins=[];for(const id of ids){const initData=proof(id);const l=await ok('/login',{initData,shapes});assert.equal(l.account.created,true);assert.notEqual((await post('/login',{initData,shapes})).status,200);logins.push(l);}
  const [seller,buyer,other]=logins.map(l=>l.account.player_id);const [s,b,c]=logins.map(l=>l.session.token);
  const again=await ok('/login',{initData:proof(ids[0]),shapes:['ring','diamond','tri','pentagon']});assert.equal(again.account.player_id,seller);assert.equal(again.account.created,false);
+ // Session management: authenticate by bearer only, never trust player_id in body.
+ assert.equal((await post('/account/sessions')).status,401);
+ assert.deepEqual(await ok('/account/sessions',{player_id:buyer},s),{active:2,other:1});
+ assert.deepEqual(await ok('/account/revoke-others',{player_id:buyer,token:b},s),{revoked:1});
+ assert.equal((await post('/snapshot',{},again.session.token)).status,401);
+ assert.deepEqual(await ok('/account/sessions',{},s),{active:1,other:0});
+ assert.deepEqual(await ok('/account/sessions',{},b),{active:1,other:0});
+ assert.deepEqual(await ok('/account/revoke-others',{},s),{revoked:0});
+ const expiredHash='e'.repeat(64),expiredProof='f'.repeat(64),validProof='d'.repeat(64);
+ await admin.query("INSERT INTO magical_seal.sessions(token_hash,player_id,expires_at) VALUES($1,$2,now()-interval '1 hour')",[expiredHash,seller]);
+ await admin.query("INSERT INTO magical_seal.telegram_login_proofs(proof,expires_at) VALUES($1,now()-interval '1 hour'),($2,now()+interval '4 minutes')",[expiredProof,validProof]);
+ const clean=loginCleanup(pool);assert.equal(await clean(),true);assert.equal(await clean(),false);
+ const cleaned=(await admin.query("SELECT EXISTS(SELECT 1 FROM magical_seal.sessions WHERE token_hash=$1) AS expired_session, EXISTS(SELECT 1 FROM magical_seal.telegram_login_proofs WHERE proof=$2) AS expired_proof, EXISTS(SELECT 1 FROM magical_seal.telegram_login_proofs WHERE proof=$3) AS valid_proof",[expiredHash,expiredProof,validProof])).rows[0];
+ assert.deepEqual(cleaned,{expired_session:false,expired_proof:false,valid_proof:true});
+ assert.deepEqual(await ok('/account/sessions',{},s),{active:1,other:0});assert.deepEqual(await ok('/account/sessions',{},c),{active:1,other:0});
+ check('session isolation, selective revocation, expired proof/session cleanup; active sessions retained');
  const initial=await snap(s);assert.equal(initial.spheres,'100');assert.equal(initial.figures.length,4);check('signed registration, replay rejection, allowlist, account recovery');
  assert.equal((await post('/action',{request:randomUUID(),action:'generate',args:{}},s)).status,422);await act(s,'open_case',randomUUID(),{item:'figure_case'});assert.equal((await snap(s)).figures.length,5);const gen=randomUUID();const gr=await act(s,'generate',gen);assert.equal(gr.figures.length,4);assert.deepEqual(await act(s,'generate',gen),gr);assert.equal((await snap(s)).spheres,'99');check('generation and exactly-once sphere debit');
  const mine=randomUUID();const beforeSnap=await snap(s);const before=BigInt(beforeSnap.seal_units);const casesBefore=BigInt(beforeSnap.inventory?.figure_case??0);const mr=await act(s,'mine',mine);assert.deepEqual(await act(s,'mine',mine),mr);const afterMine=await snap(s);assert.equal(BigInt(afterMine.seal_units)-before,1000000000n);assert.equal(BigInt(afterMine.inventory?.figure_case??0),casesBefore);assert.equal((await post('/action',{action:'mine',request:randomUUID(),args:{}},s)).status,422);check('mining and cooldown, exactly-once reward');
