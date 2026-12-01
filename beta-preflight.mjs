@@ -1,5 +1,6 @@
 import {readFileSync,existsSync} from 'node:fs';
 import pg from 'pg';
+import {contactConfig} from './public-contact.mjs';
 import {maintenancePolicy} from './maintenance-policy.mjs';
 import {registrationPolicy} from './registration-policy.mjs';
 import {betaAccess} from './beta-access.mjs';
@@ -7,6 +8,8 @@ const {DATABASE_URL,APP_ORIGIN=process.env.RENDER_EXTERNAL_URL,BOT_TOKEN,WEBHOOK
 betaAccess(BETA_ACCESS_MODE,BETA_TELEGRAM_IDS);
 registrationPolicy(process.env.REGISTRATION_MODE??'open',process.env.REGISTRATION_TELEGRAM_IDS??'');
 maintenancePolicy(process.env.MAINTENANCE_MODE??'off');
+const contact=contactConfig({operator:process.env.PUBLIC_OPERATOR_NAME??'',email:process.env.PUBLIC_SUPPORT_EMAIL??''});
+console.log('Public contact metadata: '+(contact.operator&&contact.email?'configured (verify mailbox and legal details independently)':'incomplete — beta only'));
 if(ENABLE_STARS!=='0')throw Error('Payment must be disabled for beta');
 if(!DATABASE_URL||!APP_ORIGIN||!BOT_TOKEN||!WEBHOOK_SECRET)throw Error('Set DATABASE_URL, APP_ORIGIN, BOT_TOKEN and WEBHOOK_SECRET');
 const origin=new URL(APP_ORIGIN);if(origin.protocol!=='https:'||origin.origin!==APP_ORIGIN)throw Error('APP_ORIGIN must be an exact HTTPS origin');

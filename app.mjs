@@ -1,3 +1,4 @@
+import {contactConfig,contactDetails} from './public-contact.mjs';
 import {accountSecurity} from './account-security.mjs';
 import {maintenancePolicy,maintenanceError} from './maintenance-policy.mjs';
 import {registrationPolicy} from './registration-policy.mjs';
@@ -18,7 +19,7 @@ import { atomicLogin } from './Magical_Seal_v93_4_3_Database.mjs';
 import { createGateway } from './Magical_Seal_v93_4_1_Gateway.mjs';
 import exploration from './Magical_Seal_v93_0_5_3_Secure_Exploration.cjs';
 import { extend } from './Magical_Seal_v93_4_5_Extended_Gateway.mjs';
-export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl="",allowedTelegramIds=null,registration=registrationPolicy(),maintenance=maintenancePolicy(),checkoutEnabled=false,log=console.error,playerLimits={},guardOptions={},adminTelegramIds=new Set(),html=readFileSync(new URL('./index.html',import.meta.url))}) {
+export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl="",allowedTelegramIds=null,registration=registrationPolicy(),maintenance=maintenancePolicy(),checkoutEnabled=false,contact=contactConfig(),log=console.error,playerLimits={},guardOptions={},adminTelegramIds=new Set(),html=readFileSync(new URL('./index.html',import.meta.url))}) {
  const raw=databaseRPC(pool),telemetry=runtimeTelemetry(),security=accountSecurity(pool);
  const playerLimit=playerGuard(playerLimits),probe=readiness(pool),admin=adminConsole(pool,adminTelegramIds),announcements=announcementService(pool),support=supportService(pool);
  const rpc=async(name,args)=>{if(name==='redeem_profile_promo')playerLimit.take(args.uid,'promo');const result=await raw(({server_snapshot:'visual_snapshot',server_action:'visual_action'})[name]||name,args);if(name==='session_lookup'&&result&&allowedTelegramIds){const p=(await pool.query('SELECT telegram_id::text AS telegram_id FROM magical_seal.players WHERE id=$1',[result])).rows[0];if(!p||!allowedTelegramIds.has(p.telegram_id))return null;}if(name==='session_lookup'&&result)playerLimit.take(result);
@@ -34,7 +35,7 @@ export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl
  };
  const originalWebhook=gateway.starsWebhook;gateway.starsWebhook=async(update,header)=>{if((!checkoutEnabled||maintenance.active)&&update.pre_checkout_query){if(!telegram)throw new Rejected('Checkout unavailable');return telegram.answerPreCheckoutQuery(update.pre_checkout_query.id,false,'Checkout disabled for beta');}return originalWebhook(update,header);};
  const server=httpServer(gateway,{origin,webhookSecret,log});
- const guard=requestGuard(guardOptions),page=staticPage(html),privacyPage=staticPage(readFileSync(new URL('./privacy.html',import.meta.url))),termsPage=staticPage(readFileSync(new URL('./terms.html',import.meta.url)));
+ const guard=requestGuard(guardOptions),page=staticPage(html),privacyPage=staticPage(readFileSync(new URL('./privacy.html',import.meta.url))),termsPage=staticPage(readFileSync(new URL('./terms.html',import.meta.url))),contactPage=staticPage(readFileSync(new URL('./contact.html',import.meta.url),'utf8').replace('<!--CONTACT_DETAILS-->',()=>contactDetails(contact)));
  const handler=server.listeners('request')[0];server.removeListener('request',handler);
  server.on('request',(req,res)=>{
   if(req.method==='GET'&&req.url==='/ready'){
@@ -42,6 +43,7 @@ export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl
   }
   if(req.method==='GET'&&req.url.split('?')[0]==='/privacy')return privacyPage(req,res);
   if(req.method==='GET'&&req.url.split('?')[0]==='/terms')return termsPage(req,res);
+  if(req.method==='GET'&&req.url.split('?')[0]==='/contact')return contactPage(req,res);
   if(req.method==='GET'&&['/','/index.html'].includes(req.url.split('?')[0])){
    return page(req,res);
   }
