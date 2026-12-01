@@ -14,6 +14,8 @@ for cmd in psql pg_dump; do
 done
 printf '#!/usr/bin/env bash\nexec docker compose -p magical-seal-local-test exec -T db pg_restore "$@"\n' > "$tmp/bin/pg_restore"
 chmod 700 "$tmp/bin/"*
+# Confirm that the encrypted backup/restore also preserves the new inactive catalog.
+"$tmp/bin/psql" -X -q -v ON_ERROR_STOP=1 < approved-stars-catalog.sql
 (
  unset DATABASE_URL PGPASSWORD
  export PATH="$tmp/bin:$PATH" PGSERVICE=disposable BACKUP_RECIPIENT="$fingerprint" BACKUP_DIR="$tmp/out" CONFIRM_MAGICAL_SEAL_BACKUP=YES
