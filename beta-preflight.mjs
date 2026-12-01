@@ -29,4 +29,7 @@ const boundary=await pool.query(`SELECT
 const security=boundary.rows[0];
 if(!security||Object.keys(security).length!==5||Object.values(security).some(v=>v!==true))throw Error('Game database security boundary failed');
 console.log('Game database security boundary OK');
+const sessions=await pool.query(`SELECT has_table_privilege(current_user,'magical_seal.sessions','SELECT') AND has_table_privilege(current_user,'magical_seal.sessions','DELETE') AND has_function_privilege(current_user,'magical_seal.cleanup_login_state()','EXECUTE') AS ok`);
+if(sessions.rows[0]?.ok!==true)throw Error('Account security runtime privileges missing');
+console.log('Account security runtime privileges OK');
 const price=await pool.query('SELECT count(*)::integer AS configured FROM magical_seal.star_prices');console.log('Database preflight OK. Configured Stars packs:',price.rows[0].configured);console.log('Run beta-smoke.sql, social-traversal-smoke.sql, audit-smoke.sql and aporia-history-smoke.sql as migration owner in isolated staging; then verify Telegram and payment flows.');}finally{await pool.end();}
