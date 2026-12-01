@@ -190,6 +190,11 @@ with sync_playwright() as p:
  }""")
  page.locator('#aporia-overlay .aporia-return').click()
  page.locator('#aporia-overlay').wait_for(state='hidden')
+ # Dismiss the legitimate startup reward prompt without claiming or changing game state.
+ daily=page.locator('#daily-modal-overlay.open')
+ if daily.count():
+  daily.get_by_role('button',name='Later',exact=True).click()
+  daily.wait_for(state='hidden')
  page.evaluate("window.openPanel('profile-panel')")
  page.locator('[aria-controls=profile-page-settings]').click()
  page.get_by_role('button',name='Announcements',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
