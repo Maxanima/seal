@@ -13,4 +13,15 @@ const check=await pool.query("SELECT to_regprocedure('magical_seal.visual_snapsh
 if(!check.rows[0]?.ready||!check.rows[0]?.rc2_ready||!check.rows[0]?.private_schema){await pool.end();throw Error('Apply RC2, RC4 and RC6 compatibility migrations and lock down legacy access before startup');}
 const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,checkoutEnabled:false,telegram:telegramAPI(BOT_TOKEN)});
 app.listen(Number(PORT),'0.0.0.0',()=>console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE));
-for(const sig of ['SIGTERM','SIGINT'])process.on(sig,()=>app.close(async()=>{await pool.end();process.exit(0);}));
+let draining=false;
+function shutdown(signal){
+ if(draining)return;draining=true;
+ console.log({event:'server_draining',signal});
+ // Stop accepting new connections, finish admitted operations, then close the pool.
+ // Hard deadline below the hosting termination grace; clients keep their original request ID.
+ const deadline=setTimeout(()=>{console.error({event:'shutdown_deadline'});process.exit(1);},25000);
+ deadline.unref();
+ app.close(async(err)=>{try{await pool.end();clearTimeout(deadline);process.exit(err?1:0);}catch{clearTimeout(deadline);process.exit(1);}});
+ app.closeIdleConnections?.();
+}
+for(const sig of ['SIGTERM','SIGINT'])process.on(sig,()=>shutdown(sig));
