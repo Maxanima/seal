@@ -60,6 +60,25 @@ try{
  const edge=(await admin.query('SELECT cell_a,cell_b FROM magical_seal.aporia_trace WHERE player_id=$1',[seller])).rows;assert.deepEqual(edge,[{cell_a:Math.min(current.cell,cell),cell_b:Math.max(current.cell,cell)}]);const oldState=(await admin.query('SELECT state FROM magical_seal.aporia_state WHERE player_id=$1',[seller])).rows[0].state;assert.ok(!Object.hasOwn(oldState,'trace')&&!Object.hasOwn(oldState,'claims'));assert.ok((await snap(s)).aporia.trace.includes(edge[0].cell_a+':'+edge[0].cell_b));check('RC4 trace persisted and legacy projection retained');
 
  assert.equal((await post('/stars/order',{request:randomUUID(),pack:10},s)).status,422);check('real payment creation disabled');
+ assert.equal((await post('/admin/payments',{},b)).status,403);
+ const paymentReport=await ok('/admin/payments',{},s);assert.equal(paymentReport.paid_orders,'0');assert.equal(paymentReport.refund_receipts,'0');
+ // Roll back synthetic receipts and orders: no fixture remains in the backup source.
+ const receiptClient=await admin.connect();
+ try{
+  await receiptClient.query('BEGIN');
+  const receiptId=randomUUID(),charge='synthetic-refund-'+randomUUID();
+  await receiptClient.query("INSERT INTO magical_seal.star_orders(id,player_id,request_id,telegram_id,product,pack,amount,charge_id,paid_at) VALUES($1,$2,$3,$4,'spheres',10,50,$5,clock_timestamp())",[receiptId,seller,randomUUID(),ids[0],charge]);
+  const {recordRefundReceipt,paymentReview}=await import('./stars-refund-receipts.mjs');
+  const notice={update_id:999991,message:{chat:{type:'private',id:Number(ids[0])},refunded_payment:{currency:'XTR',invoice_payload:'MSX:'+receiptId,total_amount:50,telegram_payment_charge_id:charge}}};
+  await receiptClient.query('SET LOCAL ROLE ms_runtime');
+  await recordRefundReceipt(receiptClient,notice,'secret','secret');
+  await recordRefundReceipt(receiptClient,{...notice,update_id:999992},'secret','secret');
+  const saved=(await receiptClient.query('SELECT refund_update_id,refund_received_at FROM magical_seal.star_orders WHERE id=$1',[receiptId])).rows[0];assert.equal(saved.refund_update_id,'999991');assert.ok(saved.refund_received_at);
+  const report=await paymentReview(receiptClient);assert.equal(report.refund_receipts,'1');assert.equal(report.refunded_stars,'50');assert.equal(report.recent_refunds[0].id,receiptId);
+  await assert.rejects(recordRefundReceipt(receiptClient,{...notice,message:{...notice.message,refunded_payment:{...notice.message.refunded_payment,total_amount:51}}},'secret','secret'));
+ }finally{await receiptClient.query('ROLLBACK');receiptClient.release();}
+ check('real SQL refund receipt replay and authenticated admin review; rolled back');
+
  // Privileged fixture setup solely on the disposable database: marketplace gate and funded buyers.
  await admin.query('UPDATE magical_seal.players SET total_xp=122500 WHERE id=ANY($1::uuid[])',[[seller,buyer,other]]);
  // Fund synthetic marketplace fixtures through the ledger, not an unrecorded balance edit.
