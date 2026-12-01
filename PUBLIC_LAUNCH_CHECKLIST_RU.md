@@ -53,3 +53,5 @@
 
 ## Итог CI и внешней проверки
 PR #10: public probe 46643449194, regression 46643448956, interface 46643449357 — success. 209/209, SQL/HTTP/load/restore/encrypted backup и браузер, mobile. Внешние GET 01.12.2026 12:10 UTC: /health HTTP 200 589ms; /ready 200 309ms; /privacy 200 188ms; /terms 200 171ms; content checks true. Одиночные измерения, не нагрузочный тест. Изменились только документация и one-shot probe/CI; повторный deploy не требуется. Все P0 остаются OPEN.
+
+Этап 22.1: P0-1 инструменты готовы, PR #11 CI success (regression 46645006380, interface 46645006360). Реальный encrypted restore в изолированный PostgreSQL 17 с синтетическим архивом, совпали source/restore fingerprints и проверки RLS/ACL/экономики. См. PRODUCTION_BACKUP_RU.md. P0-1 остаётся OPEN: нужен настоящий архив владельца и подтверждение восстановления, ключ/хранилище/график. Рабочая БД не экспортировалась. Нет новых расходов.
