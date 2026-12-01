@@ -35,7 +35,8 @@ with sync_playwright() as p:
  html=html.replace(anchor,"""window._layoutTest={ready:()=>gameReady,prepare:()=>{sealFigures=figureCollection.slice(0,4).map(f=>({...f,rotation:0}));userRuneSlots=[1,7,13];userRunes=[1,7,13];runesVisible=true;syncRuneVisibility();updateSealSlotsHud();},orbit:()=>sealLayoutCache.orbit,dpr:()=>sealLayoutCache.dpr,mode:()=>sealGraphicsMode,mutate,readPending};"""+anchor)
  page.goto('http://127.0.0.1:8765/',wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
  # Layout checks use the identical authenticated mock setup as the existing smoke test.
- page.wait_for_function("window._layoutTest?.ready()")
+ print('BOOT DIAGNOSTICS',engine,json.dumps(page.evaluate("() => ({url:location.origin,helper:!!window._layoutTest,ready:window._layoutTest?.ready(),status:document.getElementById('login-status')?.textContent,session:!!sessionStorage.getItem('ms935:session'),telegram:!!window.Telegram?.WebApp?.initData,calls:(window._calls||[]).map(x=>x[0]),secure:isSecureContext})")),errs,flush=True)
+ page.wait_for_function("window._layoutTest?.ready()",timeout=8000)
  # Real origin and real browser storage; the initial damaged record must not break login.
  result=page.evaluate("""async () => {const k=Object.keys(localStorage).find(k=>k.startsWith('ms935:pending:'));let rejected='';const n=_calls.length;try{await _layoutTest.mutate('/action',{request:crypto.randomUUID(),action:'mine',args:{}});}catch(e){rejected=e.message;}return {raw:localStorage.getItem(k),rejected,requests:_calls.length-n,locks:typeof navigator.locks?.request==='function',uuid:typeof crypto.randomUUID==='function'};}""")
  assert result['raw']=='{damaged' and result['requests']==0 and ('damaged' in result['rejected'] or 'Web Locks' in result['rejected']),result
