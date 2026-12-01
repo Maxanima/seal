@@ -188,6 +188,7 @@ with sync_playwright() as p:
   return previous(path,opts);
  };
  }""")
+ page.evaluate("window.openPanel('profile-panel');document.querySelector('[aria-controls=profile-page-settings]').click()")
  page.get_by_role('button',name='Announcements',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.get_by_text('NEW ANNOUNCEMENT',exact=True).wait_for()
  page.get_by_label('Title (100 characters)').fill('Release <img src=x onerror=alert(1)>')
