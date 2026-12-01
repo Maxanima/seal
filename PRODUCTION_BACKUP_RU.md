@@ -40,3 +40,6 @@
 ## Статус
 
 P0-1 остаётся OPEN до подтверждения владельцем реального зашифрованного архива, успешного drill, защищённого ключа/хранилища, графика и времени восстановления. Автоматический тест с искусственными данными не заменяет эти доказательства. Никакие реальные данные или ключи не выгружались при разработке.
+
+## CI 01.12.2026
+PR #11 regression 46645006380 и interface 46645006360 success. 209/209, SQL/HTTP/load, 44 fingerprints обычного restore, actual encrypted archive restored in isolated PG17: checksum rejection, isolated confirmation rejection, RLS/ACL/economic checks PASS; synthetic source/restore fingerprint совпал, контейнер удалён. Восстановление малого synthetic архива 2s, не RTO production. Тестовое funding marketplace проведено через ledger вместо ручной записи баланса, production без изменений.
