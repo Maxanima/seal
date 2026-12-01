@@ -958,6 +958,7 @@ html,body{overscroll-behavior:none}
 #bottom-nav .nav-icon{display:grid;place-items:center}
 #canvas-wrap{top:calc(var(--visible-y) + var(--hud-height,110px) + var(--stage-gap))!important;height:max(0px,calc(var(--visible-h) - var(--hud-height,110px) - var(--stage-gap) - var(--nav-h) - var(--edge,5px) - var(--stage-bottom)))!important;overflow:hidden;isolation:isolate}
 #canvas-inner{max-width:100%;max-height:100%}
+#rune-slots-ring .rune-slot-el{left:0;top:0;will-change:transform}
 #sealCanvas{touch-action:manipulation;transition:none}
 #click-hint{bottom:4px;max-width:100%;font-size:10px;letter-spacing:1px;white-space:nowrap;text-align:center}
 #rarity-flash{left:var(--visible-x);right:auto;width:var(--visible-w);top:calc(var(--visible-y) + var(--hud-height,110px) + 3px)!important;height:36px}
@@ -2841,7 +2842,7 @@ function render(now=performance.now()){
 // ── MINI PREVIEW (figure cards) ──────────────────────────────
 // scale: fraction of canvas radius used for the shape (default 0.78)
 function renderFigPreviewStatic(fig, canvasEl, scale){
-  const dpr=window.devicePixelRatio||1;
+  const dpr=canvasEl.width/Math.max(1,parseFloat(canvasEl.style.width)||canvasEl.clientWidth||canvasEl.width);
   const s=scale??0.78;
   const c=canvasEl.getContext('2d');
   c.clearRect(0,0,canvasEl.width,canvasEl.height);
