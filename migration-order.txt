@@ -49,3 +49,4 @@ Magical_Seal_v94_21_Curator.sql
 Magical_Seal_v94_22_Announcements.sql
 Magical_Seal_v94_23_Support.sql
 Magical_Seal_v94_24_News_Support_Runtime.sql
+Magical_Seal_v94_25_Release_Indexes.sql
