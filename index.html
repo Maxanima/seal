@@ -961,6 +961,7 @@ html,body{overscroll-behavior:none}
 #rune-slots-ring .rune-slot-el{left:0;top:0;will-change:transform}
 #sealCanvas{touch-action:manipulation;transition:none}
 #click-hint{bottom:4px;max-width:100%;font-size:10px;letter-spacing:1px;white-space:nowrap;text-align:center}
+#canvas-inner:has(#rune-slots-ring:not(.hidden) .rune-slot-el.filled) #click-hint{visibility:hidden}
 #rarity-flash{left:var(--visible-x);right:auto;width:var(--visible-w);top:calc(var(--visible-y) + var(--hud-height,110px) + 3px)!important;height:36px}
 #seal-slots-hud{max-width:100%;gap:8px}
 #seal-slots-hud .seal-slot-pip{width:38px;height:38px;min-width:38px;padding:0;background:#090807;display:grid;place-items:center}
