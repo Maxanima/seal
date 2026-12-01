@@ -99,10 +99,14 @@ with sync_playwright() as p:
  assert page.get_by_text('Net market flow · −0.050',exact=True).count()==1
  assert page.get_by_text('30 days · net Spheres · -6000',exact=True).count()==1
  print('Economy UI: actual balances, signed market flow, model rendered')
- page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/system')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',database_bytes:'20971520',balance_mismatches:0,negative_balances:0,orphan_reservations:0,invalid_listings:0,invalid_reserves:0,expired_sessions:0,process_uptime_seconds:120,pool:{total:4,idle:2,waiting:0}})};return previous(path,opts);};}""")
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/system')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',database_bytes:'20971520',balance_mismatches:0,negative_balances:0,orphan_reservations:0,invalid_listings:0,invalid_reserves:0,expired_sessions:0,process_uptime_seconds:120,pool:{total:4,idle:2,waiting:0},runtime:{window_seconds:240,completed:100,success:92,client_error:6,server_error:2,limited:4,busy:1,unavailable:1,disconnected:1,active_responses:2,p95_success_upper_ms:400,p95_success_over_60s:false,rss_bytes:104857600}})};return previous(path,opts);};}""")
  page.get_by_role('button',name='System Health',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("document.body.textContent.includes('Balance reconciliation mismatches · 0')")
  assert page.get_by_text('Database size (MiB) · 20.00',exact=True).count()==1
+ assert page.get_by_text('Rate limited (429) · 4 · 4.0%',exact=True).count()==1
+ assert page.get_by_text('Server errors (5xx) · 2 · 2.0%',exact=True).count()==1
+ assert page.get_by_text('Successful response p95 · ≤ 400 ms',exact=True).count()==1
+ assert page.get_by_text('Process RSS (MiB) · 100.0',exact=True).count()==1
  print('System UI: real health metrics and no backup claim')
  page.evaluate("""() => {const previous=window.fetch;window._reviews=[];window.fetch=async(path,opts)=>{if(path==='/admin/fraud')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',current_signals:1,queue_total:1,queue:[{player_id:'12345678-1234-1234-1234-123456789def',decision:_reviews.length?'monitor':'unreviewed',referrals_hour:10,referrals_day:10,level10_hour:0,generations_hour:0,promos_day:0,total_xp:'100'}],history:_reviews})};if(path==='/admin/review'){const b=JSON.parse(opts.body);_reviews.push({...b,created_at:'2026-11-30T00:00:00Z'});return {ok:true,json:async()=>({ok:true})};}return previous(path,opts);};}""")
  page.get_by_role('button',name='Anti-Fraud Review',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
