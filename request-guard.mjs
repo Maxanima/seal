@@ -7,7 +7,8 @@ export function requestGuard({now=Date.now,maxKeys=4096,maxConcurrent=24,ipLimit
   if(req.method!=='POST')return next(req,res);
   const ip=req.socket.remoteAddress||'unknown';const login=req.url==='/login';const auth=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization||'')?.[1];
   const token=auth&&createHash('sha256').update(auth).digest('hex');
-  if(active>=maxConcurrent||!take('ip:'+ip,ipLimit,60000)||(login&&!take('login:'+ip,20,60000))||(token&&!take('session:'+token,120,60000))){res.writeHead(429,{'Content-Type':'application/json','Cache-Control':'no-store','Retry-After':'60','Connection':'close'});return res.end(JSON.stringify({error:'Too many requests; retry later'}));}
+  const overloaded=active>=maxConcurrent;
+  if(overloaded||!take('ip:'+ip,ipLimit,60000)||(login&&!take('login:'+ip,20,60000))||(token&&!take('session:'+token,120,60000))){res.writeHead(429,{'Content-Type':'application/json','Cache-Control':'no-store','Retry-After':overloaded?'2':'60','Connection':'close'});return res.end(JSON.stringify({error:overloaded?'Server busy; retry shortly':'Too many requests; retry later'}));}
   active++;let done=false;const release=()=>{if(!done){done=true;active--;}};let settled=false,asyncTask=false,determined=false;const onResponse=()=>{settled=true;if(determined&&!asyncTask)release();};res.once('finish',onResponse);res.once('close',onResponse);
   let task;try{task=next(req,res);}catch(e){release();throw e;}
   asyncTask=!!(task&&typeof task.then==='function');determined=true;
