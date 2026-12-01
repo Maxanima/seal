@@ -75,7 +75,9 @@ with sync_playwright() as p:
    import base64
    print('STAGE19_SCREENSHOT_'+str(width)+' '+base64.b64encode(page.screenshot(type='jpeg',quality=55,scale='css')).decode(),flush=True)
   for panel in ['shop-panel','collection-panel','profile-panel','quests-panel','lb-panel']:
-   page.evaluate("(id)=>window.openPanel(id)",panel);page.wait_for_timeout(320)
+   page.evaluate("(id)=>window.openPanel(id)",panel)
+   # Wait for the actual panel to settle inside the same strict viewport bounds.
+   page.wait_for_function("""({id,w,h}) => {const r=document.querySelector('#'+id+' .panel')?.getBoundingClientRect();return r&&r.width>0&&r.height>0&&r.x>=-1&&r.y>=-1&&r.right<=w+1&&r.bottom<=h+1;}""",arg={'id':panel,'w':width,'h':height},timeout=3000)
    b=page.locator('#'+panel+' .panel').bounding_box()
    assert b and b['x']>=-1 and b['y']>=-1 and b['x']+b['width']<=width+1 and b['y']+b['height']<=height+1,(panel,b,width,height)
    page.evaluate("(id)=>window.closePanel(id)",panel)
