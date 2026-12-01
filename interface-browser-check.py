@@ -28,20 +28,24 @@ with sync_playwright() as p:
   return r.abort()
  page.route('**/*',route);#page.add_init_script(f"sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));")
  mock=f"""<script>window.Telegram={{WebApp:{{initData:'mock',initDataUnsafe:{{user:{{id:1,first_name:'Test'}}}},openInvoice:(url,cb)=>{{window._invoice=url;cb?.('paid');}},openTelegramLink:url=>{{window._share=url;}},ready:()=>{{}},expand:()=>{{}}}}}};const makeStorage=()=>{{const m=new Map();return {{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}}}};Object.defineProperty(window,'sessionStorage',{{value:makeStorage()}});Object.defineProperty(window,'localStorage',{{value:makeStorage()}});Object.defineProperty(navigator,'locks',{{value:{{request:async(k,f)=>f()}}}});if(!crypto.randomUUID)crypto.randomUUID=()=> '00000000-0000-4000-8000-000000000001';sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));window._snap={json.dumps(snap)};window._calls=[];window.fetch=async(path,opts)=>{{const b=JSON.parse(opts?.body||'{{}}');_calls.push([path,b]);let data={{ok:true}};if(path==='/snapshot')data=_snap;else if(path==='/action'&&b.action==='ranking')data={{metric:b.args.metric,rows:[{{position:1,name:'Player A',score:'123450000000',is_me:false}},{{position:25,name:'Player B',score:'0',is_me:true}}]}};else if(path==='/action'&&b.action==='lifetime'){{_snap.lifetime.claimed.push(b.args.ritual);_snap.spheres='115';data={{ritual:b.args.ritual}};}}else if(path==='/action'&&b.action==='generate'){{_snap.spheres='99';_snap.stats.total=1;data={{figures:_snap.figures.slice(0,4),classification:{{rarity:'common'}}}};}}else if(path==='/action'&&b.action==='mine'){{_snap.seal_units='1000000000';}}else if(path==='/action'&&b.action==='core')_snap.cores[0].equipped=true;else if(path==='/stars/order'){{data={{invoiceUrl:'https://t.me/$mock'}};_snap.aporia.paid=15;}}else if(path==='/aporia'){{_snap.aporia={{cell:999998,visited:[999999,999998],trace:['999998:999999'],daily:4,nextAt:Date.now()+10800000,opened:[],keys:[],fates:1,paid:15}};data={{cell:999998,discovery:{{cell:999998,event:'fate',outcome:'fate'}}}};}}return {{ok:true,json:async()=>structuredClone(data)}};}};</script>"""
- html=html.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>',mock);page.set_content(html,wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
+ html=html.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>',mock)
+ # Expose read/test fixture helpers only in this in-memory browser copy, not in production.
+ anchor="devStatus('Developer controls ready');"
+ assert html.count(anchor)==1
+ html=html.replace(anchor,"""window._layoutTest={ready:()=>gameReady,prepare:()=>{sealFigures=figureCollection.slice(0,4).map(f=>({...f,rotation:0}));userRuneSlots=[1,7,13];userRunes=[1,7,13];runesVisible=true;syncRuneVisibility();updateSealSlotsHud();},orbit:()=>sealLayoutCache.orbit};"""+anchor)
+ page.set_content(html,wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
  # Layout checks use the identical authenticated mock setup as the existing smoke test.
- page.wait_for_function("typeof sealLayout==='function' && gameReady")
+ page.wait_for_function("window._layoutTest?.ready()")
  page.evaluate("""() => {
    document.getElementById('onboarding-overlay').style.setProperty('display','none','important');
-   sealFigures=figureCollection.slice(0,4).map(f=>({...f,rotation:0}));
-   userRuneSlots=[1,7,13];userRunes=[1,7,13];runesVisible=true;syncRuneVisibility();updateSealSlotsHud();
+   window._layoutTest.prepare();
    document.getElementById('info-label-text').textContent='LongPlayerNameForLayoutTest';
    document.getElementById('sphere-count').textContent='1000000';
    document.getElementById('seal-amount').textContent='1000000.000';
  }""")
  for width,height in [(320,568),(360,640),(390,844),(430,932),(844,390),(768,1024)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(350)
-  box=page.evaluate("""() => {const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};return {hud:rect('top-bar'),stage:rect('canvas-wrap'),nav:rect('bottom-nav'),canvas:rect('sealCanvas'),slots:rect('seal-slots-hud'),runes:[...document.querySelectorAll('.rune-slot-el.filled')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,b:r.bottom,r:r.right};}),orbit:sealLayoutCache.orbit};}""")
+  box=page.evaluate("""() => {const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};return {hud:rect('top-bar'),stage:rect('canvas-wrap'),nav:rect('bottom-nav'),canvas:rect('sealCanvas'),slots:rect('seal-slots-hud'),runes:[...document.querySelectorAll('.rune-slot-el.filled')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,b:r.bottom,r:r.right};}),orbit:window._layoutTest.orbit()};}""")
   print('GEOMETRY',width,height,json.dumps(box),flush=True)
   assert box['hud']['r']<=width+1,box
   assert box['hud']['b']<=box['stage']['y']+1,box
