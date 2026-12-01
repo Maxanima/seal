@@ -3,9 +3,14 @@ import {createGateway} from './Magical_Seal_v93_4_1_Gateway.mjs';
 import {createAccountLogin} from './Magical_Seal_v93_1_1_Account_Login.mjs';
 import {authenticated} from './Magical_Seal_v93_2_2_Stars.mjs';
 const routes=new Set(['/login','/snapshot','/logout','/action','/market','/aporia','/aporia/map','/stars/order','/stars/webhook','/admin/overview','/admin/economy','/admin/system','/admin/fraud','/admin/review','/admin/players','/admin/player','/admin/promos','/admin/promo','/admin/promo-write','/admin/restrictions','/admin/restriction-write','/admin/referral-pending','/admin/referral-release','/admin/live','/announcements','/admin/announcements','/admin/announcement-history','/admin/announcement-write','/support/list','/support/counts','/support/detail','/support/seen','/support/write','/admin/support/list','/admin/support/counts','/admin/support/detail','/admin/support/write']);
+// Only classify known transient infrastructure failures; no mutation is retried here.
+export function transientFailure(e){
+ const code=String(e?.code||'');
+ return /^08[0-9A-Z]{3}$/.test(code)||['57P01','57P02','57P03','53300','40001','40P01','55P03','57014','ECONNRESET','ECONNREFUSED','ETIMEDOUT','EPIPE','ENETUNREACH','EHOSTUNREACH'].includes(code)||(!code&&['Connection terminated unexpectedly','Connection terminated due to connection timeout','timeout exceeded when trying to connect','Query read timeout'].includes(e?.message));
+}
 export function httpServer(gateway,{origin,webhookSecret,log=()=>{}}={}){
  return createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
- const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
+ const send=(status,data)=>{if(res.destroyed||res.writableEnded)return;res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
  try{
  if(req.headers.origin){if(req.headers.origin!==origin)return send(403,{error:'Origin forbidden'});res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
  if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');return send(204,null);}
@@ -21,7 +26,7 @@ export function httpServer(gateway,{origin,webhookSecret,log=()=>{}}={}){
  let body;try{body=JSON.parse(Buffer.concat(chunks).toString());if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return send(400,{error:'Invalid JSON'});}
  const result=webhook?await gateway.starsWebhook(body,req.headers['x-telegram-bot-api-secret-token']):await gateway.dispatch(req.url,token,body);
  return send(200,result??{ok:true});
- }catch(e){if(e.code==='PZ423')return send(423,{error:'Account temporarily restricted',until:typeof e.detail==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(e.detail)?e.detail:null});if(e.code==='MS_FORBIDDEN')return send(403,{error:'Forbidden'});if(e.code==='MS_RATE_LIMIT'){res.setHeader('Retry-After',String(e.retryAfter||60));return send(429,{error:'Too many requests; retry later'});}const unauthorized=/^unauthorized$/i.test(e.message);log({route:req.url,code:e.code||'request_failed'});const rejected=e.code==='P0001'||e.code==='22023'||e.code==='MS_REJECTED';return send(unauthorized?401:rejected?422:500,{error:unauthorized?'Unauthorized':rejected?'Operation rejected':'Request failed'});}
+ }catch(e){if(res.destroyed||res.writableEnded)return;if(transientFailure(e)){log({route:req.url,code:e.code||'database_unavailable'});res.setHeader('Retry-After','3');return send(503,{error:'Service temporarily unavailable; recover the original request'});}if(e.code==='PZ423')return send(423,{error:'Account temporarily restricted',until:typeof e.detail==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(e.detail)?e.detail:null});if(e.code==='MS_FORBIDDEN')return send(403,{error:'Forbidden'});if(e.code==='MS_RATE_LIMIT'){res.setHeader('Retry-After',String(e.retryAfter||60));return send(429,{error:'Too many requests; retry later'});}const unauthorized=/^unauthorized$/i.test(e.message);log({route:req.url,code:e.code||'request_failed'});const rejected=e.code==='P0001'||e.code==='22023'||e.code==='MS_REJECTED';return send(unauthorized?401:rejected?422:500,{error:unauthorized?'Unauthorized':rejected?'Operation rejected':'Request failed'});}
  });
 }
 // Names originate exclusively from trusted gateway code, never HTTP input.
