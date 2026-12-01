@@ -317,7 +317,7 @@ with sync_playwright() as p:
  sd.get_by_role('button',name='Close',exact=True).click()
  assert not errs,errs
  print('Privacy UI PASS: notice link, account-linked unsent request draft')
- page.get_by_text('Terms & Game Rules',exact=True).click()
+ page.locator('#profile-page-settings summary').filter(has_text='Terms & Game Rules').click()
  assert page.get_by_role('link',name='Read beta game rules',exact=True).get_attribute('href')=='/terms'
  page.get_by_role('button',name='Report abuse or request review',exact=True).click()
  sd.get_by_label('Category',exact=True).wait_for()
