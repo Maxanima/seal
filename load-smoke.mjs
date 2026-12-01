@@ -31,7 +31,9 @@ try{
  function report(label,rows){
   const ms=rows.map(r=>r.ms).sort((a,b)=>a-b),counts={};
   for(const r of rows)counts[r.status]=(counts[r.status]||0)+1;
-  console.log('LOAD '+JSON.stringify({label,requests:rows.length,status:counts,p50_ms:Math.round(ms[Math.ceil(ms.length*.5)-1]),p95_ms:Math.round(ms[Math.ceil(ms.length*.95)-1]),max_ms:Math.round(ms.at(-1))}));
+  const accepted=rows.filter(r=>r.status===200).map(r=>r.ms).sort((a,b)=>a-b);
+  const percentile=(a,p)=>a.length?Math.round(a[Math.ceil(a.length*p)-1]):null;
+  console.log('LOAD '+JSON.stringify({label,requests:rows.length,status:counts,p50_ms:percentile(ms,.5),p95_ms:percentile(ms,.95),max_ms:Math.round(ms.at(-1)),success_p95_ms:percentile(accepted,.95),rejected_429:counts[429]||0}));
   assert.ok(rows.every(r=>[200,429].includes(r.status)),label+' unexpected HTTP failure');
  }
  // Artificial shared loopback IP cap relaxed only for benchmark; real production cap remains 600/min.
@@ -44,6 +46,20 @@ try{
  const steady=[];const steadyStart=performance.now();
  for(let i=0;i<count;i+=10)steady.push(...await Promise.all(players.slice(i,i+10).map(p=>post(p,'/snapshot',{snapshot_protocol:1,snapshot_scope:'main',known:{}}))));
  report('1000 players, batches of 10',steady);console.log('LOAD STEADY '+JSON.stringify({requests:steady.length,elapsed_ms:Math.round(performance.now()-steadyStart),requests_per_second:Math.round(steady.length*1000/(performance.now()-steadyStart))}));assert.ok(steady.every(r=>r.status===200));
+ // Realistic mixed reads; bounded groups of ten, no production service or account.
+ const mixed=[];const mixedStart=performance.now();
+ for(let i=0;i<count;i+=10) mixed.push(...await Promise.all(players.slice(i,i+10).map((p,j)=>{
+  const kind=(i+j)%3;
+  return kind===0?post(p,'/snapshot',{snapshot_protocol:1,snapshot_scope:'main',known:{}}):post(p,kind===1?'/announcements':'/support/counts',{});
+ })));
+ report('1000 mixed reads, batches of 10',mixed);
+ assert.ok(mixed.every(r=>r.status===200),'Mixed reads must succeed after burst');
+ assert.ok(mixed.every((r,i)=>i%3===0|| (i%3===1?Array.isArray(r.body.items):Number.isInteger(r.body.unread))));
+ console.log('LOAD MIXED '+JSON.stringify({requests:mixed.length,elapsed_ms:Math.round(performance.now()-mixedStart)}));
+ const [burst,ready]=await Promise.all([Promise.all(players.slice(0,100).map(p=>post(p,'/snapshot',{snapshot_protocol:1,snapshot_scope:'main',known:{}}))),fetch(url+'/ready',{signal:AbortSignal.timeout(10000)})]);
+ report('100 snapshots plus readiness probe',burst);assert.equal(ready.status,200);assert.equal((await ready.json()).ok,true);
+ const recovery=await Promise.all(players.slice(0,10).map(p=>post(p,'/snapshot',{snapshot_protocol:1,snapshot_scope:'main',known:{}})));
+ report('recovery after burst',recovery);assert.ok(recovery.every(r=>r.status===200));
  const requests=players.slice(0,10).map(p=>({p,body:{request:randomUUID(),action:'generate',args:{}}}));
  const first=await Promise.all(requests.map(x=>post(x.p,'/action',x.body)));
  report('10 simultaneous generations',first);assert.ok(first.every(r=>r.status===200&&r.body.figures.length===4));
