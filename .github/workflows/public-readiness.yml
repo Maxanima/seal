@@ -1,0 +1,21 @@
+name: Magical Seal public readiness probe
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: ['main']
+    paths:
+      - 'ops-check.mjs'
+      - '.github/workflows/public-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  public-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Check live health and SQL readiness (two GET requests only)
+        run: node ops-check.mjs
