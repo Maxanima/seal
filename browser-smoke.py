@@ -327,6 +327,11 @@ with sync_playwright() as p:
  sd.get_by_role('button',name='Close',exact=True).click()
  assert not errs,errs
  print('Game Rules UI PASS: public rules link and unsent fair-play review draft')
+ assert page.locator('#login-overlay a[href="/contact"]').count()==1
+ assert page.get_by_role('link',name='Contact outside the game',exact=True).get_attribute('href')=='/contact'
+ assert page.get_by_role('link',name='Contact outside the game',exact=True).is_visible()
+ print('Public Contact UI PASS: login and Settings links')
+
 
 
 
