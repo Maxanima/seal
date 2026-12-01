@@ -1411,6 +1411,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
     <div class="login-status" id="login-status"></div>
     <a href="/privacy" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:12px;color:#dfc38a;font:12px system-ui">Privacy &amp; Data · Beta notice</a>
     <a href="/terms" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 8px 0;color:#dfc38a;font:12px system-ui">Terms &amp; Game Rules</a>
+    <a href="/contact" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 8px 0;color:#dfc38a;font:12px system-ui">Contact &amp; Support</a>
   </div>
 </div>
 <div id="sync-indicator"></div>
@@ -6747,6 +6748,7 @@ function mergeSnapshot(reply,base,known){
  const supportCategories={mining:'Mining & Rewards',account:'Account & Profile',currency:'SEAL & Spheres',collection:'Figures & Runes',marketplace:'Marketplace',aporia:'APORIA',referrals:'Referrals',bug:'Bug Report',suggestions:'Suggestions',other:'Other'};
  const supportStatuses={new:'New',in_progress:'In progress',awaiting_player:'Awaiting player',resolved:'Resolved'};
  const supportButton=newsBtn('Support',document.getElementById('profile-page-settings'),()=>{if(gameReady&&!supportDialog.open){supportDialog.showModal();mountSupport(false,supportContent);}});
+ const publicContactLink=newsEl('a','profile-shortcut','Contact outside the game',document.getElementById('profile-page-settings'));publicContactLink.href='/contact';publicContactLink.target='_blank';publicContactLink.rel='noopener noreferrer';publicContactLink.style.display='block';
  const supportDialog=newsEl('dialog','ms-news-dialog ms-support-dialog',null,document.body);supportDialog.setAttribute('aria-label','Support');
  const supportHeader=newsEl('div','ms-news-header',null,supportDialog);newsEl('h2','','SUPPORT',supportHeader);newsBtn('Close',supportHeader,()=>supportDialog.close());const supportContent=newsEl('div','',null,supportDialog);supportDialog.addEventListener('close',()=>supportContent.replaceChildren());
  let supportBadgeAt=0,supportBadgeOwner=null,supportBadgeBusy=false;const supportPending=new Map(),supportBusy=new Set();
