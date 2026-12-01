@@ -63,6 +63,23 @@ with sync_playwright() as p:
  assert page.evaluate("localStorage.getItem('ms935:pending:"+uid+"')") is None
  assert page.evaluate('window._attempts.at(-1)')==pending['b']['request'];assert not errs,errs
  print('422 clears outbox; 500 retains request; recovery reuses UUID; no page errors')
+ # Maintenance discovered on a mutation: preserve the original UUID, do not retry while paused.
+ page.evaluate("""() => {const previous=window.fetch;window._maintenanceAttempts=[];_snap.maintenance={active:true};window.fetch=async(path,opts)=>{const b=JSON.parse(opts?.body||'{}');if(path==='/action'&&b.action==='generate'){_maintenanceAttempts.push(b.request);if(_snap.maintenance.active)return {ok:false,status:503,json:async()=>({code:'MAINTENANCE'}),headers:{get:()=> '60'}};}return previous(path,opts);};}""")
+ page.evaluate('window.msServerTap()')
+ page.wait_for_function("!document.getElementById('maintenance-banner').hidden")
+ pending=page.evaluate("JSON.parse(localStorage.getItem('ms935:pending:"+uid+"'))")
+ assert pending and pending['b']['action']=='generate'
+ page.evaluate("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.wait_for_timeout(500)
+ assert page.evaluate('window._maintenanceAttempts.length')==1
+ assert page.evaluate("JSON.parse(localStorage.getItem('ms935:pending:"+uid+"'))")==pending
+ page.evaluate("window._snap.maintenance={active:false};Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click()")
+ page.wait_for_function("document.getElementById('maintenance-banner').hidden")
+ page.wait_for_function("localStorage.getItem('ms935:pending:"+uid+"')===null")
+ assert page.evaluate('window._maintenanceAttempts.at(-1)')==pending['b']['request']
+ assert not errs,errs
+ print('Maintenance UI PASS: banner, original UUID retained, no replay while paused, recovery after resume')
+
  # Admin UI is hidden for ordinary accounts; server responses are the only authority.
  admin=page.get_by_role('button',name='Admin Console',exact=True,include_hidden=True)
  assert admin.count()==1 and admin.evaluate("el=>el.hidden && getComputedStyle(el).display==='none'")
@@ -99,7 +116,7 @@ with sync_playwright() as p:
  assert page.get_by_text('Net market flow · −0.050',exact=True).count()==1
  assert page.get_by_text('30 days · net Spheres · -6000',exact=True).count()==1
  print('Economy UI: actual balances, signed market flow, model rendered')
- page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/system')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',database_bytes:'20971520',balance_mismatches:0,negative_balances:0,orphan_reservations:0,invalid_listings:0,invalid_reserves:0,expired_sessions:0,process_uptime_seconds:120,pool:{total:4,idle:2,waiting:0},registration:{mode:'invite',approved_count:7,existing_accounts_allowed:true},runtime:{window_seconds:240,completed:100,success:92,client_error:6,server_error:2,limited:4,busy:1,unavailable:1,disconnected:1,active_responses:2,p95_success_upper_ms:400,p95_success_over_60s:false,rss_bytes:104857600}})};return previous(path,opts);};}""")
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/system')return {ok:true,json:async()=>({as_of:'2026-11-30T00:00:00Z',database_bytes:'20971520',balance_mismatches:0,negative_balances:0,orphan_reservations:0,invalid_listings:0,invalid_reserves:0,expired_sessions:0,process_uptime_seconds:120,pool:{total:4,idle:2,waiting:0},registration:{mode:'invite',approved_count:7,existing_accounts_allowed:true},maintenance:{active:false},runtime:{window_seconds:240,completed:100,success:92,client_error:6,server_error:2,limited:4,busy:1,unavailable:1,disconnected:1,active_responses:2,p95_success_upper_ms:400,p95_success_over_60s:false,rss_bytes:104857600}})};return previous(path,opts);};}""")
  page.get_by_role('button',name='System Health',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
  page.wait_for_function("document.body.textContent.includes('Balance reconciliation mismatches · 0')")
  assert page.get_by_text('Database size (MiB) · 20.00',exact=True).count()==1
@@ -108,6 +125,7 @@ with sync_playwright() as p:
  assert page.get_by_text('Successful response p95 · ≤ 400 ms',exact=True).count()==1
  assert page.get_by_text('Process RSS (MiB) · 100.0',exact=True).count()==1
  assert page.get_by_text('New player registration · Invite only',exact=True).count()==1
+ assert page.get_by_text('Maintenance mode · Off · normal gameplay',exact=True).count()==1
  assert page.get_by_text('Approved Telegram IDs · 7',exact=True).count()==1
  assert page.get_by_text('Existing accounts · Unaffected by registration policy',exact=True).count()==1
  print('System UI: real health metrics and no backup claim')

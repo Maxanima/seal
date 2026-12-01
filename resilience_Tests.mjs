@@ -40,7 +40,7 @@ test('actual inline client retains original operation after 503 or lost response
  const api=html.slice(start,end),read=html.split('\n').find(l=>l.startsWith(' function readPending()')),mutate=html.split('\n').find(l=>l.startsWith(' async function mutate(path,b)'));
  assert.ok(read&&mutate);
  const make=new Function('fetch','navigator','localStorage','refresh','notice','AbortController','setTimeout','clearTimeout',
-  "let token='token',uid='uid',inFlight=false,stale=false;const pendingKey=()=> 'pending';"+api+'\n'+read+'\n'+mutate+'\nreturn {api,mutate,readPending};');
+  "let token='token',uid='uid',inFlight=false,stale=false,maintenanceActive=false;const maintenanceNotice='Scheduled maintenance';const showMaintenance=active=>maintenanceActive=active;const pendingKey=()=> 'pending';"+api+'\n'+read+'\n'+mutate+'\nreturn {api,mutate,readPending};');
  const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
  const nav={onLine:true,locks:{request:async(k,cb)=>cb()}};let mode=503,refreshFails=false;const calls=[];
  const mock=async(path,o)=>{calls.push(JSON.parse(o.body));if(mode==='network')throw Error('network');return {ok:mode===200,status:mode,headers:{get:()=> '3'},json:async()=>({result:'confirmed'})};};
