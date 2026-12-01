@@ -34,13 +34,14 @@ export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl
  };
  const originalWebhook=gateway.starsWebhook;gateway.starsWebhook=async(update,header)=>{if((!checkoutEnabled||maintenance.active)&&update.pre_checkout_query){if(!telegram)throw new Rejected('Checkout unavailable');return telegram.answerPreCheckoutQuery(update.pre_checkout_query.id,false,'Checkout disabled for beta');}return originalWebhook(update,header);};
  const server=httpServer(gateway,{origin,webhookSecret,log});
- const guard=requestGuard(guardOptions),page=staticPage(html),privacyPage=staticPage(readFileSync(new URL('./privacy.html',import.meta.url)));
+ const guard=requestGuard(guardOptions),page=staticPage(html),privacyPage=staticPage(readFileSync(new URL('./privacy.html',import.meta.url))),termsPage=staticPage(readFileSync(new URL('./terms.html',import.meta.url)));
  const handler=server.listeners('request')[0];server.removeListener('request',handler);
  server.on('request',(req,res)=>{
   if(req.method==='GET'&&req.url==='/ready'){
    return probe().then(ok=>{if(res.destroyed)return;res.writeHead(ok?200:503,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify({ok}));});
   }
   if(req.method==='GET'&&req.url.split('?')[0]==='/privacy')return privacyPage(req,res);
+  if(req.method==='GET'&&req.url.split('?')[0]==='/terms')return termsPage(req,res);
   if(req.method==='GET'&&['/','/index.html'].includes(req.url.split('?')[0])){
    return page(req,res);
   }
