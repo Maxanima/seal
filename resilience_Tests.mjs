@@ -45,11 +45,21 @@ test('actual inline client retains original operation after 503 or lost response
  const nav={onLine:true,locks:{request:async(k,cb)=>cb()}};let mode=503,refreshFails=false;const calls=[];
  const mock=async(path,o)=>{calls.push(JSON.parse(o.body));if(mode==='network')throw Error('network');return {ok:mode===200,status:mode,headers:{get:()=> '3'},json:async()=>({result:'confirmed'})};};
  const c=make(mock,nav,storage,async()=>{if(refreshFails)throw Error('refresh');},()=>{},AbortController,()=>0,()=>{});
- const body={request:'original',action:'mine',args:{}};
+ const body={request:'12345678-1234-4234-9234-123456789abc',action:'mine',args:{}};
  nav.onLine=false;await assert.rejects(c.mutate('/action',body),/No connection/);assert.equal(c.readPending(),null);assert.equal(calls.length,0);
  nav.onLine=true;await assert.rejects(c.mutate('/action',body),e=>e.status===503);assert.deepEqual(c.readPending().b,body);
  await assert.rejects(c.mutate('/action',{...body,request:'new'}),/Recover previous/);assert.equal(calls.length,1);
  mode='network';await assert.rejects(c.mutate('/action',body),/not confirmed/);assert.deepEqual(c.readPending().b,body);
- mode=200;refreshFails=true;await c.mutate('/action',body);assert.equal(c.readPending(),null);assert.ok(calls.every(b=>b.request==='original'));
+ mode=200;refreshFails=true;await c.mutate('/action',body);assert.equal(c.readPending(),null);assert.ok(calls.every(b=>b.request===body.request));
  mode=422;await assert.rejects(c.mutate('/action',body),e=>e.status===422);assert.equal(c.readPending(),null);
+ // Corrupt or malicious records are not replayed or silently overwritten.
+ const count=calls.length;
+ for(const invalid of ['{bad','null','[]',JSON.stringify({path:'/admin/review',b:body}),JSON.stringify({path:'/action',b:{request:'invalid'}})]){
+  map.set('pending',invalid);assert.throws(()=>c.readPending(),/damaged/);await assert.rejects(c.mutate('/action',body),/damaged/);assert.equal(map.get('pending'),invalid);
+ }
+ map.delete('pending');assert.equal(calls.length,count);
+ nav.locks=undefined;await assert.rejects(c.mutate('/action',body),/Web Locks/);assert.equal(calls.length,count);
+ nav.locks={request:async(k,cb)=>cb()};storage.setItem=()=>{};await assert.rejects(c.mutate('/action',body),/No action sent/);assert.equal(calls.length,count);
+ storage.getItem=()=>{throw Error('disabled')};assert.throws(()=>c.readPending(),/storage is unavailable/);await assert.rejects(c.mutate('/action',body),/storage is unavailable/);assert.equal(calls.length,count);
+
 });
