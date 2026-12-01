@@ -6713,7 +6713,7 @@ function mergeSnapshot(reply,base,known){
   if(!gameReady||snap?.admin_access!==true||adminDetails.hidden)return;chooseAdminNav(announcementsButton);adminBody.replaceChildren();adminStatus.textContent='Global Announcements';
   const panel=newsEl('div','ms-promo-admin',null,adminBody),active=()=>panel.isConnected&&!adminDetails.hidden&&snap?.admin_access===true;
   const form=newsEl('div','pa-card',null,panel);newsEl('div','pa-head','NEW ANNOUNCEMENT',form);
-  const field=(tag,label,max)=>{const l=newsEl('label','ms-news-field',label,form),e=newsEl(tag,'ms-live-select',null,l);if(max)e.maxLength=max;return e;};
+  const field=(tag,label,max)=>{const l=newsEl('label','ms-news-field',label,form),e=newsEl(tag,'ms-live-select',null,l);e.setAttribute('aria-label',label);if(max)e.maxLength=max;return e;};
   const title=field('input','Title (100 characters)',100),body=field('textarea','Message (2000 characters)',2000);body.rows=5;
   const category=field('select','Category');for(const [v,t] of Object.entries(newsLabels)){const o=newsEl('option','',t,category);o.value=v;}
   const pinLabel=newsEl('label','ms-news-field','Pin in player feed ',form),pin=newsEl('input','',null,pinLabel);pin.type='checkbox';
@@ -6740,7 +6740,7 @@ function mergeSnapshot(reply,base,known){
   let seq=0,filter=operator?'new':'',current=null;
   const status=newsEl('p','pa-small','',panel);status.setAttribute('role','status');
   const root=newsEl('div','',null,panel);const btn=(label,h,fn)=>newsBtn(label,h,fn);
-  const field=(tag,label,h,max)=>{const l=newsEl('label','ms-news-field',label,h),e=newsEl(tag,'ms-live-select',null,l);if(max)e.maxLength=max;return e;};
+  const field=(tag,label,h,max)=>{const l=newsEl('label','ms-news-field',label,h),e=newsEl(tag,'ms-live-select',null,l);e.setAttribute('aria-label',label);if(max)e.maxLength=max;return e;};
   const opts=(e,obj)=>{for(const [v,t] of Object.entries(obj)){const o=newsEl('option','',t,e);o.value=v;}};
   const title=t=>t.subject+' · #'+t.id.slice(0,8);
   async function write(input){if(!active()||supportBusy.has(key))return;let pending=supportPending.get(key);if(pending&&JSON.stringify(pending.input)!==JSON.stringify(input)){status.textContent='Retry the previous unconfirmed action first.';return;}if(!pending){if(!window.confirm(input.command==='create'?'Send this ticket?':input.command==='status'?'Change ticket status?':input.command==='note'?'Save private note?':'Send reply?'))return;pending={input,request:crypto.randomUUID()};supportPending.set(key,pending);}
