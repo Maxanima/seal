@@ -317,6 +317,17 @@ with sync_playwright() as p:
  sd.get_by_role('button',name='Close',exact=True).click()
  assert not errs,errs
  print('Privacy UI PASS: notice link, account-linked unsent request draft')
+ page.get_by_text('Terms & Game Rules',exact=True).click()
+ assert page.get_by_role('link',name='Read beta game rules',exact=True).get_attribute('href')=='/terms'
+ page.get_by_role('button',name='Report abuse or request review',exact=True).click()
+ sd.get_by_label('Category',exact=True).wait_for()
+ assert sd.get_by_label('Category',exact=True).input_value()=='account'
+ assert sd.get_by_label('Subject',exact=True).input_value()=='Fair play or restriction review'
+ assert sd.get_by_label('Description',exact=True).input_value()==''
+ sd.get_by_role('button',name='Close',exact=True).click()
+ assert not errs,errs
+ print('Game Rules UI PASS: public rules link and unsent fair-play review draft')
+
 
 
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
