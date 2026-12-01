@@ -1,12 +1,12 @@
 // Owner-operated refund and reconciliation; never imported by the game server.
 import {createHash} from 'node:crypto';
-import {open,stat,lstat} from 'node:fs/promises';
+import {open,lstat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import pg from 'pg';
 
 export function validateOrder(o){
- if(!o||!/^[0-9a-f-]{36}$/i.test(o.id)||!o.paid_at||typeof o.charge_id!=='string'||!o.charge_id||o.charge_id.length>512||!Number.isSafeInteger(o.amount)||o.amount<1||!Number.isSafeInteger(Number(o.telegram_id))||Number(o.telegram_id)<=0||!['spheres','moves'].includes(o.product))throw Error('Settled order required');
+ if(!o||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)||!o.paid_at||typeof o.charge_id!=='string'||!o.charge_id||o.charge_id.length>512||!Number.isSafeInteger(o.amount)||o.amount<1||!Number.isSafeInteger(Number(o.telegram_id))||Number(o.telegram_id)<=0||!['spheres','moves'].includes(o.product))throw Error('Settled order required');
  return o;
 }
 export async function reconcile(order,call,maxPages=20){
