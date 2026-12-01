@@ -7,7 +7,7 @@ snap['aporia']={'cell':999999,'visited':[999999],'trace':[],'daily':5,'bonus':0,
 snap['referral']={'invited':4,'active':2,'mining_bonus':2,'reached_level10':1,'link':'https://t.me/testbot/game?startapp=ref_123'}
 snap['move_shop']={'packs':[{'moves':15,'stars':32}],'orders':[]}
 with sync_playwright() as p:
- browser=p.chromium.launch(args=['--no-sandbox']);page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);errs=[];calls=[];page.on('pageerror',lambda e:errs.append(str(e)))
+ engine=os.getenv('MS_BROWSER_ENGINE','chromium');browser=getattr(p,engine).launch(**({'args':['--no-sandbox']} if engine=='chromium' else {}));page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=3);errs=[];calls=[];page.on('pageerror',lambda e:errs.append(str(e)))
  def route(r):
   url=r.request.url
   if url=='http://127.0.0.1:8765/':return r.fulfill(status=200,content_type='text/html',body=html)
@@ -27,15 +27,25 @@ with sync_playwright() as p:
    return r.fulfill(status=200,content_type='application/json',body=json.dumps(data))
   return r.abort()
  page.route('**/*',route);#page.add_init_script(f"sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));")
- mock=f"""<script>window.Telegram={{WebApp:{{initData:'mock',initDataUnsafe:{{user:{{id:1,first_name:'Test'}}}},openInvoice:(url,cb)=>{{window._invoice=url;cb?.('paid');}},openTelegramLink:url=>{{window._share=url;}},ready:()=>{{}},expand:()=>{{}}}}}};const makeStorage=()=>{{const m=new Map();return {{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}}}};Object.defineProperty(window,'sessionStorage',{{value:makeStorage()}});Object.defineProperty(window,'localStorage',{{value:makeStorage()}});Object.defineProperty(navigator,'locks',{{value:{{request:async(k,f)=>f()}}}});if(!crypto.randomUUID)crypto.randomUUID=()=> '00000000-0000-4000-8000-000000000001';sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));window._snap={json.dumps(snap)};window._calls=[];window.fetch=async(path,opts)=>{{const b=JSON.parse(opts?.body||'{{}}');_calls.push([path,b]);let data={{ok:true}};if(path==='/snapshot')data=_snap;else if(path==='/action'&&b.action==='ranking')data={{metric:b.args.metric,rows:[{{position:1,name:'Player A',score:'123450000000',is_me:false}},{{position:25,name:'Player B',score:'0',is_me:true}}]}};else if(path==='/action'&&b.action==='lifetime'){{_snap.lifetime.claimed.push(b.args.ritual);_snap.spheres='115';data={{ritual:b.args.ritual}};}}else if(path==='/action'&&b.action==='generate'){{_snap.spheres='99';_snap.stats.total=1;data={{figures:_snap.figures.slice(0,4),classification:{{rarity:'common'}}}};}}else if(path==='/action'&&b.action==='mine'){{_snap.seal_units='1000000000';}}else if(path==='/action'&&b.action==='core')_snap.cores[0].equipped=true;else if(path==='/stars/order'){{data={{invoiceUrl:'https://t.me/$mock'}};_snap.aporia.paid=15;}}else if(path==='/aporia'){{_snap.aporia={{cell:999998,visited:[999999,999998],trace:['999998:999999'],daily:4,nextAt:Date.now()+10800000,opened:[],keys:[],fates:1,paid:15}};data={{cell:999998,discovery:{{cell:999998,event:'fate',outcome:'fate'}}}};}}return {{ok:true,json:async()=>structuredClone(data)}};}};</script>"""
+ mock=f"""<script>window.Telegram={{WebApp:{{initData:'mock',initDataUnsafe:{{user:{{id:1,first_name:'Test'}}}},openInvoice:(url,cb)=>{{window._invoice=url;cb?.('paid');}},openTelegramLink:url=>{{window._share=url;}},ready:()=>{{}},expand:()=>{{}}}}}};sessionStorage.setItem('ms935:session',JSON.stringify({{uid:'{uid}',token:'{'x'*43}',telegram:'1'}}));localStorage.setItem('ms935:pending:{uid}','{{damaged');window._snap={json.dumps(snap)};window._calls=[];window.fetch=async(path,opts)=>{{const b=JSON.parse(opts?.body||'{{}}');_calls.push([path,b]);let data={{ok:true}};if(path==='/snapshot')data=_snap;else if(path==='/action'&&b.action==='ranking')data={{metric:b.args.metric,rows:[{{position:1,name:'Player A',score:'123450000000',is_me:false}},{{position:25,name:'Player B',score:'0',is_me:true}}]}};else if(path==='/action'&&b.action==='lifetime'){{_snap.lifetime.claimed.push(b.args.ritual);_snap.spheres='115';data={{ritual:b.args.ritual}};}}else if(path==='/action'&&b.action==='generate'){{_snap.spheres='99';_snap.stats.total=1;data={{figures:_snap.figures.slice(0,4),classification:{{rarity:'common'}}}};}}else if(path==='/action'&&b.action==='mine'){{_snap.seal_units='1000000000';}}else if(path==='/action'&&b.action==='core')_snap.cores[0].equipped=true;else if(path==='/stars/order'){{data={{invoiceUrl:'https://t.me/$mock'}};_snap.aporia.paid=15;}}else if(path==='/aporia'){{_snap.aporia={{cell:999998,visited:[999999,999998],trace:['999998:999999'],daily:4,nextAt:Date.now()+10800000,opened:[],keys:[],fates:1,paid:15}};data={{cell:999998,discovery:{{cell:999998,event:'fate',outcome:'fate'}}}};}}return {{ok:true,json:async()=>structuredClone(data)}};}};</script>"""
  html=html.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>',mock)
  # Expose read/test fixture helpers only in this in-memory browser copy, not in production.
  anchor="devStatus('Developer controls ready');"
  assert html.count(anchor)==1
- html=html.replace(anchor,"""window._layoutTest={ready:()=>gameReady,prepare:()=>{sealFigures=figureCollection.slice(0,4).map(f=>({...f,rotation:0}));userRuneSlots=[1,7,13];userRunes=[1,7,13];runesVisible=true;syncRuneVisibility();updateSealSlotsHud();},orbit:()=>sealLayoutCache.orbit};"""+anchor)
- page.set_content(html,wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
+ html=html.replace(anchor,"""window._layoutTest={ready:()=>gameReady,prepare:()=>{sealFigures=figureCollection.slice(0,4).map(f=>({...f,rotation:0}));userRuneSlots=[1,7,13];userRunes=[1,7,13];runesVisible=true;syncRuneVisibility();updateSealSlotsHud();},orbit:()=>sealLayoutCache.orbit,dpr:()=>sealLayoutCache.dpr,mode:()=>sealGraphicsMode,mutate,readPending};"""+anchor)
+ page.goto('http://127.0.0.1:8765/',wait_until='domcontentloaded');page.wait_for_timeout(2500);page.evaluate('window.doLogin()');page.wait_for_timeout(1500)
  # Layout checks use the identical authenticated mock setup as the existing smoke test.
  page.wait_for_function("window._layoutTest?.ready()")
+ # Real origin and real browser storage; the initial damaged record must not break login.
+ result=page.evaluate("""async () => {const k=Object.keys(localStorage).find(k=>k.startsWith('ms935:pending:'));let rejected='';const n=_calls.length;try{await _layoutTest.mutate('/action',{request:crypto.randomUUID(),action:'mine',args:{}});}catch(e){rejected=e.message;}return {raw:localStorage.getItem(k),rejected,requests:_calls.length-n,locks:typeof navigator.locks?.request==='function',uuid:typeof crypto.randomUUID==='function'};}""")
+ assert result['raw']=='{damaged' and result['requests']==0 and ('damaged' in result['rejected'] or 'Web Locks' in result['rejected']),result
+ assert result['uuid'],result
+ print('REAL STORAGE LOGIN/RECOVERY',engine,result,flush=True)
+ # Remove only the synthetic fixture, never actual player recovery data.
+ page.evaluate("() => Object.keys(localStorage).filter(k=>k.startsWith('ms935:pending:')).forEach(k=>localStorage.removeItem(k))")
+ missing=page.evaluate("""async () => {const d=Object.getOwnPropertyDescriptor(navigator,'locks');Object.defineProperty(navigator,'locks',{configurable:true,value:undefined});const n=_calls.length;let error='';try{await _layoutTest.mutate('/action',{request:crypto.randomUUID(),action:'mine',args:{}});}catch(e){error=e.message;}finally{if(d)Object.defineProperty(navigator,'locks',d);else delete navigator.locks;}return {error,requests:_calls.length-n};}""")
+ assert 'Web Locks' in missing['error'] and missing['requests']==0,missing
+ print('MISSING WEB LOCKS PASS',engine,flush=True)
  page.evaluate("""() => {
    document.getElementById('onboarding-overlay').style.setProperty('display','none','important');
    window._layoutTest.prepare();
@@ -57,7 +67,7 @@ with sync_playwright() as p:
   if box['orbit']:
    assert len(box['runes'])==3,box
    for r in box['runes']: assert r['x']>=box['stage']['x']-1 and r['y']>=box['stage']['y']-1 and r['b']<=box['stage']['b']+1 and r['r']<=box['stage']['r']+1,(r,box)
-  if width in (320,390):
+  if engine=='chromium' and width in (320,390):
    import base64
    print('STAGE19_SCREENSHOT_'+str(width)+' '+base64.b64encode(page.screenshot(type='jpeg',quality=55,scale='css')).decode(),flush=True)
   for panel in ['shop-panel','collection-panel','profile-panel','quests-panel','lb-panel']:
@@ -67,4 +77,16 @@ with sync_playwright() as p:
    page.evaluate("(id)=>window.closePanel(id)",panel)
   assert not errs,errs
   print('PASS VIEWPORT',width,height,flush=True)
+ page.evaluate("window.openPanel('profile-panel')")
+ page.locator('[aria-controls=profile-page-settings]').click()
+ page.get_by_text('Device Compatibility',exact=True).click()
+ page.get_by_role('button',name='Check this device').click()
+ assert page.get_by_text('Recovery storage: available',exact=False).is_visible()
+ page.get_by_role('button',name='Seal graphics: Standard').click()
+ assert page.get_by_role('button',name='Seal graphics: Lite').is_visible()
+ assert page.evaluate('_layoutTest.mode()')=='lite' and page.evaluate('_layoutTest.dpr()')<=1.5
+ page.get_by_role('button',name='Seal graphics: Lite').click()
+ assert page.evaluate('_layoutTest.mode()')=='standard' and page.evaluate('_layoutTest.dpr()')==3
+ assert not errs,errs
+ print('DEVICE COMPATIBILITY AND LITE GRAPHICS PASS',engine,flush=True)
  browser.close()
