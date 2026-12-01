@@ -292,6 +292,21 @@ with sync_playwright() as p:
  assert page.locator('img[src=x]').count()==0
  assert not errs,errs
  print('Support UI PASS: create, private note, public reply, seen, player reply, resolve, safe text')
+ # Session controls: aggregate counts only; explicit confirmation and no account identifiers in request.
+ page.evaluate("""() => {const previous=window.fetch;window._sessions=3;window._revocations=0;window.fetch=async(path,opts)=>{if(path==='/account/sessions')return {ok:true,json:async()=>({active:_sessions,other:_sessions-1})};if(path==='/account/revoke-others'){if(Object.keys(JSON.parse(opts.body)).length)throw Error('Unexpected identity payload');_revocations++;_sessions=1;return {ok:true,json:async()=>({revoked:2})};}return previous(path,opts);};}""")
+ page.get_by_text('Account Security',exact=True).click()
+ page.get_by_text('Active sessions: 3 · Other sessions: 2 (not live device presence)',exact=True).wait_for()
+ page.evaluate("window.confirm=()=>false")
+ page.get_by_role('button',name='Sign out other sessions',exact=True).click()
+ assert page.evaluate('window._revocations')==0
+ page.evaluate("window.confirm=()=>true")
+ page.get_by_role('button',name='Sign out other sessions',exact=True).click()
+ page.get_by_text('Active sessions: 1 · Other sessions: 0 (not live device presence)',exact=True).wait_for()
+ assert page.evaluate('window._revocations')==1
+ assert page.get_by_role('button',name='Sign out other sessions',exact=True).is_disabled()
+ assert not errs,errs
+ print('Account Security UI PASS: counts, cancellation, confirmed revoke, current session preserved')
+
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
  assert page.get_by_text('Registered players · 100',exact=True).count()==0
