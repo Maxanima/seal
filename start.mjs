@@ -1,3 +1,4 @@
+import {pilotConfig} from './stars-owner-pilot.mjs';
 import pg from 'pg';
 import {buildApp,telegramAPI} from './app.mjs';
 import {contactConfig} from './public-contact.mjs';
@@ -10,7 +11,7 @@ const {DATABASE_URL,BOT_TOKEN,APP_ORIGIN=process.env.RENDER_EXTERNAL_URL,WEBHOOK
 if(!DATABASE_URL||!BOT_TOKEN||!APP_ORIGIN||!WEBHOOK_SECRET||!/^https:\/\//.test(APP_ORIGIN))throw Error('Set DATABASE_URL, BOT_TOKEN, HTTPS APP_ORIGIN, WEBHOOK_SECRET');
 const origin=new URL(APP_ORIGIN);if(origin.origin!==APP_ORIGIN||origin.protocol!=='https:')throw Error('APP_ORIGIN must be exact HTTPS origin');
 const allowedTelegramIds=betaAccess(BETA_ACCESS_MODE,BETA_TELEGRAM_IDS),adminTelegramIds=adminIds(ADMIN_TELEGRAM_IDS);
-if(ENABLE_STARS!=='0')throw Error('Real checkout is disabled in this beta candidate until refunds and payments are verified');
+const pilotTelegramId=pilotConfig(ENABLE_STARS,process.env.STARS_PILOT_TELEGRAM_ID??'',adminTelegramIds);
 const registration=registrationPolicy(REGISTRATION_MODE,REGISTRATION_TELEGRAM_IDS);
 const maintenance=maintenancePolicy(MAINTENANCE_MODE);
 const contact=contactConfig({operator:PUBLIC_OPERATOR_NAME,email:PUBLIC_SUPPORT_EMAIL});
@@ -18,7 +19,7 @@ const pool=new pg.Pool({connectionString:DATABASE_URL,max:10,connectionTimeoutMi
 pool.on('error',e=>console.error({event:'idle_database_error',code:e.code||'connection_error'}));
 const check=await pool.query("SELECT to_regprocedure('magical_seal.visual_snapshot_v937(uuid)') IS NOT NULL AS ready, to_regprocedure('magical_seal.aporia_legacy_view(uuid)') IS NOT NULL AND to_regprocedure('magical_seal.aporia_map_neighborhood(uuid,integer,integer)') IS NOT NULL AND to_regprocedure('magical_seal.visual_snapshot_v938(uuid)') IS NOT NULL AS rc2_ready, to_regprocedure('magical_seal.visual_snapshot_main(uuid)') IS NOT NULL AND to_regclass('magical_seal.aporia_trace') IS NOT NULL AND NOT has_schema_privilege('anon','magical_seal','USAGE') AND NOT has_schema_privilege('authenticated','magical_seal','USAGE') AS private_schema");
 if(!check.rows[0]?.ready||!check.rows[0]?.rc2_ready||!check.rows[0]?.private_schema){await pool.end();throw Error('Apply RC2, RC4 and RC6 compatibility migrations and lock down legacy access before startup');}
-const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,registration,maintenance,contact,checkoutEnabled:false,telegram:telegramAPI(BOT_TOKEN)});
+const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,registration,maintenance,contact,checkoutEnabled:false,pilotTelegramId,telegram:telegramAPI(BOT_TOKEN)});
 const cleanup=loginCleanup(pool,{log:console.error});
 const cleanupTimer=setInterval(()=>void cleanup(),900000);cleanupTimer.unref();
 app.listen(Number(PORT),'0.0.0.0',()=>{void cleanup();console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE+'; registration: '+REGISTRATION_MODE+'; maintenance: '+MAINTENANCE_MODE);});
