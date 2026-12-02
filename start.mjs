@@ -16,7 +16,7 @@ const allowedTelegramIds=betaAccess(BETA_ACCESS_MODE,BETA_TELEGRAM_IDS),adminTel
 const pilotTelegramId=pilotConfig(ENABLE_STARS==='public'?'0':ENABLE_STARS,process.env.STARS_PILOT_TELEGRAM_ID??'',adminTelegramIds);
 const registration=registrationPolicy(REGISTRATION_MODE,REGISTRATION_TELEGRAM_IDS);
 const maintenance=maintenancePolicy(MAINTENANCE_MODE);
-const contact=contactConfig({operator:PUBLIC_OPERATOR_NAME,email:PUBLIC_SUPPORT_EMAIL});
+const contact=contactConfig({operator:PUBLIC_OPERATOR_NAME,email:PUBLIC_SUPPORT_EMAIL,address:process.env.PUBLIC_OPERATOR_ADDRESS??''});
 const publicCheckout=publicCheckoutConfig(ENABLE_STARS,contact,process.env.PUBLIC_OPERATOR_ADDRESS,process.env.STARS_TERMS_APPROVAL);
 const pool=new pg.Pool({connectionString:DATABASE_URL,max:10,connectionTimeoutMillis:5000,idleTimeoutMillis:30000,statement_timeout:15000});
 pool.on('error',e=>console.error({event:'idle_database_error',code:e.code||'connection_error'}));
