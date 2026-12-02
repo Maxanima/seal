@@ -1,3 +1,4 @@
+import {configurePaymentWebhook} from './stars-webhook-setup.mjs';
 import {pilotConfig} from './stars-owner-pilot.mjs';
 import pg from 'pg';
 import {buildApp,telegramAPI} from './app.mjs';
@@ -19,10 +20,11 @@ const pool=new pg.Pool({connectionString:DATABASE_URL,max:10,connectionTimeoutMi
 pool.on('error',e=>console.error({event:'idle_database_error',code:e.code||'connection_error'}));
 const check=await pool.query("SELECT to_regprocedure('magical_seal.visual_snapshot_v937(uuid)') IS NOT NULL AS ready, to_regprocedure('magical_seal.aporia_legacy_view(uuid)') IS NOT NULL AND to_regprocedure('magical_seal.aporia_map_neighborhood(uuid,integer,integer)') IS NOT NULL AND to_regprocedure('magical_seal.visual_snapshot_v938(uuid)') IS NOT NULL AS rc2_ready, to_regprocedure('magical_seal.visual_snapshot_main(uuid)') IS NOT NULL AND to_regclass('magical_seal.aporia_trace') IS NOT NULL AND NOT has_schema_privilege('anon','magical_seal','USAGE') AND NOT has_schema_privilege('authenticated','magical_seal','USAGE') AS private_schema");
 if(!check.rows[0]?.ready||!check.rows[0]?.rc2_ready||!check.rows[0]?.private_schema){await pool.end();throw Error('Apply RC2, RC4 and RC6 compatibility migrations and lock down legacy access before startup');}
-const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,registration,maintenance,contact,checkoutEnabled:false,pilotTelegramId,telegram:telegramAPI(BOT_TOKEN)});
+const telegram=telegramAPI(BOT_TOKEN);
+const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,registration,maintenance,contact,checkoutEnabled:false,pilotTelegramId,telegram});
 const cleanup=loginCleanup(pool,{log:console.error});
 const cleanupTimer=setInterval(()=>void cleanup(),900000);cleanupTimer.unref();
-app.listen(Number(PORT),'0.0.0.0',()=>{void cleanup();console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE+'; registration: '+REGISTRATION_MODE+'; maintenance: '+MAINTENANCE_MODE);});
+app.listen(Number(PORT),'0.0.0.0',()=>{void cleanup();console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE+'; registration: '+REGISTRATION_MODE+'; maintenance: '+MAINTENANCE_MODE);if(pilotTelegramId||process.env.STARS_WEBHOOK_REPAIR==='1')void configurePaymentWebhook(telegram,{origin:APP_ORIGIN,secret:WEBHOOK_SECRET,repair:process.env.STARS_WEBHOOK_REPAIR==='1'}).catch(()=>console.error({event:'stars_webhook_setup_failed'}));});
 let draining=false;
 function shutdown(signal){
  if(draining)return;draining=true;clearInterval(cleanupTimer);
