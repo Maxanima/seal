@@ -5,9 +5,10 @@ import {databaseRPC,httpServer} from './Magical_Seal_v93_4_2_Server.mjs';
 import {createGateway} from './Magical_Seal_v93_4_1_Gateway.mjs';
 export function atomicLogin({rpc,botToken,ttl=86400,allowedTelegramIds=null,accountExists=null,registration=null,maintenance=null}){
  if(!botToken||typeof rpc!=='function'||!Number.isInteger(ttl)||ttl<60||ttl>86400||((registration||maintenance?.active)&&typeof accountExists!=='function'))throw Error('Invalid login configuration');
- return async ({initData,shapes})=>{
+ return async ({initData,shapes,existingOnly=false})=>{
   const identity=verifyTelegram(initData,botToken);
   if(allowedTelegramIds&&!allowedTelegramIds.has(identity.telegramId))throw Error('Unauthorized');
+  if(existingOnly===true){if(typeof accountExists!=='function')throw Error('Automatic login unavailable');if(!await accountExists(identity.telegramId))return {onboarding_required:true};shapes=null;}
   // A signed Telegram request may check whether starter selection is needed without consuming its one-time proof.
   const paused=maintenance?.active===true;
   if(paused){if(!await accountExists(identity.telegramId))throw maintenanceError();shapes=null;}
