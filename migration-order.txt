@@ -51,3 +51,4 @@ Magical_Seal_v94_23_Support.sql
 Magical_Seal_v94_24_News_Support_Runtime.sql
 Magical_Seal_v94_25_Release_Indexes.sql
 Magical_Seal_v94_26_Stars_Refund_Receipt.sql
+Magical_Seal_v94_27_Stars_Owner_Pilot.sql
