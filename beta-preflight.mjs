@@ -1,3 +1,5 @@
+import {pilotConfig} from './stars-owner-pilot.mjs';
+import {adminIds} from './admin-console.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 import pg from 'pg';
 import {contactConfig} from './public-contact.mjs';
@@ -10,7 +12,7 @@ registrationPolicy(process.env.REGISTRATION_MODE??'open',process.env.REGISTRATIO
 maintenancePolicy(process.env.MAINTENANCE_MODE??'off');
 const contact=contactConfig({operator:process.env.PUBLIC_OPERATOR_NAME??'',email:process.env.PUBLIC_SUPPORT_EMAIL??''});
 console.log('Public contact metadata: '+(contact.operator&&contact.email?'configured (verify mailbox and legal details independently)':'incomplete — beta only'));
-if(ENABLE_STARS!=='0')throw Error('Payment must be disabled for beta');
+const pilot=pilotConfig(ENABLE_STARS,process.env.STARS_PILOT_TELEGRAM_ID??'',adminIds(process.env.ADMIN_TELEGRAM_IDS??''));if(pilot&&(!contact.operator||!contact.email))throw Error('Pilot requires public contact');
 if(!DATABASE_URL||!APP_ORIGIN||!BOT_TOKEN||!WEBHOOK_SECRET)throw Error('Set DATABASE_URL, APP_ORIGIN, BOT_TOKEN and WEBHOOK_SECRET');
 const origin=new URL(APP_ORIGIN);if(origin.protocol!=='https:'||origin.origin!==APP_ORIGIN)throw Error('APP_ORIGIN must be an exact HTTPS origin');
 const order=readFileSync(new URL('./migration-order.txt',import.meta.url),'utf8').trim().split(/\r?\n/);for(const f of order)if(!existsSync(new URL(f,import.meta.url)))throw Error('Migration missing: '+f);
@@ -35,5 +37,5 @@ console.log('Game database security boundary OK');
 const sessions=await pool.query(`SELECT has_table_privilege(current_user,'magical_seal.sessions','SELECT') AND has_table_privilege(current_user,'magical_seal.sessions','DELETE') AND has_function_privilege(current_user,'magical_seal.cleanup_login_state()','EXECUTE') AS ok`);
 if(sessions.rows[0]?.ok!==true)throw Error('Account security runtime privileges missing');
 console.log('Account security runtime privileges OK');
-const refundSchema=await pool.query("SELECT count(*)::int AS columns FROM information_schema.columns WHERE table_schema='magical_seal' AND table_name='star_orders' AND column_name IN('refund_received_at','refund_update_id')");if(refundSchema.rows[0]?.columns!==2)throw Error('Apply Stars refund receipt migration before deploying');
+const refundSchema=await pool.query("SELECT count(*)::int AS columns FROM information_schema.columns WHERE table_schema='magical_seal' AND table_name='star_orders' AND column_name IN('refund_received_at','refund_update_id','pilot_precheckout_id')");if(refundSchema.rows[0]?.columns!==3)throw Error('Apply Stars refund receipt migration before deploying');
 const price=await pool.query('SELECT count(*)::integer AS configured FROM magical_seal.star_prices');console.log('Database preflight OK. Configured Stars packs:',price.rows[0].configured);console.log('Run beta-smoke.sql, social-traversal-smoke.sql, audit-smoke.sql and aporia-history-smoke.sql as migration owner in isolated staging; then verify Telegram and payment flows.');}finally{await pool.end();}
