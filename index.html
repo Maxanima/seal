@@ -1138,7 +1138,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:fo
       <button class="ptab" onclick="shopTab(this,'shop-boosters')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>Boost</button>
       <button class="ptab" onclick="shopTab(this,'shop-market')"><svg class="shop-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5M4 21h16M6 10v8m6-8v8m6-8v8"/></svg>Market</button>
     </div>
-    <div id="shop-spheres"></div><a href="/terms" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;font:12px system-ui;color:#dfc38a;padding:8px">Purchase terms &amp; game rules</a>
+    <div id="shop-spheres"></div><a href="/terms" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;font:12px system-ui;color:#dfc38a;padding:8px">Purchase terms &amp; game rules</a><a href="/contact" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;font:12px system-ui;color:#dfc38a;padding:4px 8px 8px">Legal &amp; Contact</a>
     <div id="shop-boosters" style="display:none"></div>
     <div id="shop-chests" style="display:none"></div>
     <div id="shop-market" style="display:none">
@@ -6761,7 +6761,7 @@ function mergeSnapshot(reply,base,known){
  const supportCategories={mining:'Mining & Rewards',account:'Account & Profile',currency:'SEAL & Spheres',collection:'Figures & Runes',marketplace:'Marketplace',aporia:'APORIA',referrals:'Referrals',bug:'Bug Report',suggestions:'Suggestions',other:'Other'};
  const supportStatuses={new:'New',in_progress:'In progress',awaiting_player:'Awaiting player',resolved:'Resolved'};
  const supportButton=newsBtn('Support',document.getElementById('profile-page-settings'),()=>{if(gameReady&&!supportDialog.open){supportDialog.showModal();mountSupport(false,supportContent);}});
- const publicContactLink=newsEl('a','profile-shortcut','Contact outside the game',document.getElementById('profile-page-settings'));publicContactLink.href='/contact';publicContactLink.target='_blank';publicContactLink.rel='noopener noreferrer';publicContactLink.style.display='block';
+ const publicContactLink=newsEl('a','profile-shortcut','Contact outside the game',document.getElementById('profile-page-settings'));publicContactLink.href='/contact';publicContactLink.target='_blank';publicContactLink.rel='noopener noreferrer';publicContactLink.style.display='block';publicContactLink.setAttribute('aria-description','Legal & Contact');
  const supportDialog=newsEl('dialog','ms-news-dialog ms-support-dialog',null,document.body);supportDialog.setAttribute('aria-label','Support');
  const supportHeader=newsEl('div','ms-news-header',null,supportDialog);newsEl('h2','','SUPPORT',supportHeader);newsBtn('Close',supportHeader,()=>supportDialog.close());const supportContent=newsEl('div','',null,supportDialog);supportDialog.addEventListener('close',()=>supportContent.replaceChildren());
  let supportBadgeAt=0,supportBadgeOwner=null,supportBadgeBusy=false;const supportPending=new Map(),supportBusy=new Set();
