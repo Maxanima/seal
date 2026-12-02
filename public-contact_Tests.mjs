@@ -19,11 +19,11 @@ test('malformed public contact metadata fails closed without printing supplied v
  assert.throws(()=>contactConfig({operator:'x'.repeat(161)}),{message:'Invalid PUBLIC_OPERATOR_NAME'});
 });
 test('contact and linked notices are public even during maintenance and without a database',async()=>{
- const app=buildApp({pool:{query:()=>assert.fail('public contact must not query database')},botToken:'fake',origin:'https://game.example',contact:contactConfig({operator:'Test <Operator>',email:'support@example.invalid'}),maintenance:{active:true,allows:()=>false,report:()=>({active:true})},log:()=>{}});
+ const app=buildApp({pool:{query:()=>assert.fail('public contact must not query database')},botToken:'fake',origin:'https://game.example',contact:contactConfig({operator:'Test <Operator>',email:'support@example.invalid',address:'1 Synthetic Road, Example City'}),maintenance:{active:true,allows:()=>false,report:()=>({active:true})},log:()=>{}});
  await new Promise(r=>app.listen(0,'127.0.0.1',r));try{
   const base='http://127.0.0.1:'+app.address().port;
-  const r=await fetch(base+'/contact?source=login');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^text\/html/);assert.equal(r.headers.get('cache-control'),'no-store');
-  const html=await r.text();assert.match(html,/Test &lt;Operator&gt;/);assert.match(html,/mailto:support@example\.invalid/);assert.doesNotMatch(html,/<script|<iframe|<img|<link\b|<form|CONTACT_DETAILS/i);
+  const r=await fetch(base+'/contact?source=login');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^text\/html/);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(r.headers.get('x-robots-tag'),/noindex/);assert.match(r.headers.get('x-robots-tag'),/nosnippet/);
+  const html=await r.text();assert.match(html,/Test &lt;Operator&gt;/);assert.match(html,/name="robots" content="noindex, nofollow, noarchive, nosnippet"/);assert.match(html,/1 Synthetic Road, Example City/);assert.doesNotMatch(await (await fetch(base+'/')).text(),/1 Synthetic Road, Example City/);assert.doesNotMatch(await (await fetch(base+'/terms')).text(),/1 Synthetic Road, Example City/);assert.match(html,/mailto:support@example\.invalid/);assert.doesNotMatch(html,/<script|<iframe|<img|<link\b|<form|CONTACT_DETAILS/i);
   for(const p of ['/privacy','/terms','/'])assert.match(await (await fetch(base+p)).text(),/href="\/contact"/);
   assert.equal((await fetch(base+'/contact',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,404);
  }finally{await new Promise(r=>app.close(r));}
