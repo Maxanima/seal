@@ -7,7 +7,7 @@ export function createGateway({rpc,login}){
  const market=createMarketAPI({authenticate:sessions.authenticate,rpc});
  return {sessions,async dispatch(path,token,body={}){
  if(!body||typeof body!=='object'||Array.isArray(body))throw Error('Invalid body');
- if(path==='/login'){if(typeof login!=='function')throw Error('Login unavailable');return login({initData:body.initData,shapes:body.shapes});}
+ if(path==='/login'){if(typeof login!=='function')throw Error('Login unavailable');return login({initData:body.initData,shapes:body.shapes,existingOnly:body.existingOnly===true});}
  if(path==='/market')return market(token,body);
  const uid=await sessions.authenticate(token);if(!uuid(uid))throw Error('Unauthorized');
  if(path==='/action'&&body.action==='ranking'){const metric=body.args?.metric;if(!['seal','figures','generations'].includes(metric))throw Error('Invalid metric');return rpc('global_ranking',{uid,metric});}
