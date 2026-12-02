@@ -351,4 +351,27 @@ with sync_playwright() as p:
  assert page.get_by_text('LATEST ACTIVATIONS · 30',exact=True).count()==0
  assert not errs,errs
  print('Admin UI: hidden by default, server-controlled access, report rendered as text, cleared after revocation')
+ # Exercise actual startup with empty session, new account and explicit logout marker.
+ seed="sessionStorage.setItem('ms935:session',JSON.stringify({uid:'"+uid+"',token:'"+'x'*43+"',telegram:'1'}));"
+ assert seed in mock
+ for mode in ['returning','new','signed-out']:
+  fresh=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+  fresh.route('**/*',route)
+  replacement="localStorage.setItem('ms935:signed-out:1','1');" if mode=='signed-out' else ""
+  login_reply=json.dumps({'onboarding_required':True} if mode=='new' else {'account':{'player_id':uid,'created':False},'session':{'token':'x'*43}})
+  fresh_mock=mock.replace(seed,replacement).replace("if(path==='/snapshot')data=_snap;","if(path==='/login')data="+login_reply+";else if(path==='/snapshot')data=_snap;")
+  # JSON booleans are valid JS here.
+  fresh.set_content(html.replace(mock,fresh_mock),wait_until='domcontentloaded')
+  if mode=='returning':
+   fresh.locator('#login-overlay').wait_for(state='hidden',timeout=15000)
+   assert fresh.evaluate("_calls.some(([p,b])=>p==='/login'&&b.existingOnly===true)")
+  elif mode=='new':
+   fresh.wait_for_function("_calls.some(([p,b])=>p==='/login'&&b.existingOnly===true)")
+   fresh.get_by_text('Read the beta data notice and game rules before connecting.',exact=True).wait_for()
+   assert fresh.locator('#login-overlay').is_visible()
+  else:
+   fresh.get_by_text('Signed out. Reopen Magical Seal in Telegram or tap Retry connection.',exact=True).wait_for()
+   assert fresh.evaluate("!_calls.some(([p])=>p==='/login')")
+  fresh.close()
+ print('Returning login UI PASS: empty session, first connection and explicit sign-out')
  browser.close()
