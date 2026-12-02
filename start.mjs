@@ -1,3 +1,4 @@
+import {refundPilot} from './stars-pilot-refund.mjs';
 import {configurePaymentWebhook} from './stars-webhook-setup.mjs';
 import {pilotConfig} from './stars-owner-pilot.mjs';
 import pg from 'pg';
@@ -24,7 +25,7 @@ const telegram=telegramAPI(BOT_TOKEN);
 const app=buildApp({pool,botToken:BOT_TOKEN,origin:APP_ORIGIN,webhookSecret:WEBHOOK_SECRET,miniAppUrl:MINI_APP_URL,allowedTelegramIds,adminTelegramIds,registration,maintenance,contact,checkoutEnabled:false,pilotTelegramId,telegram});
 const cleanup=loginCleanup(pool,{log:console.error});
 const cleanupTimer=setInterval(()=>void cleanup(),900000);cleanupTimer.unref();
-app.listen(Number(PORT),'0.0.0.0',()=>{void cleanup();console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE+'; registration: '+REGISTRATION_MODE+'; maintenance: '+MAINTENANCE_MODE);if(pilotTelegramId||process.env.STARS_WEBHOOK_REPAIR==='1')void configurePaymentWebhook(telegram,{origin:APP_ORIGIN,secret:WEBHOOK_SECRET,repair:process.env.STARS_WEBHOOK_REPAIR==='1'}).catch(()=>console.error({event:'stars_webhook_setup_failed'}));});
+app.listen(Number(PORT),'0.0.0.0',()=>{void cleanup();if(process.env.STARS_PILOT_REFUND_ORDER)void refundPilot(pool,telegram,{orderId:process.env.STARS_PILOT_REFUND_ORDER,ownerId:process.env.STARS_PILOT_TELEGRAM_ID,admins:adminTelegramIds}).catch(()=>console.error({event:'pilot_refund_failed_manual_review'}));console.log('Magical Seal listening; beta access: '+BETA_ACCESS_MODE+'; registration: '+REGISTRATION_MODE+'; maintenance: '+MAINTENANCE_MODE);if(pilotTelegramId||process.env.STARS_WEBHOOK_REPAIR==='1')void configurePaymentWebhook(telegram,{origin:APP_ORIGIN,secret:WEBHOOK_SECRET,repair:process.env.STARS_WEBHOOK_REPAIR==='1'}).catch(()=>console.error({event:'stars_webhook_setup_failed'}));});
 let draining=false;
 function shutdown(signal){
  if(draining)return;draining=true;clearInterval(cleanupTimer);
