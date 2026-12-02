@@ -4,7 +4,7 @@ const request='00000000-0000-4000-8000-000000000001';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function pilotConfig(mode='0',id='',admins=new Set()){
  if(mode==='0')return null;
- if(mode!=='owner_pilot'||!/^\d{1,16}$/.test(id)||!Number.isSafeInteger(Number(id))||Number(id)<=0||!admins.has(id))throw Error('Pilot requires one explicit administrator Telegram ID');
+ if(mode!=='owner_pilot'||!/^\d{1,16}$/.test(id)||!Number.isSafeInteger(Number(id))||Number(id)<=0||String(Number(id))!==id||!admins.has(id))throw Error('Pilot requires one explicit administrator Telegram ID');
  return id;
 }
 export function starsPilot(pool,telegram,id){
