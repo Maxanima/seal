@@ -337,6 +337,11 @@ with sync_playwright() as p:
 
 
 
+ page.evaluate("""() => {const previous=window.fetch;window.fetch=async(path,opts)=>{if(path==='/admin/payments')return {ok:true,json:async()=>({paid_orders:'2',paid_stars:'175',refund_receipts:'1',refunded_stars:'50',recent_refunds:[{product:'spheres',pack:10,amount:50,id:'synthetic-order',refund_received_at:'2026-12-01T00:00:00Z'}]})};return previous(path,opts);};}""")
+ page.get_by_role('button',name='Payments',exact=True,include_hidden=True).evaluate('(el)=>el.click()')
+ page.wait_for_function("document.body.innerText.includes('Net after recorded refunds') && document.body.innerText.includes('synthetic-order')")
+ assert '125' in page.locator('body').inner_text()
+ print('Admin Payments review and exact recorded net Stars')
  page.evaluate("""() => {window._snap.admin_access=false;window._snap.revision='4';Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Refresh / Recover pending action').click();}""")
  page.wait_for_function("Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='Admin Console').hidden")
  assert page.get_by_text('Registered players · 100',exact=True).count()==0
