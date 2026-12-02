@@ -49,7 +49,7 @@ export function buildApp({pool,botToken,origin,webhookSecret,telegram,miniAppUrl
   }
   if(req.method==='GET'&&req.url.split('?')[0]==='/privacy')return privacyPage(req,res);
   if(req.method==='GET'&&req.url.split('?')[0]==='/terms')return termsPage(req,res);
-  if(req.method==='GET'&&req.url.split('?')[0]==='/contact')return contactPage(req,res);
+  if(req.method==='GET'&&req.url.split('?')[0]==='/contact'){res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive, nosnippet');return contactPage(req,res);}
   if(req.method==='GET'&&['/','/index.html'].includes(req.url.split('?')[0])){
    return page(req,res);
   }
